@@ -12,12 +12,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
   :root{
-    --ink:#0A0E1A;
-    --ink-2:#111828;
+    --ink:#070B14;
+    --ink-2:#0E1526;
     --parchment:#F5F1E6;
     --muted:#93A0B8;
-    --hair:rgba(245,241,230,0.14);
-    --glass:rgba(245,241,230,0.055);
+    --hair:rgba(245,241,230,0.12);
+    --hair-strong:rgba(245,241,230,0.22);
+    --glass:rgba(15,22,40,0.68);
     --glass-strong:rgba(245,241,230,0.09);
 
     --teal:#4FD1C5;
@@ -27,487 +28,1102 @@
     --blue:#6C8EBF;
     --plum:#9B7EDE;
     --rust:#C97B4A;
+
+    --active-accent:#4FD1C5;
   }
 
   *{ margin:0; padding:0; box-sizing:border-box; }
-
-  html{ scroll-behavior:smooth; }
+  html, body{ height:100%; }
 
   body{
     background:var(--ink);
     color:var(--parchment);
-    font-family:'Inter',sans-serif;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
     min-height:100vh;
-    position:relative;
     overflow-x:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    user-select:none;
   }
 
-  /* ---------- ambient backdrop: quiet, not a disco ---------- */
-  .backdrop{
-    position:fixed; inset:0; z-index:-2; overflow:hidden; background:var(--ink);
+  /* ---------- Flash Stage Backdrop & Telemetry Frame ---------- */
+  #stage-canvas{
+    position:fixed; inset:0; width:100%; height:100%; z-index:-3; pointer-events:none;
   }
-  .backdrop::before{
-    content:'';
-    position:absolute; inset:-10%;
+
+  .stage-aura{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
     background:
-      radial-gradient(48rem 32rem at 12% 8%, rgba(79,209,197,0.10), transparent 60%),
-      radial-gradient(40rem 30rem at 92% 18%, rgba(201,162,39,0.08), transparent 60%),
-      radial-gradient(46rem 34rem at 50% 100%, rgba(155,126,222,0.07), transparent 60%);
-    filter:blur(10px);
+      radial-gradient(52rem 34rem at 50% 34%, color-mix(in srgb, var(--active-accent) 16%, transparent), transparent 68%),
+      radial-gradient(38rem 26rem at 12% 10%, rgba(79,209,197,0.09), transparent 65%),
+      radial-gradient(34rem 24rem at 88% 15%, rgba(201,162,39,0.07), transparent 65%);
+    transition:background 0.55s ease;
   }
+
+  .scanlines{
+    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0.24;
+    background-image:repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
   .grain{
-    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0.035;
+    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0.03;
     background-image:url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)"/%3E%3C/svg%3E');
   }
 
-  a{ color:inherit; }
+  /* Chamfered Flash Viewport Brackets */
+  .hud-bracket{
+    position:fixed; width:22px; height:22px; z-index:40; pointer-events:none; opacity:0.75;
+    transition:border-color 0.4s ease;
+  }
+  .hud-tl{ top:12px; left:12px; border-top:2px solid var(--teal); border-left:2px solid var(--teal); }
+  .hud-tr{ top:12px; right:12px; border-top:2px solid var(--teal); border-right:2px solid var(--teal); }
+  .hud-bl{ bottom:12px; left:12px; border-bottom:2px solid var(--gold); border-left:2px solid var(--gold); }
+  .hud-br{ bottom:12px; right:12px; border-bottom:2px solid var(--gold); border-right:2px solid var(--gold); }
 
-  /* ---------- nav ---------- */
+  /* ---------- Flash Boot Curtain ---------- */
+  #flash-intro{
+    position:fixed; inset:0; z-index:999;
+    background:linear-gradient(135deg, #04070E 0%, #0B1426 60%, #102338 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.1rem;
+    transition:opacity 0.55s cubic-bezier(0.77,0,0.175,1), transform 0.65s cubic-bezier(0.77,0,0.175,1);
+  }
+  #flash-intro.done{
+    opacity:0; transform:scale(1.06); pointer-events:none;
+  }
+  .intro-logo{
+    width:60px; height:60px; border-radius:15px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:900; font-size:1.9rem; color:#070B14;
+    background:linear-gradient(150deg, var(--teal), var(--gold));
+    box-shadow:0 0 40px rgba(79,209,197,0.45);
+    animation:introPulse 0.9s ease-in-out infinite alternate;
+  }
+  .intro-bar-wrap{
+    width:220px; height:3px; border-radius:99px; background:rgba(255,255,255,0.12); overflow:hidden;
+  }
+  .intro-bar{
+    width:0%; height:100%; background:linear-gradient(90deg, var(--teal), var(--gold));
+    box-shadow:0 0 12px var(--teal);
+    transition:width 0.12s linear;
+  }
+  .intro-label{
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:3px; color:var(--muted);
+    text-transform:uppercase;
+  }
+  @keyframes introPulse{
+    from{ transform:scale(0.96); box-shadow:0 0 24px rgba(79,209,197,0.35); }
+    to{ transform:scale(1.04); box-shadow:0 0 46px rgba(79,209,197,0.65); }
+  }
+
+  /* ---------- Top Titanium HUD Nav ---------- */
   nav{
-    position:sticky; top:0; z-index:100;
-    display:flex; justify-content:space-between; align-items:center;
-    padding:1.1rem 5%;
-    background:rgba(10,14,26,0.55);
-    backdrop-filter:blur(22px) saturate(140%);
-    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    position:relative; z-index:60;
+    display:flex; justify-content:space-between; align-items:center; gap:1rem;
+    padding:0.85rem 4.5%;
+    background:rgba(7,11,20,0.72);
+    backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
     border-bottom:1px solid var(--hair);
   }
 
   .logo{
-    display:flex; align-items:center; gap:0.7rem;
-    font-family:'Fraunces',serif; font-weight:600; font-size:1.35rem; letter-spacing:0.2px;
+    display:flex; align-items:center; gap:0.75rem; text-decoration:none; color:var(--parchment);
   }
   .logo .mark{
-    width:34px; height:34px; border-radius:9px;
+    width:38px; height:38px; border-radius:10px;
     display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(160deg, var(--teal), var(--blue));
-    color:#08111a; font-weight:900; font-family:'Fraunces',serif; font-size:1.05rem;
-    box-shadow:0 6px 16px rgba(79,209,197,0.25);
-  }
-  .logo .sub{ display:block; font-family:'Inter'; font-weight:500; font-size:0.68rem; letter-spacing:2.5px; color:var(--muted); text-transform:uppercase; }
-
-  .nav-links{ display:flex; gap:0.3rem; list-style:none; }
-  .nav-links a{
-    text-decoration:none; font-weight:500; font-size:0.9rem;
-    padding:0.55rem 1rem; border-radius:10px;
-    transition:background 0.25s ease, color 0.25s ease;
-    color:var(--muted);
-  }
-  .nav-links a:hover, .nav-links a:focus-visible{ background:var(--glass-strong); color:var(--parchment); outline:none; }
-
-  .nav-toggle{
-    display:none; width:40px; height:40px; border-radius:10px;
-    background:var(--glass); border:1px solid var(--hair); color:var(--parchment);
-    font-size:1.1rem; cursor:pointer;
-  }
-
-  /* ---------- hero ---------- */
-  header{
-    max-width:1250px; margin:0 auto;
-    display:flex; justify-content:space-between; align-items:center; gap:3rem;
-    padding:5.5rem 2rem 4.5rem;
-  }
-
-  .eyebrow{
-    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:3.5px;
-    color:var(--teal); text-transform:uppercase; margin-bottom:1rem; opacity:0.9;
-  }
-
-  .hero-text h1{
-    font-family:'Fraunces',serif; font-weight:900; font-size:4.2rem; line-height:0.98;
-    letter-spacing:-1px; margin-bottom:1.1rem; color:var(--parchment);
-  }
-  .hero-text h1 em{ font-style:italic; color:var(--teal); font-weight:600; }
-
-  .hero-text p{
-    color:var(--muted); font-size:1.12rem; font-weight:400; max-width:440px; line-height:1.6;
-  }
-
-  /* duty-stamp clock module */
-  #time-widget{
-    flex-shrink:0;
-    text-align:center;
-    padding:1.9rem 2.6rem;
-    border-radius:22px;
+    background:linear-gradient(150deg, var(--teal), var(--blue));
+    color:#070B14; font-weight:900; font-family:'Fraunces',serif; font-size:1.15rem;
+    box-shadow:0 0 20px rgba(79,209,197,0.35);
     position:relative;
-    background:var(--glass);
-    backdrop-filter:blur(24px);
-    -webkit-backdrop-filter:blur(24px);
-    border:1px solid var(--hair);
-    box-shadow:0 25px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
   }
-  #time-widget::before{
-    content:'';
-    position:absolute; inset:10px;
-    border:1px dashed rgba(245,241,230,0.16);
-    border-radius:16px;
-    pointer-events:none;
+  .logo .title{ font-family:'Fraunces',serif; font-weight:600; font-size:1.25rem; line-height:1.1; }
+  .logo .sub{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:0.65rem;
+    letter-spacing:2.2px; color:var(--muted); text-transform:uppercase; margin-top:2px;
+  }
+
+  .hud-telemetry{
+    display:flex; align-items:center; gap:1rem;
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--muted);
+  }
+  .hud-pill{
+    display:inline-flex; align-items:center; gap:0.45rem;
+    padding:0.35rem 0.7rem; border-radius:999px;
+    background:rgba(255,255,255,0.04); border:1px solid var(--hair);
+    color:var(--parchment); cursor:pointer; font-family:inherit; font-size:inherit;
+    transition:border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+  .hud-pill:hover{ background:rgba(255,255,255,0.09); border-color:var(--hair-strong); }
+  .hud-pill.active{ border-color:var(--teal); color:var(--teal); background:rgba(79,209,197,0.1); }
+  .status-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--teal);
+    box-shadow:0 0 10px var(--teal); animation:blink 2s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+
+  .hud-right{ display:flex; align-items:center; gap:0.85rem; }
+
+  /* Precision Clock Module */
+  #time-widget{
+    text-align:right; padding:0.4rem 0.9rem; border-radius:12px;
+    background:rgba(255,255,255,0.035); border:1px solid var(--hair);
+    position:relative;
   }
   #greeting{
-    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; font-weight:600;
-    color:var(--gold); text-transform:uppercase; letter-spacing:3px; margin-bottom:0.6rem;
+    font-family:'IBM Plex Mono',monospace; font-size:0.63rem; font-weight:600;
+    color:var(--gold); text-transform:uppercase; letter-spacing:2px;
   }
-  #time-widget span{
-    font-family:'IBM Plex Mono',monospace; font-size:2.6rem; font-weight:600;
-    display:block; margin-bottom:0.3rem; color:var(--parchment); letter-spacing:1px;
+  #current-time{
+    font-family:'IBM Plex Mono',monospace; font-size:1.05rem; font-weight:600;
+    color:var(--parchment); letter-spacing:0.6px; display:block;
   }
-  #time-widget span .ampm{ font-size:1.1rem; color:var(--muted); margin-left:2px; }
-  #current-date{ color:var(--muted); font-size:0.85rem; font-family:'IBM Plex Mono',monospace; letter-spacing:1px; }
+  #current-time .ampm{ font-size:0.68rem; color:var(--muted); margin-left:3px; }
+  #current-date{
+    font-family:'IBM Plex Mono',monospace; font-size:0.66rem; color:var(--muted);
+  }
 
-  /* ---------- card grid ---------- */
+  .nav-toggle{
+    display:none; width:38px; height:38px; border-radius:10px;
+    background:rgba(255,255,255,0.05); border:1px solid var(--hair);
+    color:var(--parchment); font-size:1rem; cursor:pointer;
+    align-items:center; justify-content:center;
+  }
+
+  /* Quick Drawer for mobile / all-links nav */
+  .mobile-drawer{
+    display:none; position:absolute; top:100%; left:0; right:0; z-index:55;
+    background:rgba(7,11,20,0.95); backdrop-filter:blur(22px);
+    border-bottom:1px solid var(--hair); padding:0.9rem 5%;
+    flex-direction:column; gap:0.4rem;
+  }
+  .mobile-drawer.open{ display:flex; }
+  .mobile-drawer a{
+    text-decoration:none; color:var(--parchment); font-size:0.92rem; font-weight:500;
+    padding:0.6rem 0.9rem; border-radius:10px; background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.06);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+
+  /* ---------- Main Stage ---------- */
   main{
-    max-width:1250px; margin:0 auto; padding:0 2rem 6rem;
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.6rem;
+    flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    position:relative; padding:1.25rem 1.25rem 1rem;
+    min-height:0;
   }
 
-  .card {
-    text-decoration: none;
-    color: var(--parchment);
-    border-radius: 20px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    background: rgba(245, 241, 230, 0.03); 
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(245, 241, 230, 0.08);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-    opacity: 0;
-    animation: rise 0.7s cubic-bezier(0.2,0.8,0.2,1) forwards;
-    transition: 
-      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), 
-      box-shadow 0.4s ease, 
-      border-color 0.4s ease,
-      background 0.4s ease;
-    overflow: hidden;
+  .hero-header{
+    text-align:center; margin-bottom:0.6rem; position:relative; z-index:10;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; letter-spacing:3.5px;
+    color:var(--teal); text-transform:uppercase; margin-bottom:0.35rem;
+  }
+  .hero-header h1{
+    font-family:'Fraunces',serif; font-weight:900; font-size:clamp(2.2rem, 4.2vw, 3.4rem);
+    line-height:0.98; letter-spacing:-0.8px; color:var(--parchment);
+  }
+  .hero-header h1 em{ font-style:italic; color:var(--teal); font-weight:600; }
+  .hero-header p{
+    color:var(--muted); font-size:0.95rem; margin-top:0.4rem; font-style:italic;
   }
 
-  .card::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.02) 100%);
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-    opacity: 0.6;
+  /* ---------- 3D Obsidian Ring Stage ---------- */
+  #ring-stage{
+    width:100%; max-width:1180px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative;
   }
 
-  .card:nth-child(1){ animation-delay: 0.05s; }
-  .card:nth-child(2){ animation-delay: 0.10s; }
-  .card:nth-child(3){ animation-delay: 0.15s; }
-  .card:nth-child(4){ animation-delay: 0.20s; }
-  .card:nth-child(5){ animation-delay: 0.25s; }
-  .card:nth-child(6){ animation-delay: 0.30s; }
-  .card:nth-child(7){ animation-delay: 0.35s; }
-  .card:nth-child(8){ animation-delay: 0.40s; } /* Thlak thar */
+  .carousel-viewport{
+    width:100%; height:370px;
+    display:flex; align-items:center; justify-content:center;
+    perspective:1350px;
+    cursor:grab; touch-action:pan-y;
+    position:relative;
+  }
+  .carousel-viewport:active{ cursor:grabbing; }
 
-  .card-1{ --tab: var(--teal); }
-  .card-2{ --tab: var(--gold); }
-  .card-3{ --tab: var(--coral); }
-  .card-4{ --tab: var(--sage); }
-  .card-5{ --tab: var(--blue); }
-  .card-6{ --tab: var(--plum); }
-  .card-7{ --tab: var(--rust); }
-  .card-8{ --tab: var(--teal); } /* Thlak thar */
-
-  .card .tab {
-    height: 5px; width: 100%;
-    background: var(--tab);
-    box-shadow: 0 0 20px var(--tab);
-    position: relative; z-index: 2;
+  /* Subtle glowing stage ring halo under cards */
+  .stage-halo{
+    position:absolute; width:540px; max-width:86vw; height:120px; bottom:18px;
+    border-radius:50%;
+    background:radial-gradient(ellipse at center, color-mix(in srgb, var(--active-accent) 26%, transparent) 0%, transparent 72%);
+    filter:blur(18px); pointer-events:none; transition:background 0.45s ease;
   }
 
-  .card-body { padding: 1.7rem 1.6rem 1.9rem; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 2; }
-  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.4rem; }
-
-  .icon-wrapper {
-    width: 46px; height: 46px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    background: color-mix(in srgb, var(--tab) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tab) 40%, transparent);
-    color: var(--tab); font-size: 1.25rem;
-    transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275), background 0.3s ease, color 0.3s ease;
+  #ring{
+    position:relative; width:275px; height:295px;
+    transform-style:preserve-3d;
   }
 
-  .action-arrow {
-    width: 32px; height: 32px; border-radius: 50%;
-    background: rgba(245,241,230,0.05); border: 1px solid rgba(245,241,230,0.1);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 0.85rem;
-    transition: all 0.3s ease;
+  .blade{
+    position:absolute; inset:0; border-radius:22px; text-decoration:none; color:var(--parchment);
+    background:linear-gradient(155deg, rgba(19,28,48,0.93), rgba(8,12,24,0.96));
+    border:1px solid rgba(245,241,230,0.14);
+    box-shadow:0 20px 50px rgba(0,0,0,0.55);
+    padding:0; display:flex; flex-direction:column; overflow:hidden;
+    backface-visibility:hidden;
+    transition:border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.25s ease;
   }
 
-  .card h3 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.28rem; margin-bottom: 0.5rem; transition: color 0.3s ease; }
-  .card p { color: var(--muted); font-size: 0.92rem; line-height: 1.55; font-weight: 400; transition: color 0.3s ease; }
-  .card p[lang="lus"]{ font-style: italic; }
-
-  .card:hover {
-    transform: translateY(-8px) scale(1.01); 
-    background: color-mix(in srgb, var(--tab) 12%, rgba(10, 14, 26, 0.6));
-    border-color: color-mix(in srgb, var(--tab) 60%, transparent);
-    box-shadow: 
-      0 22px 40px rgba(0,0,0,0.5), 
-      0 0 15px color-mix(in srgb, var(--tab) 30%, transparent);
+  /* Specular glass diagonal reflection */
+  .blade::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(132deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.03) 36%, transparent 58%);
   }
 
-  .card:hover::after {
-    opacity: 1;
-    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.05) 100%);
+  /* Animated Flash light sweep on active blade */
+  .blade::before{
+    content:''; position:absolute; top:0; left:-120%; width:65%; height:100%;
+    background:linear-gradient(105deg, transparent, rgba(255,255,255,0.16), transparent);
+    transform:skewX(-18deg); pointer-events:none; transition:none;
+  }
+  .blade.is-front::before{
+    animation:bladeSweep 1.15s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  @keyframes bladeSweep{
+    from{ left:-110%; }
+    to{ left:140%; }
   }
 
-  .card:hover .icon-wrapper {
-    transform: scale(1.1) rotate(-6deg);
-    background: var(--tab);
-    color: #0A0E1A; 
-    box-shadow: 0 0 15px var(--tab);
+  .blade.is-front{
+    border-color:var(--tab);
+    box-shadow:
+      0 26px 60px rgba(0,0,0,0.75),
+      0 0 36px color-mix(in srgb, var(--tab) 36%, transparent),
+      inset 0 1px 0 rgba(255,255,255,0.22);
   }
 
-  .card:hover .action-arrow {
-    background: var(--tab);
-    color: #0A0E1A;
-    border-color: var(--tab);
-    transform: translateX(4px);
+  .blade .tab{
+    height:5px; width:100%; background:var(--tab);
+    box-shadow:0 0 22px var(--tab);
+    position:relative; z-index:2;
   }
 
-  .card:hover h3 { color: var(--parchment); }
-  .card:hover p { color: rgba(245, 241, 230, 0.9); }
-
-  .card:focus-visible { outline: 2px solid var(--tab); outline-offset: 3px; }
-
-  footer{
-    max-width:1250px; margin:0 auto; padding:0 2rem 3rem;
-    display:flex; justify-content:space-between; align-items:center;
-    color:var(--muted); font-size:0.78rem; font-family:'IBM Plex Mono',monospace;
-    border-top:1px solid var(--hair); padding-top:1.5rem;
+  .blade-body{
+    padding:1.45rem 1.4rem 1.35rem; display:flex; flex-direction:column; justify-content:space-between;
+    flex:1; position:relative; z-index:2;
   }
 
-  @keyframes rise{ from{ opacity:0; transform:translateY(22px); } to{ opacity:1; transform:translateY(0); } }
+  .blade-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+
+  .icon-socket{
+    width:50px; height:50px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    background:color-mix(in srgb, var(--tab) 16%, transparent);
+    border:1px solid color-mix(in srgb, var(--tab) 48%, transparent);
+    color:var(--tab); font-size:1.3rem;
+    transition:transform 0.35s cubic-bezier(0.175,0.885,0.32,1.275), background 0.3s ease, color 0.3s ease;
+  }
+  .blade.is-front:hover .icon-socket{
+    transform:scale(1.1) rotate(-6deg);
+    background:var(--tab); color:#070B14;
+    box-shadow:0 0 20px var(--tab);
+  }
+
+  .blade-num{
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; font-weight:600;
+    padding:0.25rem 0.55rem; border-radius:7px;
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    color:var(--muted);
+  }
+
+  .blade-copy{ margin-top:1.15rem; }
+  .blade-copy h2{
+    font-family:'Fraunces',serif; font-weight:700; font-size:1.38rem;
+    color:var(--parchment); margin-bottom:0.4rem;
+  }
+  .blade-copy p{
+    color:var(--muted); font-size:0.88rem; line-height:1.5; font-style:italic;
+  }
+
+  .blade-foot{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:0.9rem; border-top:1px solid rgba(255,255,255,0.09);
+  }
+  .blade-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:1.5px; color:var(--tab);
+  }
+  .blade-cta{
+    display:inline-flex; align-items:center; gap:0.4rem;
+    padding:0.42rem 0.85rem; border-radius:9px;
+    font-size:0.76rem; font-weight:600;
+    background:color-mix(in srgb, var(--tab) 18%, transparent);
+    border:1px solid color-mix(in srgb, var(--tab) 55%, transparent);
+    color:var(--parchment);
+    transition:all 0.25s ease;
+  }
+  .blade.is-front .blade-cta{
+    background:var(--tab); color:#070B14; border-color:var(--tab);
+    box-shadow:0 0 18px color-mix(in srgb, var(--tab) 45%, transparent);
+  }
+  .blade.is-front:hover .blade-cta{ transform:translateX(3px); }
+
+  /* Ring Navigation Bar */
+  .ring-controls{
+    display:flex; align-items:center; gap:0.9rem; margin-top:0.3rem; z-index:20;
+  }
+  .ctrl-btn{
+    width:40px; height:40px; border-radius:50%;
+    background:rgba(255,255,255,0.05); border:1px solid var(--hair-strong);
+    color:var(--parchment); cursor:pointer; font-size:0.9rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.25s ease;
+  }
+  .ctrl-btn:hover{
+    background:var(--active-accent); border-color:var(--active-accent); color:#070B14;
+    box-shadow:0 0 18px color-mix(in srgb, var(--active-accent) 45%, transparent);
+  }
+  .active-readout{
+    display:inline-flex; align-items:center; gap:0.65rem;
+    padding:0.48rem 1.15rem; border-radius:999px;
+    background:rgba(10,15,28,0.85); border:1px solid var(--hair-strong);
+    backdrop-filter:blur(12px);
+    font-family:'IBM Plex Mono',monospace; font-size:0.78rem;
+  }
+  .active-readout .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--active-accent);
+    box-shadow:0 0 12px var(--active-accent);
+  }
+  .active-readout .hint{ color:var(--muted); font-size:0.68rem; }
+
+  /* ---------- Grid View Mode (Optional toggle in HUD) ---------- */
+  #grid-stage{
+    display:none; width:100%; max-width:1180px; padding:1rem 0 2rem;
+    grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.35rem;
+  }
+  #grid-stage.active{ display:grid; }
+  #ring-stage.hidden{ display:none; }
+
+  .grid-card{
+    text-decoration:none; color:var(--parchment); border-radius:20px; overflow:hidden;
+    background:linear-gradient(155deg, rgba(19,28,48,0.9), rgba(8,12,24,0.95));
+    border:1px solid rgba(245,241,230,0.12);
+    box-shadow:0 12px 35px rgba(0,0,0,0.45);
+    display:flex; flex-direction:column; position:relative;
+    transition:transform 0.35s cubic-bezier(0.2,0.8,0.2,1), border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .grid-card:hover{
+    transform:translateY(-6px);
+    border-color:var(--tab);
+    box-shadow:0 22px 45px rgba(0,0,0,0.65), 0 0 24px color-mix(in srgb, var(--tab) 32%, transparent);
+  }
+  .grid-card .tab{ height:5px; width:100%; background:var(--tab); box-shadow:0 0 16px var(--tab); }
+  .grid-card .blade-body{ padding:1.4rem; }
+
+  /* ---------- Bottom Flash Module Dock ---------- */
+  .dock-wrap{
+    position:relative; z-index:45;
+    padding:0.75rem 4.5%;
+    background:rgba(7,11,20,0.82);
+    backdrop-filter:blur(16px);
+    border-top:1px solid var(--hair);
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  }
+
+  .dock-list{
+    display:flex; align-items:center; gap:0.45rem; overflow-x:auto;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .dock-list::-webkit-scrollbar{ display:none; }
+
+  .dock-btn{
+    flex-shrink:0; display:inline-flex; align-items:center; gap:0.45rem;
+    padding:0.45rem 0.78rem; border-radius:10px;
+    background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.09);
+    color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:0.74rem;
+    cursor:pointer; transition:all 0.25s ease;
+  }
+  .dock-btn:hover{ color:var(--parchment); background:rgba(255,255,255,0.08); }
+  .dock-btn.active{
+    color:var(--parchment);
+    background:color-mix(in srgb, var(--tab) 18%, rgba(7,11,20,0.9));
+    border-color:var(--tab);
+    box-shadow:0 0 14px color-mix(in srgb, var(--tab) 28%, transparent);
+  }
+  .dock-btn .n{ opacity:0.65; }
+
+  .dock-meta{
+    display:flex; align-items:center; gap:0.85rem; flex-shrink:0;
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--muted);
+  }
+  .replay-link{
+    background:none; border:none; color:var(--muted); font-family:inherit; font-size:inherit;
+    cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+    transition:color 0.2s ease;
+  }
+  .replay-link:hover{ color:var(--teal); }
+
+  /* Portal flash transition when launching a tool */
+  #portal-flash{
+    position:fixed; inset:0; z-index:998; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at center, var(--active-accent) 0%, #070B14 70%);
+    transition:opacity 0.22s ease;
+  }
+  #portal-flash.active{ opacity:0.85; }
 
   @media (prefers-reduced-motion: reduce){
-    .card, #time-widget, .backdrop::before{ animation:none !important; transition:none !important; }
-    .card{ opacity:1; }
+    #flash-intro{ display:none !important; }
+    .status-dot, .blade::before{ animation:none !important; }
+    .blade, .grid-card{ transition:none !important; }
   }
 
-  @media (max-width:900px){
-    .nav-links{
-      display:none; position:absolute; top:100%; left:0; right:0;
-      flex-direction:column; gap:0.2rem; padding:0.8rem;
-      background:rgba(10,14,26,0.92); backdrop-filter:blur(20px);
-      border-bottom:1px solid var(--hair);
-    }
-    .nav-links.open{ display:flex; }
-    .nav-toggle{ display:flex; align-items:center; justify-content:center; }
+  @media (max-width:960px){
+    .hud-telemetry{ display:none; }
+    .dock-meta{ display:none; }
+  }
 
-    header{ flex-direction:column; text-align:center; gap:2.2rem; padding:3rem 1.5rem; }
-    .hero-text p{ margin:0 auto; }
-    #time-widget{ width:100%; max-width:340px; }
-    .hero-text h1{ font-size:3rem; }
+  @media (max-width:640px){
+    nav{ padding:0.75rem 4%; }
+    .nav-toggle{ display:flex; }
+    #time-widget{ padding:0.32rem 0.65rem; }
+    #current-time{ font-size:0.9rem; }
+    .carousel-viewport{ height:330px; }
+    #ring{ width:235px; height:268px; }
+    .blade-body{ padding:1.15rem; }
+    .blade-copy h2{ font-size:1.22rem; }
+    .active-readout .hint{ display:none; }
+    .hud-bracket{ width:14px; height:14px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="backdrop"></div>
-  <div class="grain"></div>
+  <!-- Flash Preloader Curtain -->
+  <div id="flash-intro" aria-hidden="true">
+    <div class="intro-logo">X</div>
+    <div class="intro-bar-wrap"><div class="intro-bar" id="intro-bar"></div></div>
+    <div class="intro-label" id="intro-label">PROJECT INFINITUM // 00%</div>
+  </div>
 
+  <!-- Portal Launch Flash -->
+  <div id="portal-flash" aria-hidden="true"></div>
+
+  <!-- 3D Stage Canvas + Ambient Aura -->
+  <canvas id="stage-canvas" aria-hidden="true"></canvas>
+  <div class="stage-aura" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Corner HUD Brackets -->
+  <div class="hud-bracket hud-tl" aria-hidden="true"></div>
+  <div class="hud-bracket hud-tr" aria-hidden="true"></div>
+  <div class="hud-bracket hud-bl" aria-hidden="true"></div>
+  <div class="hud-bracket hud-br" aria-hidden="true"></div>
+
+  <!-- Top Titanium HUD Nav -->
   <nav>
-    <div class="logo">
+    <a href="index.html" class="logo">
       <span class="mark">X</span>
       <span>
-        Xauz
+        <span class="title">Xauz</span>
         <span class="sub">Office Tools</span>
       </span>
+    </a>
+
+    <div class="hud-telemetry">
+      <span id="hud-coords">XY: 0.50 / 0.50</span>
+      <span style="opacity:0.25;">|</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;color:var(--teal);">
+        <span class="status-dot"></span> STAGE READY
+      </span>
+      <span style="opacity:0.25;">|</span>
+      <button id="mode-toggle" class="hud-pill active" title="Switch between 3D Ring and Grid View">
+        <i class="fa-solid fa-cubes"></i>
+        <span id="mode-label">3D Ring</span>
+      </button>
+      <button id="sfx-toggle" class="hud-pill" title="Toggle subtle Flash sound effects">
+        <i class="fa-solid fa-volume-high" id="sfx-icon"></i>
+        <span id="sfx-label">SFX: ON</span>
+      </button>
     </div>
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
-      <i class="fa-solid fa-bars"></i>
-    </button>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="diary.html">My Diary</a></li>
-      <li><a href="LPC.html">LPC Siamna</a></li>
-      <li><a href="gpf.html">GPF Order</a></li>
-      <li><a href="head.html">Accounts</a></li>
-      <li><a href="broken.html">Broken Salary</a></li>
-      <li><a href="attendance.html">Attendance</a></li>
-      <li><a href="QR.html">QR Maker</a></li>
-      <li><a href="tax_invoice.html">Tax Invoice</a></li> <!-- Thlak thar -->
-    </ul>
+
+    <div class="hud-right">
+      <div id="time-widget">
+        <div id="greeting">Good Morning</div>
+        <span id="current-time">--:--:--</span>
+        <div id="current-date">—</div>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle tools menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- Mobile / Quick Jump Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer" aria-label="All tools navigation"></div>
   </nav>
 
-  <header>
-    <div class="hero-text">
-      <div class="eyebrow">Project Infinitum®</div>
-      <h1>My<em>tools</em></h1>
-      <p lang="lus">A hnuaia mi te hi han thlang pur pur ta che</p>
-    </div>
-    <div id="time-widget">
-      <div id="greeting">Good Morning</div>
-      <span id="current-time">--:--:--</span>
-      <div id="current-date">—</div>
-    </div>
-  </header>
-
+  <!-- Main Stage -->
   <main>
-    <a href="diary.html" class="card card-1">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-book"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>Diary</h3>
-        <p lang="lus">Hei hi chu ka personal Diary a ni</p>
-      </div>
-    </a>
+    <header class="hero-header">
+      <div class="eyebrow">Project Infinitum®</div>
+      <h1>My <em>tools</em></h1>
+      <p lang="lus">A hnuaia mi te hi han thlang pur pur ta che</p>
+    </header>
 
-    <a href="LPC.html" class="card card-2">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-file-signature"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>LPC Siamna</h3>
-        <p lang="lus">LPC auto calculate na tur a nih hi</p>
+    <!-- 3D Obsidian Ring Stage -->
+    <section id="ring-stage" aria-label="3D Tool Carousel">
+      <div class="carousel-viewport" id="dragZone">
+        <div class="stage-halo"></div>
+        <div id="ring"></div>
       </div>
-    </a>
 
-    <a href="gpf.html" class="card card-3">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-sack-dollar"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ring-controls">
+        <button class="ctrl-btn" id="btnPrev" aria-label="Previous tool">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="active-readout">
+          <span class="dot"></span>
+          <span id="activeTitle">01 · Diary</span>
+          <span class="hint">· Drag / Scroll / ← →</span>
         </div>
-        <h3>GPF</h3>
-        <p lang="lus">GPF Advance Sanction Order siamna ani hei chu.</p>
+        <button class="ctrl-btn" id="btnNext" aria-label="Next tool">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
-    </a>
+    </section>
 
-    <a href="head.html" class="card card-4">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-sitemap"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>Head of Account</h3>
-        <p lang="lus">Account Head leh a code vel zawnawlna.</p>
-      </div>
-    </a>
-
-    <a href="broken.html" class="card card-5">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-calculator"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>Broken Calculator</h3>
-        <p lang="lus">Hlawh a broken a chhut a ngaih huna hman tur.</p>
-      </div>
-    </a>
-
-    <a href="attendance.html" class="card card-6">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-user-clock"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>Attendance</h3>
-        <p lang="lus">Attendance summarize na, Kai app atanga excel upload angai.</p>
-      </div>
-    </a>
-
-    <a href="QR.html" class="card card-7">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-qrcode"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>QR Siamna</h3>
-        <p lang="lus">QR Code siam zung zung na, thlalak pawh direct in a siam theih.</p>
-      </div>
-    </a>
-
-    <!-- Thlak thar: Tax Invoice Card -->
-    <a href="tax_invoice.html" class="card card-8">
-      <div class="tab"></div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="icon-wrapper"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-          <div class="action-arrow"><i class="fa-solid fa-arrow-right"></i></div>
-        </div>
-        <h3>Tax Invoice</h3>
-        <p lang="lus">Tax invoice siamna tur.</p>
-      </div>
-    </a>
+    <!-- Grid Matrix Fallback / Alternate View -->
+    <section id="grid-stage" aria-label="Grid View of Tools"></section>
   </main>
 
-  <footer>
-    <span>© <span id="year"></span> Xauz's Tools</span>
-    <span>Project Infinitum®</span>
+  <!-- Bottom Flash Module Dock -->
+  <footer class="dock-wrap">
+    <div class="dock-list" id="dockList" role="tablist" aria-label="Quick module selector"></div>
+    <div class="dock-meta">
+      <button class="replay-link" id="replayIntroBtn">Replay Intro</button>
+      <span>© <span id="year"></span> Xauz's Tools</span>
+      <span>Project Infinitum®</span>
+    </div>
   </footer>
 
-  <script>
-    (function(){
-      document.getElementById('year').textContent = new Date().getFullYear();
+<script>
+(function(){
+  const TOOLS = [
+    {
+      num: '01',
+      title: 'Diary',
+      desc: 'Hei hi chu ka personal Diary a ni',
+      href: 'diary.html',
+      icon: 'fa-solid fa-book',
+      color: '#4FD1C5',
+      tag: 'PERSONAL LOG'
+    },
+    {
+      num: '02',
+      title: 'LPC Siamna',
+      desc: 'LPC auto calculate na tur a nih hi',
+      href: 'LPC.html',
+      icon: 'fa-solid fa-file-signature',
+      color: '#C9A227',
+      tag: 'PAY CERT'
+    },
+    {
+      num: '03',
+      title: 'GPF',
+      desc: 'GPF Advance Sanction Order siamna ani hei chu.',
+      href: 'gpf.html',
+      icon: 'fa-solid fa-sack-dollar',
+      color: '#E2725B',
+      tag: 'SANCTION ORDER'
+    },
+    {
+      num: '04',
+      title: 'Head of Account',
+      desc: 'Account Head leh a code vel zawnawlna.',
+      href: 'head.html',
+      icon: 'fa-solid fa-sitemap',
+      color: '#7FB77E',
+      tag: 'LEDGER CODE'
+    },
+    {
+      num: '05',
+      title: 'Broken Calculator',
+      desc: 'Hlawh a broken a chhut a ngaih huna hman tur.',
+      href: 'broken.html',
+      icon: 'fa-solid fa-calculator',
+      color: '#6C8EBF',
+      tag: 'PRO-RATA PAY'
+    },
+    {
+      num: '06',
+      title: 'Attendance',
+      desc: 'Attendance summarize na, Kai app atanga excel upload angai.',
+      href: 'attendance.html',
+      icon: 'fa-solid fa-user-clock',
+      color: '#9B7EDE',
+      tag: 'EXCEL PARSER'
+    },
+    {
+      num: '07',
+      title: 'QR Siamna',
+      desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.',
+      href: 'QR.html',
+      icon: 'fa-solid fa-qrcode',
+      color: '#C97B4A',
+      tag: 'MATRIX GEN'
+    }
+  ];
 
-      // mobile nav toggle
-      const toggle = document.getElementById('navToggle');
-      const links = document.getElementById('navLinks');
-      toggle.addEventListener('click', () => {
-        const open = links.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', open);
-      });
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // clock + greeting
-      const timeEl = document.getElementById('current-time');
-      const dateEl = document.getElementById('current-date');
-      const greetEl = document.getElementById('greeting');
-      const pad = n => String(n).padStart(2, '0');
+  // ---------- 1. Subtle Web Audio Flash Synth (zero external files) ----------
+  let sfxEnabled = true;
+  let audioCtx = null;
+  function playTone(freq, dur, type = 'sine', gainVal = 0.035) {
+    if (!sfxEnabled || prefersReducedMotion) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.65, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
 
-      function tick(){
-        const now = new Date();
-        let h = now.getHours();
-        const m = pad(now.getMinutes());
-        const s = pad(now.getSeconds());
+  const sfxToggle = document.getElementById('sfx-toggle');
+  const sfxIcon = document.getElementById('sfx-icon');
+  const sfxLabel = document.getElementById('sfx-label');
+  sfxToggle.addEventListener('click', () => {
+    sfxEnabled = !sfxEnabled;
+    sfxIcon.className = sfxEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+    sfxLabel.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    sfxToggle.classList.toggle('active', sfxEnabled);
+    if (sfxEnabled) playTone(660, 0.08, 'triangle', 0.04);
+  });
+  sfxToggle.classList.add('active');
 
-        let greeting = 'Good Evening';
-        if (h >= 5 && h < 12) greeting = 'Good Morning';
-        else if (h >= 12 && h < 17) greeting = 'Good Afternoon';
-        greetEl.textContent = greeting;
+  // ---------- 2. Flash Boot Preloader ----------
+  const introEl = document.getElementById('flash-intro');
+  const introBar = document.getElementById('intro-bar');
+  const introLabel = document.getElementById('intro-label');
 
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        h = h % 12 || 12;
-
-        timeEl.innerHTML = `${pad(h)}:${m}:${s}<span class="ampm">${ampm}</span>`;
-        dateEl.textContent = now.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  let introTimer = null;
+  function finishIntro() {
+    clearInterval(introTimer);
+    introEl.classList.add('done');
+  }
+  function runIntro() {
+    if (prefersReducedMotion) {
+      introEl.style.display = 'none';
+      return;
+    }
+    clearInterval(introTimer);
+    introEl.style.display = 'flex';
+    introEl.classList.remove('done');
+    let pct = 0;
+    introTimer = setInterval(() => {
+      pct = Math.min(100, pct + Math.floor(Math.random() * 24 + 14));
+      introBar.style.width = pct + '%';
+      introLabel.textContent = `PROJECT INFINITUM // ${String(pct).padStart(2, '0')}%`;
+      if (pct >= 100) {
+        clearInterval(introTimer);
+        setTimeout(finishIntro, 140);
       }
-      tick();
-      setInterval(tick, 1000);
+    }, 55);
+  }
+  introEl.addEventListener('click', finishIntro);
+  runIntro();
+  document.getElementById('replayIntroBtn').addEventListener('click', () => {
+    playTone(520, 0.12, 'sine', 0.04);
+    runIntro();
+  });
 
-      // 3D tilt, desktop + motion-safe only
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ---------- 3. Clock + Year + Greeting ----------
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const timeEl = document.getElementById('current-time');
+  const dateEl = document.getElementById('current-date');
+  const greetEl = document.getElementById('greeting');
+  const pad = n => String(n).padStart(2, '0');
+
+  function tick() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = pad(now.getMinutes());
+    const s = pad(now.getSeconds());
+
+    let greeting = 'Good Evening';
+    if (h >= 5 && h < 12) greeting = 'Good Morning';
+    else if (h >= 12 && h < 17) greeting = 'Good Afternoon';
+    greetEl.textContent = greeting;
+
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    timeEl.innerHTML = `${pad(h)}:${m}:${s}<span class="ampm">${ampm}</span>`;
+    dateEl.textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---------- 4. Populate 3D Ring, Dock, Grid, Mobile Drawer ----------
+  const ring = document.getElementById('ring');
+  const dockList = document.getElementById('dockList');
+  const gridStage = document.getElementById('grid-stage');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  const activeTitleEl = document.getElementById('activeTitle');
+  const step = 360 / TOOLS.length;
+
+  function getRadius() {
+    if (window.innerWidth < 440) return 240;
+    if (window.innerWidth < 768) return 295;
+    return 370;
+  }
+
+  ring.innerHTML = TOOLS.map((t, i) => `
+    <a href="${t.href}" data-idx="${i}" class="blade" style="--tab:${t.color};">
+      <div class="tab"></div>
+      <div class="blade-body">
+        <div>
+          <div class="blade-top">
+            <div class="icon-socket"><i class="${t.icon}"></i></div>
+            <span class="blade-num">${t.num}</span>
+          </div>
+          <div class="blade-copy">
+            <h2>${t.title}</h2>
+            <p lang="lus">${t.desc}</p>
+          </div>
+        </div>
+        <div class="blade-foot">
+          <span class="blade-tag">${t.tag}</span>
+          <span class="blade-cta">Open <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+  `).join('');
+
+  dockList.innerHTML = TOOLS.map((t, i) => `
+    <button class="dock-btn" data-idx="${i}" style="--tab:${t.color};" role="tab" aria-selected="${i === 0}">
+      <span class="n">${t.num}</span>
+      <span>${t.title}</span>
+    </button>
+  `).join('');
+
+  gridStage.innerHTML = TOOLS.map(t => `
+    <a href="${t.href}" class="grid-card" style="--tab:${t.color};">
+      <div class="tab"></div>
+      <div class="blade-body">
+        <div>
+          <div class="blade-top">
+            <div class="icon-socket"><i class="${t.icon}"></i></div>
+            <span class="blade-num">${t.num}</span>
+          </div>
+          <div class="blade-copy">
+            <h2>${t.title}</h2>
+            <p lang="lus">${t.desc}</p>
+          </div>
+        </div>
+        <div class="blade-foot" style="margin-top:1.3rem;">
+          <span class="blade-tag">${t.tag}</span>
+          <span class="blade-cta">Open <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+  `).join('');
+
+  mobileDrawer.innerHTML = TOOLS.map(t => `
+    <a href="${t.href}">
+      <span><i class="${t.icon}" style="color:${t.color};margin-right:8px;"></i>${t.title}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:${t.color};">${t.num}</span>
+    </a>
+  `).join('');
+
+  const navToggle = document.getElementById('navToggle');
+  navToggle.addEventListener('click', () => {
+    const open = mobileDrawer.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+
+  // ---------- 5. View Mode Switcher (3D Ring vs Grid) ----------
+  const modeToggle = document.getElementById('mode-toggle');
+  const modeLabel = document.getElementById('mode-label');
+  const ringStage = document.getElementById('ring-stage');
+  let isGridMode = localStorage.getItem('xauz_index_mode') === 'grid';
+
+  function applyViewMode() {
+    ringStage.classList.toggle('hidden', isGridMode);
+    gridStage.classList.toggle('active', isGridMode);
+    modeToggle.classList.toggle('active', !isGridMode);
+    modeLabel.textContent = isGridMode ? 'Grid View' : '3D Ring';
+  }
+  applyViewMode();
+
+  modeToggle.addEventListener('click', () => {
+    isGridMode = !isGridMode;
+    localStorage.setItem('xauz_index_mode', isGridMode ? 'grid' : 'ring');
+    playTone(isGridMode ? 440 : 580, 0.08, 'triangle', 0.035);
+    applyViewMode();
+  });
+
+  // ---------- 6. 3D Ring Physics, Drag, Wheel & Portal Launch ----------
+  let activeIndex = 0;
+  let targetAngle = 0;
+  let currentAngle = 0;
+  let isDragging = false;
+  let dragMoved = false;
+  let startX = 0;
+  let dragStartAngle = 0;
+  let pointerX = 0.5, pointerY = 0.5;
+  let smoothPX = 0.5, smoothPY = 0.5;
+
+  const blades = Array.from(ring.querySelectorAll('.blade'));
+  const dockBtns = Array.from(dockList.querySelectorAll('.dock-btn'));
+  const portalFlash = document.getElementById('portal-flash');
+
+  function updateBladePositions() {
+    const r = getRadius();
+    blades.forEach((b, i) => {
+      b.dataset.baseAngle = i * step;
+      b.style.transform = `rotateY(${i * step}deg) translateZ(${r}px)`;
+    });
+  }
+  updateBladePositions();
+  window.addEventListener('resize', updateBladePositions);
+
+  function setFrontState(idx, silent = false) {
+    if (idx !== activeIndex && !silent) {
+      playTone(460 + idx * 35, 0.06, 'sine', 0.028);
+    }
+    activeIndex = idx;
+    const t = TOOLS[idx];
+    document.documentElement.style.setProperty('--active-accent', t.color);
+    activeTitleEl.textContent = `${t.num} · ${t.title}`;
+
+    blades.forEach((b, i) => b.classList.toggle('is-front', i === idx));
+    dockBtns.forEach((btn, i) => {
+      const isAct = i === idx;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', isAct);
+      if (isAct && !silent) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+  }
+  setFrontState(0, true);
+
+  function goToIndex(idx) {
+    const curMod = (((Math.round(-targetAngle / step)) % TOOLS.length) + TOOLS.length) % TOOLS.length;
+    let diff = idx - curMod;
+    if (diff > TOOLS.length / 2) diff -= TOOLS.length;
+    if (diff < -TOOLS.length / 2) diff += TOOLS.length;
+    targetAngle -= diff * step;
+    setFrontState(idx);
+  }
+
+  function stepRing(dir) {
+    targetAngle += dir * step;
+    const norm = (((Math.round(-targetAngle / step)) % TOOLS.length) + TOOLS.length) % TOOLS.length;
+    setFrontState(norm);
+  }
+
+  function launchHref(href, e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1 || prefersReducedMotion) return;
+    e.preventDefault();
+    playTone(720, 0.14, 'triangle', 0.045);
+    portalFlash.classList.add('active');
+    setTimeout(() => { window.location.href = href; }, 190);
+  }
+
+  blades.forEach((blade, idx) => {
+    blade.addEventListener('click', (e) => {
+      if (dragMoved) {
+        e.preventDefault();
+        return;
+      }
+      if (idx !== activeIndex) {
+        e.preventDefault();
+        goToIndex(idx);
+      } else {
+        launchHref(TOOLS[idx].href, e);
+      }
+    });
+  });
+
+  dockBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      if (isGridMode) {
+        isGridMode = false;
+        localStorage.setItem('xauz_index_mode', 'ring');
+        applyViewMode();
+      }
+      goToIndex(idx);
+    });
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', () => stepRing(1));
+  document.getElementById('btnNext').addEventListener('click', () => stepRing(-1));
+
+  // Drag on 3D stage
+  const dragZone = document.getElementById('dragZone');
+  dragZone.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    dragMoved = false;
+    startX = e.clientX;
+    dragStartAngle = targetAngle;
+  });
+
+  const coordsEl = document.getElementById('hud-coords');
+  window.addEventListener('pointermove', (e) => {
+    pointerX = Math.max(0, Math.min(1, e.clientX / window.innerWidth));
+    pointerY = Math.max(0, Math.min(1, e.clientY / window.innerHeight));
+    if (coordsEl) coordsEl.textContent = `XY: ${pointerX.toFixed(2)} / ${pointerY.toFixed(2)}`;
+    if (isDragging) {
+      if (Math.abs(e.clientX - startX) > 7) dragMoved = true;
+      targetAngle = dragStartAngle + (e.clientX - startX) * 0.34;
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (dragMoved) {
+      targetAngle = Math.round(targetAngle / step) * step;
+      const norm = (((Math.round(-targetAngle / step)) % TOOLS.length) + TOOLS.length) % TOOLS.length;
+      setFrontState(norm);
+      setTimeout(() => { dragMoved = false; }, 60);
+    }
+  });
+
+  // Wheel rotation inside 3D stage
+  let wheelLock = false;
+  dragZone.addEventListener('wheel', (e) => {
+    if (isGridMode) return;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) < 10) return;
+    e.preventDefault();
+    if (wheelLock) return;
+    wheelLock = true;
+    stepRing(delta > 0 ? -1 : 1);
+    setTimeout(() => { wheelLock = false; }, 170);
+  }, { passive: false });
+
+  // Keyboard navigation
+  window.addEventListener('keydown', (e) => {
+    if (isGridMode) return;
+    if (e.key === 'ArrowLeft') stepRing(1);
+    else if (e.key === 'ArrowRight') stepRing(-1);
+    else if (e.key === 'Enter' && document.activeElement === document.body) {
+      window.location.href = TOOLS[activeIndex].href;
+    }
+  });
+
+  // ---------- 7. 60fps Canvas Laser Grid + Ambient Particles + 3D Ring Loop ----------
+  const canvas = document.getElementById('stage-canvas');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const particles = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.68,
+    r: Math.random() * 1.5 + 0.4,
+    speed: Math.random() * 0.00035 + 0.00012
+  }));
+
+  let gridPhase = 0;
+
+  function renderLoop() {
+    if (prefersReducedMotion) {
+      currentAngle = targetAngle;
+      smoothPX = 0.5;
+      smoothPY = 0.5;
+    } else {
+      currentAngle += (targetAngle - currentAngle) * 0.11;
+      smoothPX += (pointerX - smoothPX) * 0.08;
+      smoothPY += (pointerY - smoothPY) * 0.08;
+    }
+
+    const r = getRadius();
+    const tiltX = prefersReducedMotion ? 0 : (0.5 - smoothPY) * 8;
+    const tiltY = prefersReducedMotion ? 0 : (smoothPX - 0.5) * 6;
+    ring.style.transform = `translateZ(${-r * 0.42}px) rotateX(${tiltX}deg) rotateY(${currentAngle + tiltY}deg)`;
+
+    // Dynamic depth fading + safe hit-testing per blade angle
+    blades.forEach((b, i) => {
+      const ang = ((i * step + currentAngle) * Math.PI) / 180;
+      const depth = Math.cos(ang); // 1 = front, -1 = back
+      b.style.opacity = Math.max(0.18, 0.42 + depth * 0.58).toFixed(2);
+      b.style.pointerEvents = depth > 0.25 ? 'auto' : 'none';
+    });
+
+    // Draw receding laser floor + particles
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const horizonY = h * 0.56;
+    const vx = w * (0.5 + (smoothPX - 0.5) * 0.14);
+
+    // Horizon glow line
+    const grad = ctx.createLinearGradient(0, horizonY, w, horizonY);
+    grad.addColorStop(0, 'transparent');
+    grad.addColorStop(0.5, 'rgba(79, 209, 197, 0.35)');
+    grad.addColorStop(1, 'transparent');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
+
+    // Perspective floor rays
+    ctx.strokeStyle = 'rgba(79, 209, 197, 0.14)';
+    for (let i = -12; i <= 12; i++) {
+      ctx.beginPath();
+      ctx.moveTo(vx + i * 28, horizonY);
+      ctx.lineTo(vx + i * 220, h);
+      ctx.stroke();
+    }
+
+    // Horizontal receding floor lines
+    if (!prefersReducedMotion) gridPhase = (gridPhase + 0.011) % 1;
+    for (let j = 0; j < 11; j++) {
+      const p = Math.pow((j + gridPhase) / 11, 2.25);
+      const y = horizonY + p * (h - horizonY);
+      ctx.strokeStyle = `rgba(79, 209, 197, ${0.03 + p * 0.17})`;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Floating dust motes above horizon
+    particles.forEach(pt => {
       if (!prefersReducedMotion) {
-        document.querySelectorAll('.card').forEach(card => {
-          card.addEventListener('mousemove', e => {
-            if (window.innerWidth <= 768) return;
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const rotateX = ((y - rect.height / 2) / rect.height) * -8;
-            const rotateY = ((x - rect.width / 2) / rect.width) * 8;
-            card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
-          });
-          card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
-          });
-        });
+        pt.y -= pt.speed;
+        if (pt.y < 0) pt.y = 0.68;
       }
-    })();
-  </script>
+      const px = pt.x * w + (smoothPX - 0.5) * 24;
+      const py = pt.y * h + (smoothPY - 0.5) * 14;
+      ctx.fillStyle = 'rgba(245, 241, 230, 0.25)';
+      ctx.beginPath();
+      ctx.arc(px, py, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(renderLoop);
+  }
+  renderLoop();
+})();
+</script>
 </body>
 </html>
