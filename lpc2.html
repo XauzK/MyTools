@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPC 2.0 — Smart Excel Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #e9ecef; display: flex; height: 100vh; }
+
+        /* Layout Split (matches LPC 1.0) */
+        .left-panel { width: 50%; padding: 20px 24px; overflow-y: auto; background: #fff; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 10; }
+        .right-panel { width: 50%; padding: 20px; overflow-y: auto; background: #525659; }
+
+        /* Top Header & Version Switcher */
+        .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .top-bar h2 { margin: 0; color: #2c3e50; font-size: 21px; font-weight: bold; }
+        .badge-v2 { display: inline-block; background: #0f766e; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 99px; vertical-align: middle; margin-left: 4px; }
+        .top-links { display: flex; gap: 6px; }
+        .nav-pill { text-decoration: none; font-size: 12px; font-weight: bold; padding: 6px 10px; border-radius: 5px; border: 1px solid #cbd5e1; color: #334155; background: #f8fafc; transition: 0.15s; }
+        .nav-pill:hover { background: #e2e8f0; }
+
+        /* Excel Upload & Search Box */
+        .excel-hub { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 18px; }
+        .dropzone {
+            border: 2px dashed #38bdf8; background: #f0f9ff; border-radius: 8px;
+            padding: 14px 12px; text-align: center; cursor: pointer; transition: 0.2s;
+        }
+        .dropzone.dragover { background: #e0f2fe; border-color: #0284c7; }
+        .dropzone-title { font-weight: bold; font-size: 13px; color: #0369a1; }
+        .dropzone-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+        .excel-meta { display: none; margin-top: 10px; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #0f172a; background: #dcfce7; border: 1px solid #86efac; padding: 7px 10px; border-radius: 6px; flex-wrap: wrap; }
+        .excel-meta.visible { display: flex; }
+        .btn-mini { padding: 4px 8px; font-size: 11px; font-weight: bold; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; color: #334155; cursor: pointer; }
+        .btn-mini:hover { background: #f1f5f9; }
+
+        .search-controls { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; margin-top: 12px; }
+        .search-results {
+            margin-top: 10px; max-height: 195px; overflow-y: auto;
+            border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;
+            display: none;
+        }
+        .search-results.visible { display: block; }
+        .emp-row {
+            padding: 8px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            transition: background 0.15s;
+        }
+        .emp-row:last-child { border-bottom: none; }
+        .emp-row:hover { background: #eff6ff; }
+        .emp-row.selected { background: #dbeafe; border-left: 3px solid #2563eb; }
+        .emp-name { font-weight: bold; font-size: 13px; color: #1e293b; }
+        .emp-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+        .emp-pay { text-align: right; font-size: 11px; color: #0f766e; font-weight: bold; white-space: nowrap; }
+
+        .excel-check-bar {
+            display: none; margin-top: 10px; padding: 7px 10px; border-radius: 6px;
+            background: #fefce8; border: 1px solid #fde047; font-size: 11px; color: #713f12;
+            justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+        }
+        .excel-check-bar.visible { display: flex; }
+
+        /* Category Styling */
+        h3 {
+            padding: 9px 14px; font-size: 14px; margin-top: 20px; margin-bottom: 12px;
+            border-radius: 5px; color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .cat-1 { background-color: #3498db; }
+        .cat-2 { background-color: #2ecc71; }
+        .cat-3 { background-color: #e74c3c; }
+        .cat-4 { background-color: #9b59b6; }
+        .recalc-btn {
+            background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5);
+            color: #fff; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; cursor: pointer;
+        }
+        .recalc-btn:hover { background: rgba(255,255,255,0.34); }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 12px; padding: 0 4px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-weight: bold; margin-bottom: 4px; font-size: 12px; color: #333; }
+        input, select { padding: 7px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; outline: none; }
+        input:focus, select:focus { border-color: #007bff; }
+
+        /* Buttons */
+        .button-group { display: flex; gap: 10px; margin-top: 24px; margin-bottom: 20px; padding: 0 4px; }
+        .btn { flex: 1; padding: 12px 5px; border: none; font-size: 13px; font-weight: bold; cursor: pointer; border-radius: 4px; color: white; transition: 0.2s; text-align: center; }
+        .btn-print { background: #28a745; }
+        .btn-print:hover { background: #218838; }
+        .btn-print-back { background: #17a2b8; }
+        .btn-print-back:hover { background: #138496; }
+        .btn-pdf { background: #d9534f; }
+        .btn-pdf:hover { background: #c9302c; }
+
+        /* A4 Preview Styling (Exact LPC 1.0 format) */
+        #preview-container {
+            background: white; padding: 25px 30px; width: 100%; max-width: 750px; margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2); font-size: 12px; line-height: 1.3; color: #000;
+        }
+        .lpc-header { text-align: center; margin-bottom: 15px; }
+        .lpc-header h1 { margin: 0; font-size: 16px; font-weight: bold; }
+        .title-underline { border-bottom: 1px solid #000; padding-bottom: 2px; display: inline-block; }
+        .lpc-header p { margin: 5px 0; font-size: 11px; }
+
+        .lpc-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .lpc-table th, .lpc-table td { border: 1px solid #000; padding: 4px 6px; text-align: left; }
+        .lpc-table th { background-color: #f9f9f9; text-align: center; }
+
+        .no-border-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .no-border-table td { padding: 3px; vertical-align: top; }
+
+        .right-align { text-align: right !important; }
+        .left-align { text-align: left !important; }
+        .center-align { text-align: center !important; }
+        .bold { font-weight: bold; }
+        .gap-row { height: 15px; }
+        .signature-row { height: 70px; vertical-align: bottom !important; }
+        .nowrap { white-space: nowrap; }
+
+        .blank-line {
+            display: inline-block; border-bottom: 1px solid #000;
+            min-width: 150px; min-height: 14px; padding: 0 5px;
+            text-align: center; font-weight: bold;
+        }
+        .blank-line-long { min-width: 250px; }
+        .extra-row { display: none; }
+        .extra-row.show { display: table-row; }
+
+        #backside-container { display: none; }
+
+        @media (max-width: 980px) {
+            body { display: block; height: auto; }
+            .left-panel, .right-panel { width: 100%; height: auto; }
+        }
+
+        @media print {
+            body { display: block; overflow: auto; background: white; height: auto; }
+            .left-panel { display: none !important; }
+            .right-panel { width: 100%; padding: 0; background: white; display: block; overflow: visible; }
+            @page { size: A4; margin: 10mm; }
+
+            body.print-front #preview-container { display: block !important; box-shadow: none; padding: 0; max-width: 100%; margin: 0; }
+            body.print-front #backside-container { display: none !important; }
+
+            body.print-back #preview-container { display: none !important; }
+            body.print-back #backside-container { display: block !important; text-align: center; width: 100%; height: 100%; }
+            body.print-back #backside-container img { width: 100%; max-height: 1000px; object-fit: contain; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="left-panel">
+        <div class="top-bar">
+            <h2>LPC Generator <span class="badge-v2">2.0 EXCEL</span></h2>
+            <div class="top-links">
+                <a href="index.html" class="nav-pill">Home</a>
+                <a href="LPC.html" class="nav-pill">LPC 1.0</a>
+            </div>
+        </div>
+
+        <!-- Excel Upload & Search Hub -->
+        <div class="excel-hub">
+            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none;">
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('excelInput').click()">
+                <div class="dropzone-title">📂 Pay Bill Excel / CSV File Upload Rawh</div>
+                <div class="dropzone-sub">Click or drag &amp; drop (.xlsx, .xls, .csv) — Multi-section &amp; multi-sheet support</div>
+            </div>
+
+            <div class="excel-meta" id="excelMeta">
+                <span id="excelSummaryText"></span>
+                <button type="button" class="btn-mini" onclick="clearSavedExcel()">Clear Excel</button>
+            </div>
+
+            <div class="search-controls">
+                <input type="text" id="empSearch" placeholder="🔍 Hming search rawh (e.g. Lucy, Sang...)" oninput="filterEmployees()">
+                <select id="sectionFilter" onchange="filterEmployees()">
+                    <option value="">All Sections</option>
+                </select>
+            </div>
+
+            <div class="search-results" id="searchResults"></div>
+
+            <div class="excel-check-bar" id="excelCheckBar">
+                <span id="excelLoadedName"></span>
+                <span id="excelCompareInfo"></span>
+            </div>
+        </div>
+
+        <h3 class="cat-1">1. Employee Details</h3>
+        <div class="grid">
+            <div class="form-group"><label>Name</label><input type="text" id="name" oninput="calculate()"></div>
+            <div class="form-group"><label>Designation</label><input type="text" id="designation" oninput="calculate()"></div>
+            <div class="form-group"><label>Audit No</label><input type="text" id="auditNo" placeholder="Enter Audit No (if any)" oninput="calculate()"></div>
+            <div class="form-group">
+                <label>Paid Upto (Month)</label>
+                <select id="month" onchange="calculate()">
+                    <option value="January">January</option><option value="February">February</option>
+                    <option value="March">March</option><option value="April">April</option>
+                    <option value="May">May</option><option value="June" selected>June</option>
+                    <option value="July">July</option><option value="August">August</option>
+                    <option value="September">September</option><option value="October">October</option>
+                    <option value="November">November</option><option value="December">December</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Paid Upto (Year)</label><input type="number" id="year" value="2026" oninput="calculate()"></div>
+            <div class="form-group"><label>Level</label><input type="text" id="level" placeholder="e.g. 6" oninput="calculate()"></div>
+            <div class="form-group"><label>Basic Pay</label><input type="number" id="basicPay" value="0" oninput="onDriverChange()"></div>
+            <div class="form-group">
+                <label>Pay Head</label>
+                <select id="payHeadInput" onchange="calculate()">
+                    <option value="" selected>-- Select Pay Head --</option>
+                    <option value="DIR (S)">DIR (S)</option>
+                    <option value="ADM(S)">ADM(S)</option>
+                    <option value="HOSP(S)">HOSP(S)</option>
+                    <option value="PHC(S)">PHC(S)</option>
+                    <option value="SHC (S)">SHC (S)</option>
+                    <option value="NLCP(S)">NLCP(S)</option>
+                    <option value="TB(S)">TB(S)</option>
+                    <option value="EPI(S)">EPI(S)</option>
+                    <option value="NMEP(S)">NMEP(S)</option>
+                    <option value="RFW(S)">RFW(S)</option>
+                    <option value="DRUGS(S)">DRUGS(S)</option>
+                    <option value="MCH(S)">MCH(S)</option>
+                    <option value="ADM(CSS)">ADM(CSS)</option>
+                    <option value="Maint (CSS)">Maint (CSS)</option>
+                </select>
+            </div>
+        </div>
+
+        <h3 class="cat-2">
+            <span>2. Settings &amp; Allowances</span>
+            <button type="button" class="recalc-btn" onclick="onDriverChange()" title="Recalculate DA, NPA, HRA, NPS from Basic &amp; %">Auto-Calc %</button>
+        </h3>
+        <div class="grid">
+            <div class="form-group">
+                <label>Is a Doctor? (For NPA)</label>
+                <select id="isDoc" onchange="onDriverChange()">
+                    <option value="No">Normal (No NPA)</option>
+                    <option value="Yes">Doctor (20% NPA)</option>
+                </select>
+            </div>
+            <div class="form-group"><label>DA Percentage (%)</label><input type="number" id="daPerc" value="46" oninput="onDriverChange()"></div>
+            <div class="form-group">
+                <label>HRA Eligible?</label>
+                <select id="hraEligible" onchange="onDriverChange()">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <div class="form-group"><label>HRA Percentage (%)</label><input type="number" id="hraPerc" value="9" oninput="onDriverChange()"></div>
+            <div class="form-group"><label>NPA Amount</label><input type="number" id="npaAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>DA Amount</label><input type="number" id="daAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>SCA</label><input type="number" id="sca" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>HRA Amount</label><input type="number" id="hraAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>Washing Allowance (WA)</label><input type="number" id="washAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>PP</label><input type="number" id="pp" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>Uniform Allowance (UA)</label><input type="number" id="uniformAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>Nursing Allowance (NA)</label><input type="number" id="nursingAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>FA / FPA</label><input type="number" id="faFpa" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>CHA</label><input type="number" id="cha" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>Pay Arrear</label><input type="number" id="payArrear" value="0" oninput="calculate()"></div>
+        </div>
+
+        <h3 class="cat-3">3. Deductions</h3>
+        <div class="grid">
+            <div class="form-group">
+                <label>Pension Type</label>
+                <select id="pensionType" onchange="onDriverChange()">
+                    <option value="NPS">NPS</option>
+                    <option value="GPF">GPF</option>
+                </select>
+            </div>
+            <div class="form-group"><label>GPF Subscription</label><input type="number" id="gpfSub" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>Impound DA (GPF Imp.)</label><input type="number" id="impoundDa" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>GPF Advance / Rec</label><input type="number" id="gpfAdv" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>HBA</label><input type="number" id="hba" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>LIC</label><input type="number" id="lic" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>License Fee</label><input type="number" id="licFee" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>SGEGIS Cont. (IF+SF)</label><input type="number" id="sgegis" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>MUHCS</label><input type="number" id="muhcs" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>NPS Subscription</label><input type="number" id="npsAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label>Pro Tax</label><input type="number" id="proTax" value="0" oninput="calculate()"></div>
+        </div>
+
+        <h3 class="cat-4">4. Bank &amp; Additional Details</h3>
+        <div class="grid">
+            <div class="form-group"><label>GPF/NPS Account No</label><input type="text" id="gpfNpsAcc" oninput="calculate()"></div>
+            <div class="form-group"><label>Bank Account Number</label><input type="text" id="bankAcc" oninput="calculate()"></div>
+            <div class="form-group"><label>Name of Bank</label><input type="text" id="bankName" oninput="calculate()"></div>
+            <div class="form-group"><label>IFSC Code</label><input type="text" id="ifsc" oninput="calculate()"></div>
+            <div class="form-group"><label>Contact No.</label><input type="text" id="contact" oninput="calculate()"></div>
+            <div class="form-group"><label>Date of Increment</label><input type="text" id="incrementDate" oninput="calculate()"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-print" onclick="printFront()">🖨️ Print Front</button>
+            <button class="btn btn-print-back" onclick="printBack()">🖨️ Print Back</button>
+            <button class="btn btn-pdf" onclick="generatePDF()">💾 Save as PDF</button>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div id="preview-container">
+            <div class="lpc-header">
+                <h1><span class="title-underline">LAST PAY CERTIFICATE</span></h1>
+                <p>"(See rule 11(4) and 80 of Central Government Accounts, Receipts and Payment Rules, 1983)"</p>
+            </div>
+
+            <table class="no-border-table">
+                <tr>
+                    <td width="30%">1. Last Pay Certificate of</td>
+                    <td class="bold"><span id="pName"></span><span id="pAuditDisplay"></span></td>
+                    <td>Desig: <span id="pDesig" class="bold"></span></td>
+                </tr>
+                <tr>
+                    <td colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;Department of Health &amp; Family Welfare, CMO Aizawl East District.</td>
+                </tr>
+                <tr>
+                    <td colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;Proceeding on ____________________________________</td>
+                </tr>
+                <tr class="gap-row"><td colspan="3"></td></tr>
+                <tr>
+                    <td>2. He/She has been paid upto:</td>
+                    <td colspan="2" class="bold"><span id="pMonth"></span>, <span id="pYear"></span></td>
+                </tr>
+            </table>
+
+            <table class="lpc-table">
+                <thead>
+                    <tr>
+                        <th width="30%">Entitlement</th>
+                        <th width="20%">Amount</th>
+                        <th width="30%">Deduction</th>
+                        <th width="20%">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Level</td><td id="pLevel"></td><td></td><td></td></tr>
+                    <tr><td>PAY</td><td id="pBasic"></td><td>GPF Subscription</td><td id="pGpfSub"></td></tr>
+                    <tr><td>NPA</td><td id="pNpa"></td><td>Impound DA</td><td id="pImpoundDa"></td></tr>
+                    <tr><td>DA</td><td id="pDa"></td><td>GPF Advance</td><td id="pGpfAdv"></td></tr>
+                    <tr><td>SCA</td><td id="pSca"></td><td>HBA</td><td id="pHba"></td></tr>
+                    <tr><td>HRA</td><td id="pHra"></td><td>LIC</td><td id="pLic"></td></tr>
+                    <tr><td>Washing Allowance</td><td id="pWash"></td><td>License Fee</td><td id="pLicFee"></td></tr>
+                    <tr><td>PP</td><td id="pPp"></td><td>SGEGIS Cont.</td><td id="pSgegis"></td></tr>
+                    <tr><td>Uniform Allowance</td><td id="pUniform"></td><td>MUHCS</td><td id="pMuhcs"></td></tr>
+                    <tr><td>Nursing Allowance</td><td id="pNursing"></td><td>NPS</td><td id="pNps"></td></tr>
+                    <tr><td></td><td></td><td>Pro Tax</td><td id="pProTax"></td></tr>
+                    <tr id="rowFaFpa" class="extra-row"><td>FA / FPA</td><td id="pFaFpa"></td><td></td><td></td></tr>
+                    <tr id="rowCha" class="extra-row"><td>CHA</td><td id="pCha"></td><td></td><td></td></tr>
+                    <tr id="rowPayArrear" class="extra-row"><td>Pay Arrear</td><td id="pPayArrear"></td><td></td><td></td></tr>
+                    <tr class="bold"><td>TOTAL</td><td id="pGross"></td><td>TOTAL DEDUCTION</td><td id="pTotDed"></td></tr>
+                    <tr class="bold"><td colspan="2" style="border:none;"></td><td class="right-align">NET AMOUNT</td><td id="pNet"></td></tr>
+                </tbody>
+            </table>
+
+            <table class="no-border-table">
+                <tr class="gap-row"><td colspan="3"></td></tr>
+                <tr><td colspan="3">His/Her GPF/NPS Account No <span id="pGpfNpsAcc" class="blank-line" style="min-width: 150px;"></span> is maintained by CCA, A&amp;T.</td></tr>
+                <tr class="gap-row"><td colspan="3"></td></tr>
+
+                <tr>
+                    <td colspan="3">3. a) His/Her bank Account Number is : <span id="pBankAcc" class="blank-line blank-line-long"></span></td>
+                </tr>
+                <tr>
+                    <td colspan="3">
+                        &nbsp;&nbsp;&nbsp;&nbsp;b) Name of Bank: <span id="pBankName" class="blank-line"></span>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; IFSC Code: <span id="pIfsc" class="blank-line"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;c) Contact No. : <span id="pContact" class="blank-line"></span></td>
+                </tr>
+                <tr>
+                    <td colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;d) Date of Increment : <span id="pIncrement" class="blank-line"></span></td>
+                </tr>
+
+                <tr class="gap-row"><td colspan="3"></td></tr>
+                <tr><td colspan="3">1. He/She made over charge of the Office / post of _________________________________</td></tr>
+                <tr><td colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;on the forenoon/afternoon of ___________________________________</td></tr>
+                <tr><td colspan="3">2. Recoveries are to be made the pay of the Government Servant detailed on the reverse.</td></tr>
+                <tr><td colspan="3">3. He/She is also entitled to joining time for ________________ days.</td></tr>
+                <tr><td colspan="3">4. He/She has been sanctioned leave proceeding joining time for ___________ days.</td></tr>
+                <tr><td colspan="3">5. Details for P.L.I. recovery through Pay Bill.</td></tr>
+                <tr><td colspan="3">6. Details of Income tax recovered up to the date from, the beginning of the current financial year are noted on the reverse.</td></tr>
+                <tr><td colspan="3">7. Service from the period from __________ to ____________ (during his stay in this Office) has been verified. A copy of L.P.C. has been given to the Government Servant.</td></tr>
+
+                <tr class="gap-row"><td colspan="3"></td></tr>
+
+                <tr>
+                    <td width="40%" class="left-align bold signature-row nowrap">PAY HEAD: <span id="pPayHead"></span></td>
+                    <td width="20%" class="signature-row"></td>
+                    <td width="40%" class="center-align signature-row nowrap">Signature: _________________<br><br></td>
+                </tr>
+                <tr class="gap-row"><td colspan="3"></td></tr>
+                <tr class="gap-row"><td colspan="3"></td></tr>
+            </table>
+        </div>
+
+        <div id="backside-container">
+            <img src="backside.png" alt="Backside Image">
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'xauz_lpc2_records_v1';
+        let employees = [];
+        let selectedEmpId = null;
+
+        const MONTHS = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        function cleanText(v) {
+            return String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+        }
+
+        function escHtml(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function roundNum(v) {
+            if (v === '' || v == null) return 0;
+            if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v) : 0;
+            const cleaned = String(v).replace(/,/g, '').trim();
+            const n = parseFloat(cleaned);
+            return Number.isFinite(n) ? Math.round(n) : 0;
+        }
+
+        function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+        function setPrint(id, value) { document.getElementById(id).innerText = value === 0 ? '' : value; }
+
+        function normalizeMonth(raw) {
+            const s = cleanText(raw).toLowerCase();
+            return MONTHS.find(m => m.toLowerCase().startsWith(s.slice(0, 3))) || '';
+        }
+
+        function mapPayHead(rawSection) {
+            const s = cleanText(rawSection).toUpperCase();
+            if (!s) return '';
+            if (s.includes('MAINT')) return 'Maint (CSS)';
+            if (s.includes('ADM') && s.includes('CSS')) return 'ADM(CSS)';
+            if (s.includes('DIR')) return 'DIR (S)';
+            if (s.includes('ADM')) return 'ADM(S)';
+            if (s.includes('HOSP')) return 'HOSP(S)';
+            if (s.includes('PHC')) return 'PHC(S)';
+            if (s.includes('SHC')) return 'SHC (S)';
+            if (s.includes('NLCP')) return 'NLCP(S)';
+            if (s.includes('TB')) return 'TB(S)';
+            if (s.includes('EPI')) return 'EPI(S)';
+            if (s.includes('NMEP')) return 'NMEP(S)';
+            if (s.includes('RFW')) return 'RFW(S)';
+            if (s.includes('DRUG')) return 'DRUGS(S)';
+            if (s.includes('MCH')) return 'MCH(S)';
+            return '';
+        }
+
+        function parseSectionBanner(row) {
+            const monthRe = /\(\s*(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[.\s,/-]*(\d{4})\s*\)/i;
+            for (const cell of row) {
+                const txt = cleanText(cell);
+                if (!txt) continue;
+                const m = txt.match(monthRe);
+                if (m) {
+                    const month = normalizeMonth(m[1]);
+                    const year = parseInt(m[2], 10);
+                    let label = txt.slice(0, m.index).trim();
+                    const after = txt.slice(m.index + m[0].length).replace(/024S\d+/ig, '').replace(/group\s*[a-d]/ig, '').trim();
+                    if (!label && after) label = after;
+                    // Handle e.g. "Maint (CSS) (September.2026)" -> label is "Maint (CSS)"
+                    return {
+                        sectionLabel: label || 'Section',
+                        payHead: mapPayHead(label),
+                        month,
+                        year
+                    };
+                }
+            }
+            return null;
+        }
+
+        function buildColumnMap(headerRow, subHeaderRow) {
+            const map = {};
+            let daPerc = 46;
+            let hraPerc = 9;
+
+            const matchMain = (idx, txt) => {
+                const t = txt.toLowerCase();
+                if (/sl\.?\s*no/.test(t)) map.slNo = idx;
+                else if (/name\s*of\s*incumbent|^name$/.test(t)) map.name = idx;
+                else if (/^desig/.test(t)) map.desig = idx;
+                else if (/basic\s*pay|^basic$/.test(t)) map.basic = idx;
+                else if (/^da\b/.test(t)) {
+                    map.da = idx;
+                    const pm = t.match(/(\d+)\s*%/);
+                    if (pm) daPerc = parseInt(pm[1], 10);
+                }
+                else if (/^sca\b/.test(t)) map.sca = idx;
+                else if (/^hra\b/.test(t)) {
+                    map.hra = idx;
+                    const pm = t.match(/(\d+)\s*%/);
+                    if (pm) hraPerc = parseInt(pm[1], 10);
+                }
+                else if (/^npa\b/.test(t)) map.npa = idx;
+                else if (/^wa\b|washing/.test(t)) map.wa = idx;
+                else if (/^na\b|nursing/.test(t)) map.na = idx;
+                else if (/^ua\b|uniform/.test(t)) map.ua = idx;
+                else if (/fa\s*\/?\s*fpa|^fa$|^fpa$/.test(t)) map.faFpa = idx;
+                else if (/^cha\b/.test(t)) map.cha = idx;
+                else if (/pay\s*arrear|arrear/.test(t)) map.payArrear = idx;
+                else if (/^total(\s*gross)?$/.test(t)) map.grossTotal = idx;
+                else if (/total\s*deduction/.test(t)) map.totDed = idx;
+                else if (/net\s*amount|net\s*pay/.test(t)) map.netAmt = idx;
+            };
+
+            const matchSub = (idx, txt) => {
+                const t = txt.toLowerCase();
+                if (/gpf\s*sub/.test(t)) map.gpfSub = idx;
+                else if (/gpf\s*imp|impound/.test(t)) map.gpfImp = idx;
+                else if (/gpf\s*rec|gpf\s*adv/.test(t)) map.gpfAdv = idx;
+                else if (/^hba/.test(t)) map.hba = idx;
+                else if (/nps/.test(t)) map.nps = idx;
+                else if (/if\s*\+\s*sf|sgegis|\bgis\b/.test(t)) map.sgegis = idx;
+                else if (/muhcs/.test(t)) map.muhcs = idx;
+                else if (/p\.?\s*tax|pro\s*tax/.test(t)) map.ptax = idx;
+                else if (/licen[cs]e\s*fee/.test(t)) map.licFee = idx;
+                else if (/^lic$/.test(t)) map.lic = idx;
+            };
+
+            headerRow.forEach((cell, idx) => {
+                const txt = cleanText(cell);
+                if (!txt) return;
+                matchMain(idx, txt);
+                matchSub(idx, txt);
+            });
+
+            let hasSubHeader = false;
+            if (Array.isArray(subHeaderRow)) {
+                let subMatches = 0;
+                subHeaderRow.forEach((cell, idx) => {
+                    const txt = cleanText(cell);
+                    if (!txt) return;
+                    const before = Object.keys(map).length;
+                    matchSub(idx, txt);
+                    if (Object.keys(map).length > before || /gpf|nps|muhcs|ptax|if\+sf|licence/i.test(txt)) {
+                        subMatches++;
+                    }
+                });
+                hasSubHeader = subMatches >= 2;
+            }
+
+            return { map, daPerc, hraPerc, hasSubHeader };
+        }
+
+        function parseWorkbook(wb) {
+            const parsed = [];
+            let uid = 1;
+
+            wb.SheetNames.forEach(sheetName => {
+                const ws = wb.Sheets[sheetName];
+                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+                let sectionLabel = cleanText(sheetName);
+                let payHead = mapPayHead(sectionLabel);
+                let month = '';
+                let year = '';
+                let group = '';
+                let colCfg = null;
+
+                for (let r = 0; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!Array.isArray(row)) continue;
+
+                    // 1. Check for Section Banner (e.g. "ADM(October.2026)", "Maint (CSS) (September.2026)")
+                    const banner = parseSectionBanner(row);
+                    if (banner) {
+                        sectionLabel = banner.sectionLabel;
+                        if (banner.payHead) payHead = banner.payHead;
+                        if (banner.month) month = banner.month;
+                        if (banner.year) year = banner.year;
+                        group = '';
+                        continue;
+                    }
+
+                    // 2. Check for Header Row ("Sl. No", "Name of incumbent", ...)
+                    const rowJoined = row.map(cleanText).join(' | ').toLowerCase();
+                    if (rowJoined.includes('name of incumbent') || (rowJoined.includes('basic pay') && rowJoined.includes('sl'))) {
+                        colCfg = buildColumnMap(row, rows[r + 1]);
+                        if (colCfg.hasSubHeader) r++; // advance past deduction sub-header row
+                        continue;
+                    }
+
+                    // 3. Check for Group Header row even before column header (e.g. ",Group A")
+                    const nonEmptyCells = row.map(cleanText).filter(Boolean);
+                    if (nonEmptyCells.length === 1 && /^(group|grp|contract|pe)\b/i.test(nonEmptyCells[0])) {
+                        group = nonEmptyCells[0].toUpperCase();
+                        continue;
+                    }
+
+                    if (!colCfg || colCfg.map.name == null) continue;
+
+                    const m = colCfg.map;
+                    const col0 = cleanText(row[0]);
+                    const rawName = cleanText(row[m.name]);
+                    const rawDesig = m.desig != null ? cleanText(row[m.desig]) : '';
+                    const basic = m.basic != null ? roundNum(row[m.basic]) : 0;
+
+                    // Fallback Group Header check inside section table
+                    const groupCandidate = col0 || rawName;
+                    if (!basic && /^(group|grp|contract|pe)\b/i.test(groupCandidate)) {
+                        group = groupCandidate.toUpperCase();
+                        continue;
+                    }
+
+                    // Valid employee requires non-empty name (not pure digits / group label) and basic > 0
+                    if (!rawName || /^\d+(\.\d+)?$/.test(rawName) || basic <= 0) continue;
+
+                    const num = (idx) => (idx != null ? roundNum(row[idx]) : 0);
+
+                    const npa = num(m.npa);
+                    const da = num(m.da);
+                    const sca = num(m.sca);
+                    const hra = num(m.hra);
+                    const wa = num(m.wa);
+                    const na = num(m.na);
+                    const ua = num(m.ua);
+                    const faFpa = num(m.faFpa);
+                    const cha = num(m.cha);
+                    const payArrear = num(m.payArrear);
+                    const excelGross = num(m.grossTotal);
+
+                    const gpfSub = num(m.gpfSub);
+                    const gpfImp = num(m.gpfImp);
+                    const gpfAdv = num(m.gpfAdv);
+                    const hba = num(m.hba);
+                    const nps = num(m.nps);
+                    const sgegis = num(m.sgegis);
+                    const muhcs = num(m.muhcs);
+                    const ptax = num(m.ptax);
+                    const licFee = num(m.licFee);
+                    const lic = num(m.lic);
+                    const excelTotDed = num(m.totDed);
+                    const excelNet = num(m.netAmt);
+
+                    parsed.push({
+                        id: uid++,
+                        sectionLabel,
+                        payHead,
+                        month,
+                        year,
+                        group,
+                        daPerc: colCfg.daPerc,
+                        hraPerc: colCfg.hraPerc,
+                        name: rawName,
+                        desig: rawDesig,
+                        basic,
+                        npa,
+                        da,
+                        sca,
+                        hra,
+                        wa,
+                        na,
+                        ua,
+                        faFpa,
+                        cha,
+                        payArrear,
+                        excelGross,
+                        gpfSub,
+                        gpfImp,
+                        gpfAdv,
+                        hba,
+                        nps,
+                        sgegis,
+                        muhcs,
+                        ptax,
+                        licFee,
+                        lic,
+                        excelTotDed,
+                        excelNet
+                    });
+                }
+            });
+
+            return parsed;
+        }
+
+        function handleFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const parsed = parseWorkbook(wb);
+                    if (!parsed.length) {
+                        alert('Excel file atangin employee salary row hmuh a ni lo. Header (Name of incumbent, Basic pay) a awm chiang em check rawh.');
+                        return;
+                    }
+                    employees = parsed;
+                    selectedEmpId = null;
+                    saveToStorage(file.name, parsed);
+                    refreshExcelUI(file.name);
+                } catch (err) {
+                    console.error(err);
+                    alert('Excel file chhiar sual a awm: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function saveToStorage(fileName, list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ fileName, list }));
+            } catch (_) {}
+        }
+
+        function clearSavedExcel() {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            employees = [];
+            selectedEmpId = null;
+            document.getElementById('excelInput').value = '';
+            document.getElementById('excelMeta').classList.remove('visible');
+            document.getElementById('searchResults').classList.remove('visible');
+            document.getElementById('excelCheckBar').classList.remove('visible');
+            document.getElementById('sectionFilter').innerHTML = '<option value="">All Sections</option>';
+        }
+
+        function refreshExcelUI(fileName) {
+            const sections = [...new Set(employees.map(e => e.sectionLabel).filter(Boolean))];
+            document.getElementById('excelSummaryText').innerText =
+                `✅ ${fileName} — Staff ${employees.length} (${sections.length} sections)`;
+            document.getElementById('excelMeta').classList.add('visible');
+
+            const sel = document.getElementById('sectionFilter');
+            sel.innerHTML = `<option value="">All Sections (${employees.length})</option>` +
+                sections.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+
+            filterEmployees();
+        }
+
+        function filterEmployees() {
+            const listEl = document.getElementById('searchResults');
+            if (!employees.length) {
+                listEl.classList.remove('visible');
+                return;
+            }
+            const q = cleanText(document.getElementById('empSearch').value).toLowerCase();
+            const sec = document.getElementById('sectionFilter').value;
+
+            const matches = employees.filter(e => {
+                if (sec && e.sectionLabel !== sec) return false;
+                if (!q) return true;
+                return (
+                    e.name.toLowerCase().includes(q) ||
+                    e.desig.toLowerCase().includes(q) ||
+                    e.sectionLabel.toLowerCase().includes(q) ||
+                    e.payHead.toLowerCase().includes(q)
+                );
+            });
+
+            listEl.classList.add('visible');
+            if (!matches.length) {
+                listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:#64748b;text-align:center;">Hming hmuh a awm lo.</div>';
+                return;
+            }
+
+            listEl.innerHTML = matches.slice(0, 80).map(e => `
+                <div class="emp-row ${e.id === selectedEmpId ? 'selected' : ''}" onclick="selectEmployee(${e.id})">
+                    <div>
+                        <div class="emp-name">${escHtml(e.name)}</div>
+                        <div class="emp-sub">${escHtml(e.desig || 'Staff')} · ${escHtml(e.sectionLabel)}${e.group ? ' · ' + escHtml(e.group) : ''}</div>
+                    </div>
+                    <div class="emp-pay">
+                        <div>Basic: ₹${e.basic.toLocaleString('en-IN')}</div>
+                        <div style="color:#475569;font-weight:normal;">Net: ₹${e.excelNet.toLocaleString('en-IN')}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectEmployee(id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            selectedEmpId = id;
+            filterEmployees();
+
+            document.getElementById('name').value = emp.name;
+            document.getElementById('designation').value = emp.desig;
+            document.getElementById('auditNo').value = '';
+            document.getElementById('level').value = '';
+
+            if (emp.month) document.getElementById('month').value = emp.month;
+            if (emp.year) document.getElementById('year').value = emp.year;
+            const phSelect = document.getElementById('payHeadInput');
+            const phVal = emp.payHead || emp.sectionLabel || '';
+            if (phVal && !Array.from(phSelect.options).some(o => o.value === phVal)) {
+                const opt = document.createElement('option');
+                opt.value = phVal;
+                opt.textContent = phVal;
+                phSelect.appendChild(opt);
+            }
+            phSelect.value = phVal;
+
+            document.getElementById('basicPay').value = emp.basic;
+            document.getElementById('isDoc').value = emp.npa > 0 ? 'Yes' : 'No';
+            document.getElementById('daPerc').value = emp.daPerc || 46;
+            document.getElementById('hraEligible').value = emp.hra > 0 ? 'Yes' : 'No';
+            document.getElementById('hraPerc').value = emp.hraPerc || 9;
+
+            document.getElementById('npaAmt').value = emp.npa;
+            document.getElementById('daAmt').value = emp.da;
+            document.getElementById('sca').value = emp.sca;
+            document.getElementById('hraAmt').value = emp.hra;
+            document.getElementById('washAmt').value = emp.wa;
+            document.getElementById('pp').value = 0;
+            document.getElementById('uniformAmt').value = emp.ua;
+            document.getElementById('nursingAmt').value = emp.na;
+            document.getElementById('faFpa').value = emp.faFpa;
+            document.getElementById('cha').value = emp.cha;
+            document.getElementById('payArrear').value = emp.payArrear;
+
+            const isNps = emp.nps > 0;
+            document.getElementById('pensionType').value = isNps ? 'NPS' : 'GPF';
+            document.getElementById('gpfSub').value = emp.gpfSub;
+            document.getElementById('impoundDa').value = emp.gpfImp;
+            document.getElementById('gpfAdv').value = emp.gpfAdv;
+            document.getElementById('hba').value = emp.hba;
+            document.getElementById('lic').value = emp.lic;
+            document.getElementById('licFee').value = emp.licFee;
+            document.getElementById('sgegis').value = emp.sgegis;
+            document.getElementById('muhcs').value = emp.muhcs;
+            document.getElementById('npsAmt').value = emp.nps;
+            document.getElementById('proTax').value = emp.ptax;
+
+            // Clear previous employee's personal/bank numbers so nothing stale carries over
+            ['gpfNpsAcc', 'bankAcc', 'bankName', 'ifsc', 'contact', 'incrementDate'].forEach(fid => {
+                document.getElementById(fid).value = '';
+            });
+
+            calculate();
+
+            const checkBar = document.getElementById('excelCheckBar');
+            checkBar.classList.add('visible');
+            document.getElementById('excelLoadedName').innerText = `Loaded: ${emp.name} (${emp.sectionLabel})`;
+            document.getElementById('excelCompareInfo').innerText =
+                `Excel Gross: ₹${emp.excelGross.toLocaleString('en-IN')} | Excel Net: ₹${emp.excelNet.toLocaleString('en-IN')}`;
+        }
+
+        // Recalculate derived allowances/deductions when user manually edits Basic Pay / % / Doctor / Pension settings
+        function onDriverChange() {
+            const basic = val('basicPay');
+            const isDoc = document.getElementById('isDoc').value === 'Yes';
+            const daPerc = val('daPerc');
+            const hraEligible = document.getElementById('hraEligible').value === 'Yes';
+            const hraPerc = val('hraPerc');
+            const desig = document.getElementById('designation').value.toLowerCase();
+            const pensionType = document.getElementById('pensionType').value;
+
+            const npa = isDoc ? Math.round(basic * 0.20) : 0;
+            const da = Math.round((basic + npa) * (daPerc / 100));
+            const hra = hraEligible ? Math.round(basic * (hraPerc / 100)) : 0;
+
+            let wash = val('washAmt'), uniform = val('uniformAmt'), nursing = val('nursingAmt');
+            if (!selectedEmpId) {
+                const medicalStaff = ['hw', 'hs', 'no', 'sn', 'health worker', 'health supervisor', 'nursing officer', 'staff nurse', 'ns', 'ws', 'nursing superintendent', 'ward superintendent'];
+                const groupD = ['group d', 'iv grade', 'grade iv', 'driver', 'iv gr'];
+                wash = 0; uniform = 0; nursing = 0;
+                if (medicalStaff.some(v => desig.includes(v))) {
+                    wash = 450; uniform = 750; nursing = 4800;
+                } else if (groupD.some(v => desig.includes(v))) {
+                    wash = 90;
+                }
+                document.getElementById('washAmt').value = wash;
+                document.getElementById('uniformAmt').value = uniform;
+                document.getElementById('nursingAmt').value = nursing;
+            }
+
+            document.getElementById('npaAmt').value = npa;
+            document.getElementById('daAmt').value = da;
+            document.getElementById('hraAmt').value = hra;
+
+            if (pensionType === 'NPS') {
+                document.getElementById('npsAmt').value = Math.round((basic + npa + da) * 0.10);
+                document.getElementById('gpfSub').value = 0;
+            } else {
+                const groupD = ['group d', 'iv grade', 'grade iv', 'driver', 'iv gr'];
+                const impoundRate = groupD.some(v => desig.includes(v)) ? 0.15 : 0.20;
+                document.getElementById('impoundDa').value = Math.round(basic * impoundRate);
+                document.getElementById('npsAmt').value = 0;
+            }
+
+            calculate();
+        }
+
+        function calculate() {
+            const basic = val('basicPay');
+            const npa = val('npaAmt');
+            const da = val('daAmt');
+            const sca = val('sca');
+            const hra = val('hraAmt');
+            const wash = val('washAmt');
+            const pp = val('pp');
+            const uniform = val('uniformAmt');
+            const nursing = val('nursingAmt');
+            const faFpa = val('faFpa');
+            const cha = val('cha');
+            const payArrear = val('payArrear');
+
+            const grossPay = basic + npa + da + sca + hra + wash + pp + uniform + nursing + faFpa + cha + payArrear;
+
+            const gpfSub = val('gpfSub');
+            const impoundDa = val('impoundDa');
+            const gpfAdv = val('gpfAdv');
+            const hba = val('hba');
+            const lic = val('lic');
+            const licFee = val('licFee');
+            const sgegis = val('sgegis');
+            const muhcs = val('muhcs');
+            const nps = val('npsAmt');
+            const proTax = val('proTax');
+
+            const totDed = gpfSub + impoundDa + gpfAdv + hba + lic + licFee + sgegis + muhcs + nps + proTax;
+            const netPay = grossPay - totDed;
+
+            const auditNoVal = document.getElementById('auditNo').value;
+            if (auditNoVal.trim() !== '') {
+                document.getElementById('pAuditDisplay').innerHTML = ` &nbsp; (Audit No: <span class="bold">${auditNoVal}</span>)`;
+            } else {
+                document.getElementById('pAuditDisplay').innerHTML = '';
+            }
+
+            document.getElementById('pName').innerText = document.getElementById('name').value;
+            document.getElementById('pDesig').innerText = document.getElementById('designation').value;
+            document.getElementById('pMonth').innerText = document.getElementById('month').value;
+            document.getElementById('pYear').innerText = document.getElementById('year').value;
+            document.getElementById('pLevel').innerText = document.getElementById('level').value;
+            document.getElementById('pPayHead').innerText = document.getElementById('payHeadInput').value;
+
+            document.getElementById('pGpfNpsAcc').innerText = document.getElementById('gpfNpsAcc').value;
+            document.getElementById('pBankAcc').innerText = document.getElementById('bankAcc').value;
+            document.getElementById('pBankName').innerText = document.getElementById('bankName').value;
+            document.getElementById('pIfsc').innerText = document.getElementById('ifsc').value;
+            document.getElementById('pContact').innerText = document.getElementById('contact').value;
+            document.getElementById('pIncrement').innerText = document.getElementById('incrementDate').value;
+
+            setPrint('pBasic', basic); setPrint('pNpa', npa); setPrint('pDa', da); setPrint('pSca', sca);
+            setPrint('pHra', hra); setPrint('pWash', wash); setPrint('pPp', pp); setPrint('pUniform', uniform);
+            setPrint('pNursing', nursing); setPrint('pFaFpa', faFpa); setPrint('pCha', cha); setPrint('pPayArrear', payArrear);
+            setPrint('pGross', grossPay);
+
+            document.getElementById('rowFaFpa').classList.toggle('show', faFpa > 0);
+            document.getElementById('rowCha').classList.toggle('show', cha > 0);
+            document.getElementById('rowPayArrear').classList.toggle('show', payArrear > 0);
+
+            setPrint('pGpfSub', gpfSub); setPrint('pImpoundDa', impoundDa); setPrint('pGpfAdv', gpfAdv);
+            setPrint('pHba', hba); setPrint('pLic', lic); setPrint('pLicFee', licFee); setPrint('pSgegis', sgegis);
+            setPrint('pMuhcs', muhcs); setPrint('pNps', nps); setPrint('pProTax', proTax);
+            setPrint('pTotDed', totDed); setPrint('pNet', netPay);
+        }
+
+        function printFront() {
+            document.body.classList.remove('print-back');
+            document.body.classList.add('print-front');
+            window.print();
+        }
+
+        function printBack() {
+            document.body.classList.remove('print-front');
+            document.body.classList.add('print-back');
+            window.print();
+        }
+
+        function generatePDF() {
+            const element = document.getElementById('preview-container');
+            const empName = document.getElementById('name').value || 'Employee';
+            const opt = {
+                margin: 0.3,
+                filename: 'LPC_' + empName + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // File input + Drag & Drop wiring
+        document.getElementById('excelInput').addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+        const dz = document.getElementById('dropzone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dz.classList.remove('dragover');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        });
+
+        // Restore previously uploaded Excel if present
+        window.onload = () => {
+            calculate();
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.list) && parsed.list.length) {
+                        employees = parsed.list;
+                        refreshExcelUI(parsed.fileName || 'Saved Excel');
+                    }
+                }
+            } catch (_) {}
+        };
+    </script>
+</body>
+</html>

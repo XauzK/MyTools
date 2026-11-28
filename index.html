@@ -357,22 +357,26 @@
     background:linear-gradient(155deg, rgba(18,28,48,0.94), rgba(7,11,22,0.97));
     border:1px solid rgba(245,241,230,0.14);
     box-shadow:0 22px 55px rgba(0,0,0,0.6);
-    padding:0; display:flex; flex-direction:column; overflow:hidden;
+    padding:0; display:flex; flex-direction:column;
     backface-visibility:hidden;
     transition:border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.25s ease;
   }
 
-  .blade::after{
+  .blade-fx{
+    position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none;
+  }
+
+  .blade-fx::after{
     content:''; position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(132deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 36%, transparent 58%);
   }
 
-  .blade::before{
+  .blade-fx::before{
     content:''; position:absolute; top:0; left:-120%; width:65%; height:100%;
     background:linear-gradient(105deg, transparent, rgba(255,255,255,0.18), transparent);
     transform:skewX(-18deg); pointer-events:none;
   }
-  .blade.is-front::before{
+  .blade.is-front .blade-fx::before{
     animation:bladeSweep 1.15s cubic-bezier(0.2,0.8,0.2,1);
   }
   @keyframes bladeSweep{ from{ left:-110%; } to{ left:140%; } }
@@ -387,6 +391,7 @@
 
   .blade .tab{
     height:5px; width:100%; background:var(--tab);
+    border-radius:21px 21px 0 0;
     box-shadow:0 0 22px var(--tab);
     position:relative; z-index:2;
   }
@@ -471,6 +476,12 @@
     background:rgba(10,15,28,0.85); border:1px solid var(--hair-strong);
     backdrop-filter:blur(12px);
     font-family:'IBM Plex Mono',monospace; font-size:0.76rem;
+    color:var(--parchment); cursor:pointer; text-decoration:none;
+    transition:border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .active-readout:hover{
+    border-color:var(--active-accent);
+    box-shadow:0 0 16px color-mix(in srgb, var(--active-accent) 30%, transparent);
   }
   .active-readout .dot{
     width:8px; height:8px; border-radius:50%; background:var(--active-accent);
@@ -554,7 +565,7 @@
 
   @media (prefers-reduced-motion: reduce){
     #flash-curtain{ display:none !important; }
-    .status-dot, .blade::before, .orb-ring-1, .orb-ring-2, .floor-orbit::before, .jarvis-cursor{ animation:none !important; }
+    .status-dot, .blade-fx::before, .orb-ring-1, .orb-ring-2, .floor-orbit::before, .jarvis-cursor{ animation:none !important; }
     .blade, .grid-card, .jarvis-holo-bar{ transition:none !important; }
   }
 
@@ -574,7 +585,7 @@
     .jarvis-speak-chip span{ display:none; }
     .jarvis-sub{ display:none; }
     .carousel-viewport{ height:315px; }
-    #ring{ width:232px; height:258px; }
+    #ring{ width:218px; height:258px; }
     .blade-body{ padding:1.1rem; }
     .blade-copy h2{ font-size:1.2rem; }
     .active-readout .hint{ display:none; }
@@ -684,11 +695,11 @@
         <button class="ctrl-btn" id="btnPrev" aria-label="Previous tool">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
-        <div class="active-readout">
+        <a href="diary.html" class="active-readout" id="activeReadout" title="Open active module">
           <span class="dot"></span>
           <span id="activeTitle">01 · Diary</span>
-          <span class="hint">· Drag / Keys 1–7 / ← →</span>
-        </div>
+          <span class="hint">· Click to Open</span>
+        </a>
         <button class="ctrl-btn" id="btnNext" aria-label="Next tool">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
@@ -732,6 +743,15 @@
     },
     {
       num: '03',
+      title: 'LPC 2.0',
+      desc: 'Excel file upload a hming search atanga LPC auto-fill na.',
+      href: 'lpc2.html',
+      icon: 'fa-solid fa-file-excel',
+      color: '#38BDF8',
+      tag: 'EXCEL LPC'
+    },
+    {
+      num: '04',
       title: 'GPF',
       desc: 'GPF Advance Sanction Order siamna ani hei chu.',
       href: 'gpf.html',
@@ -740,7 +760,7 @@
       tag: 'SANCTION ORDER'
     },
     {
-      num: '04',
+      num: '05',
       title: 'Head of Account',
       desc: 'Account Head leh a code vel zawnawlna.',
       href: 'head.html',
@@ -749,7 +769,7 @@
       tag: 'LEDGER CODE'
     },
     {
-      num: '05',
+      num: '06',
       title: 'Broken Calculator',
       desc: 'Hlawh a broken a chhut a ngaih huna hman tur.',
       href: 'broken.html',
@@ -758,7 +778,7 @@
       tag: 'PRO-RATA PAY'
     },
     {
-      num: '06',
+      num: '07',
       title: 'Attendance',
       desc: 'Attendance summarize na, Kai app atanga excel upload angai.',
       href: 'attendance.html',
@@ -767,7 +787,7 @@
       tag: 'EXCEL PARSER'
     },
     {
-      num: '07',
+      num: '08',
       title: 'QR Siamna',
       desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.',
       href: 'QR.html',
@@ -1017,16 +1037,18 @@
   const gridStage = document.getElementById('grid-stage');
   const mobileDrawer = document.getElementById('mobileDrawer');
   const activeTitleEl = document.getElementById('activeTitle');
+  const activeReadoutEl = document.getElementById('activeReadout');
   const step = 360 / TOOLS.length;
 
   function getRadius() {
-    if (window.innerWidth < 440) return 240;
-    if (window.innerWidth < 768) return 295;
-    return 370;
+    if (window.innerWidth < 440) return 275;
+    if (window.innerWidth < 768) return 310;
+    return 385;
   }
 
   ring.innerHTML = TOOLS.map((t, i) => `
     <a href="${t.href}" data-idx="${i}" class="blade" style="--tab:${t.color};">
+      <div class="blade-fx" aria-hidden="true"></div>
       <div class="tab"></div>
       <div class="blade-body">
         <div>
@@ -1148,6 +1170,7 @@
     const t = TOOLS[idx];
     document.documentElement.style.setProperty('--active-accent', t.color);
     activeTitleEl.textContent = `${t.num} · ${t.title}`;
+    if (activeReadoutEl) activeReadoutEl.setAttribute('href', t.href);
 
     blades.forEach((b, i) => b.classList.toggle('is-front', i === idx));
     dockBtns.forEach((btn, i) => {
@@ -1174,6 +1197,7 @@
     setFrontState(norm);
   }
 
+  let launchTimer = null;
   function launchHref(href, e) {
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -1186,16 +1210,55 @@
     if (e) e.preventDefault();
     playTone(720, 0.14, 'triangle', 0.045);
     portalFlash.classList.add('active');
-    setTimeout(() => { window.location.href = href; }, 190);
+    clearTimeout(launchTimer);
+    launchTimer = setTimeout(() => {
+      window.location.href = href;
+    }, 190);
   }
+
+  function resetTransientState() {
+    clearTimeout(launchTimer);
+    portalFlash.classList.remove('active');
+    isDragging = false;
+    dragMoved = false;
+    jarvisBar.classList.remove('speaking');
+    mobileDrawer.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    const curtain = document.getElementById('flash-curtain');
+    if (curtain) curtain.style.display = 'none';
+  }
+
+  const curtainEl = document.getElementById('flash-curtain');
+  if (curtainEl) {
+    curtainEl.addEventListener('animationend', () => {
+      curtainEl.style.display = 'none';
+    });
+  }
+
+  window.addEventListener('pagehide', resetTransientState);
+  window.addEventListener('pageshow', (e) => {
+    resetTransientState();
+    if (e.persisted) {
+      jarvisHeadline.innerHTML = formatGreetingHtml(JARVIS_LINE);
+      jarvisStatus.textContent = 'SYSTEM ONLINE · SELECT MODULE';
+      updateBladePositions();
+      resizeCanvas();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      portalFlash.classList.remove('active');
+    }
+  });
 
   blades.forEach((blade, idx) => {
     blade.addEventListener('click', (e) => {
-      if (dragMoved) {
+      const clickedCta = !!e.target.closest('.blade-cta');
+      if (dragMoved && !clickedCta) {
         e.preventDefault();
         return;
       }
-      if (idx !== activeIndex) {
+      if (idx !== activeIndex && !clickedCta) {
         e.preventDefault();
         goToIndex(idx);
       } else {
@@ -1204,14 +1267,26 @@
     });
   });
 
+  if (activeReadoutEl) {
+    activeReadoutEl.addEventListener('click', (e) => {
+      launchHref(TOOLS[activeIndex].href, e);
+    });
+  }
+
   dockBtns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
       if (isGridMode) {
         isGridMode = false;
         localStorage.setItem('xauz_index_mode', 'ring');
         applyViewMode();
+        goToIndex(idx);
+        return;
       }
-      goToIndex(idx);
+      if (idx === activeIndex) {
+        launchHref(TOOLS[idx].href, e);
+      } else {
+        goToIndex(idx);
+      }
     });
   });
 
@@ -1232,7 +1307,7 @@
     pointerY = Math.max(0, Math.min(1, e.clientY / window.innerHeight));
     if (coordsEl) coordsEl.textContent = `XY: ${pointerX.toFixed(2)} / ${pointerY.toFixed(2)}`;
     if (isDragging) {
-      if (Math.abs(e.clientX - startX) > 7) dragMoved = true;
+      if (Math.abs(e.clientX - startX) > 14) dragMoved = true;
       targetAngle = dragStartAngle + (e.clientX - startX) * 0.34;
     }
   });
@@ -1316,7 +1391,7 @@
     const r = getRadius();
     const tiltX = prefersReducedMotion ? 0 : (0.5 - smoothPY) * 8;
     const tiltY = prefersReducedMotion ? 0 : (smoothPX - 0.5) * 6;
-    ring.style.transform = `translateZ(${-r * 0.42}px) rotateX(${tiltX}deg) rotateY(${currentAngle + tiltY}deg)`;
+    ring.style.transform = `translateZ(${-r * 0.42}px) rotateX(${tiltX}deg)`;
 
     // Subtle 3D tilt on the Jarvis Holo-Banner synced with cursor
     if (!prefersReducedMotion) {
@@ -1326,10 +1401,12 @@
     }
 
     blades.forEach((b, i) => {
-      const ang = ((i * step + currentAngle) * Math.PI) / 180;
+      const deg = i * step + currentAngle + tiltY;
+      const ang = (deg * Math.PI) / 180;
       const depth = Math.cos(ang);
+      b.style.transform = `rotateY(${deg.toFixed(3)}deg) translateZ(${r}px)`;
       b.style.opacity = Math.max(0.18, 0.42 + depth * 0.58).toFixed(2);
-      b.style.pointerEvents = depth > 0.25 ? 'auto' : 'none';
+      b.style.pointerEvents = depth > 0.35 ? 'auto' : 'none';
     });
 
     const w = window.innerWidth;
