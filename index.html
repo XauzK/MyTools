@@ -12,14 +12,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
   :root{
-    --ink:#070B14;
-    --ink-2:#0E1526;
+    --ink:#060A13;
+    --ink-2:#0D1426;
     --parchment:#F5F1E6;
     --muted:#93A0B8;
     --hair:rgba(245,241,230,0.12);
-    --hair-strong:rgba(245,241,230,0.22);
-    --glass:rgba(15,22,40,0.68);
-    --glass-strong:rgba(245,241,230,0.09);
+    --hair-strong:rgba(245,241,230,0.24);
+    --glass:rgba(12,19,36,0.72);
 
     --teal:#4FD1C5;
     --gold:#C9A227;
@@ -47,7 +46,7 @@
     user-select:none;
   }
 
-  /* ---------- Flash Stage Backdrop & Telemetry Frame ---------- */
+  /* ---------- 3D Backdrop, Aura & Architectural Framing ---------- */
   #stage-canvas{
     position:fixed; inset:0; width:100%; height:100%; z-index:-3; pointer-events:none;
   }
@@ -55,14 +54,14 @@
   .stage-aura{
     position:fixed; inset:0; z-index:-2; pointer-events:none;
     background:
-      radial-gradient(52rem 34rem at 50% 34%, color-mix(in srgb, var(--active-accent) 16%, transparent), transparent 68%),
-      radial-gradient(38rem 26rem at 12% 10%, rgba(79,209,197,0.09), transparent 65%),
-      radial-gradient(34rem 24rem at 88% 15%, rgba(201,162,39,0.07), transparent 65%);
+      radial-gradient(56rem 36rem at 50% 42%, color-mix(in srgb, var(--active-accent) 18%, transparent), transparent 68%),
+      radial-gradient(40rem 26rem at 12% 10%, rgba(79,209,197,0.10), transparent 65%),
+      radial-gradient(36rem 24rem at 88% 15%, rgba(201,162,39,0.08), transparent 65%);
     transition:background 0.55s ease;
   }
 
   .scanlines{
-    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0.24;
+    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0.22;
     background-image:repeating-linear-gradient(
       0deg,
       rgba(255,255,255,0.03) 0px,
@@ -77,57 +76,32 @@
     background-image:url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)"/%3E%3C/svg%3E');
   }
 
-  /* Chamfered Flash Viewport Brackets */
   .hud-bracket{
-    position:fixed; width:22px; height:22px; z-index:40; pointer-events:none; opacity:0.75;
-    transition:border-color 0.4s ease;
+    position:fixed; width:22px; height:22px; z-index:40; pointer-events:none; opacity:0.8;
   }
   .hud-tl{ top:12px; left:12px; border-top:2px solid var(--teal); border-left:2px solid var(--teal); }
   .hud-tr{ top:12px; right:12px; border-top:2px solid var(--teal); border-right:2px solid var(--teal); }
   .hud-bl{ bottom:12px; left:12px; border-bottom:2px solid var(--gold); border-left:2px solid var(--gold); }
   .hud-br{ bottom:12px; right:12px; border-bottom:2px solid var(--gold); border-right:2px solid var(--gold); }
 
-  /* ---------- Flash Boot Curtain ---------- */
-  #flash-intro{
-    position:fixed; inset:0; z-index:999;
-    background:linear-gradient(135deg, #04070E 0%, #0B1426 60%, #102338 100%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.1rem;
-    transition:opacity 0.55s cubic-bezier(0.77,0,0.175,1), transform 0.65s cubic-bezier(0.77,0,0.175,1);
+  /* ---------- Ultra-fast Flash Curtain Wipe ---------- */
+  #flash-curtain{
+    position:fixed; inset:0; z-index:999; pointer-events:none;
+    background:linear-gradient(125deg, #04070E 0%, #0A1428 65%, rgba(79,209,197,0.35) 100%);
+    transform-origin:right center;
+    animation:curtainWipe 0.65s cubic-bezier(0.77,0,0.175,1) 0.1s forwards;
   }
-  #flash-intro.done{
-    opacity:0; transform:scale(1.06); pointer-events:none;
-  }
-  .intro-logo{
-    width:60px; height:60px; border-radius:15px;
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Fraunces',serif; font-weight:900; font-size:1.9rem; color:#070B14;
-    background:linear-gradient(150deg, var(--teal), var(--gold));
-    box-shadow:0 0 40px rgba(79,209,197,0.45);
-    animation:introPulse 0.9s ease-in-out infinite alternate;
-  }
-  .intro-bar-wrap{
-    width:220px; height:3px; border-radius:99px; background:rgba(255,255,255,0.12); overflow:hidden;
-  }
-  .intro-bar{
-    width:0%; height:100%; background:linear-gradient(90deg, var(--teal), var(--gold));
-    box-shadow:0 0 12px var(--teal);
-    transition:width 0.12s linear;
-  }
-  .intro-label{
-    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:3px; color:var(--muted);
-    text-transform:uppercase;
-  }
-  @keyframes introPulse{
-    from{ transform:scale(0.96); box-shadow:0 0 24px rgba(79,209,197,0.35); }
-    to{ transform:scale(1.04); box-shadow:0 0 46px rgba(79,209,197,0.65); }
+  @keyframes curtainWipe{
+    0%{ transform:scaleX(1); opacity:1; }
+    100%{ transform:scaleX(0); opacity:0; }
   }
 
   /* ---------- Top Titanium HUD Nav ---------- */
   nav{
     position:relative; z-index:60;
     display:flex; justify-content:space-between; align-items:center; gap:1rem;
-    padding:0.85rem 4.5%;
-    background:rgba(7,11,20,0.72);
+    padding:0.75rem 4.5%;
+    background:rgba(6,10,19,0.74);
     backdrop-filter:blur(18px) saturate(150%);
     -webkit-backdrop-filter:blur(18px) saturate(150%);
     border-bottom:1px solid var(--hair);
@@ -137,58 +111,57 @@
     display:flex; align-items:center; gap:0.75rem; text-decoration:none; color:var(--parchment);
   }
   .logo .mark{
-    width:38px; height:38px; border-radius:10px;
+    width:36px; height:36px; border-radius:10px;
     display:flex; align-items:center; justify-content:center;
     background:linear-gradient(150deg, var(--teal), var(--blue));
-    color:#070B14; font-weight:900; font-family:'Fraunces',serif; font-size:1.15rem;
-    box-shadow:0 0 20px rgba(79,209,197,0.35);
-    position:relative;
+    color:#060A13; font-weight:900; font-family:'Fraunces',serif; font-size:1.1rem;
+    box-shadow:0 0 22px rgba(79,209,197,0.4);
   }
-  .logo .title{ font-family:'Fraunces',serif; font-weight:600; font-size:1.25rem; line-height:1.1; }
+  .logo .title{ font-family:'Fraunces',serif; font-weight:600; font-size:1.2rem; line-height:1.1; }
   .logo .sub{
-    display:block; font-family:'IBM Plex Mono',monospace; font-size:0.65rem;
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:0.64rem;
     letter-spacing:2.2px; color:var(--muted); text-transform:uppercase; margin-top:2px;
   }
 
   .hud-telemetry{
-    display:flex; align-items:center; gap:1rem;
+    display:flex; align-items:center; gap:0.7rem;
     font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--muted);
   }
   .hud-pill{
-    display:inline-flex; align-items:center; gap:0.45rem;
-    padding:0.35rem 0.7rem; border-radius:999px;
-    background:rgba(255,255,255,0.04); border:1px solid var(--hair);
+    display:inline-flex; align-items:center; gap:0.42rem;
+    padding:0.35rem 0.72rem; border-radius:999px;
+    background:rgba(255,255,255,0.045); border:1px solid var(--hair);
     color:var(--parchment); cursor:pointer; font-family:inherit; font-size:inherit;
-    transition:border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+    transition:border-color 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
   }
-  .hud-pill:hover{ background:rgba(255,255,255,0.09); border-color:var(--hair-strong); }
-  .hud-pill.active{ border-color:var(--teal); color:var(--teal); background:rgba(79,209,197,0.1); }
+  .hud-pill:hover{ background:rgba(255,255,255,0.1); border-color:var(--hair-strong); }
+  .hud-pill.active{
+    border-color:var(--teal); color:var(--teal);
+    background:rgba(79,209,197,0.11);
+    box-shadow:0 0 14px rgba(79,209,197,0.18);
+  }
   .status-dot{
     width:7px; height:7px; border-radius:50%; background:var(--teal);
     box-shadow:0 0 10px var(--teal); animation:blink 2s ease-in-out infinite;
   }
-  @keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+  @keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
 
-  .hud-right{ display:flex; align-items:center; gap:0.85rem; }
+  .hud-right{ display:flex; align-items:center; gap:0.75rem; }
 
-  /* Precision Clock Module */
   #time-widget{
-    text-align:right; padding:0.4rem 0.9rem; border-radius:12px;
+    text-align:right; padding:0.35rem 0.85rem; border-radius:12px;
     background:rgba(255,255,255,0.035); border:1px solid var(--hair);
-    position:relative;
   }
   #greeting{
-    font-family:'IBM Plex Mono',monospace; font-size:0.63rem; font-weight:600;
+    font-family:'IBM Plex Mono',monospace; font-size:0.6rem; font-weight:600;
     color:var(--gold); text-transform:uppercase; letter-spacing:2px;
   }
   #current-time{
-    font-family:'IBM Plex Mono',monospace; font-size:1.05rem; font-weight:600;
+    font-family:'IBM Plex Mono',monospace; font-size:1rem; font-weight:600;
     color:var(--parchment); letter-spacing:0.6px; display:block;
   }
-  #current-time .ampm{ font-size:0.68rem; color:var(--muted); margin-left:3px; }
-  #current-date{
-    font-family:'IBM Plex Mono',monospace; font-size:0.66rem; color:var(--muted);
-  }
+  #current-time .ampm{ font-size:0.66rem; color:var(--muted); margin-left:3px; }
+  #current-date{ font-family:'IBM Plex Mono',monospace; font-size:0.64rem; color:var(--muted); }
 
   .nav-toggle{
     display:none; width:38px; height:38px; border-radius:10px;
@@ -197,109 +170,219 @@
     align-items:center; justify-content:center;
   }
 
-  /* Quick Drawer for mobile / all-links nav */
   .mobile-drawer{
     display:none; position:absolute; top:100%; left:0; right:0; z-index:55;
-    background:rgba(7,11,20,0.95); backdrop-filter:blur(22px);
+    background:rgba(6,10,19,0.96); backdrop-filter:blur(22px);
     border-bottom:1px solid var(--hair); padding:0.9rem 5%;
     flex-direction:column; gap:0.4rem;
   }
   .mobile-drawer.open{ display:flex; }
   .mobile-drawer a{
-    text-decoration:none; color:var(--parchment); font-size:0.92rem; font-weight:500;
-    padding:0.6rem 0.9rem; border-radius:10px; background:rgba(255,255,255,0.04);
+    text-decoration:none; color:var(--parchment); font-size:0.9rem; font-weight:500;
+    padding:0.58rem 0.9rem; border-radius:10px; background:rgba(255,255,255,0.04);
     border:1px solid rgba(255,255,255,0.06);
     display:flex; align-items:center; justify-content:space-between;
   }
 
-  /* ---------- Main Stage ---------- */
+  /* ---------- Main Unified 3D Stage ---------- */
   main{
     flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;
-    position:relative; padding:1.25rem 1.25rem 1rem;
-    min-height:0;
+    position:relative; padding:0.85rem 1.25rem 0.75rem; min-height:0;
   }
 
-  .hero-header{
-    text-align:center; margin-bottom:0.6rem; position:relative; z-index:10;
+  /* ---------- Integrated J.A.R.V.I.S. Holographic Holo-Banner ---------- */
+  .jarvis-holo-bar{
+    width:100%; max-width:920px; position:relative; z-index:25;
+    margin-bottom:0.55rem;
+    padding:0.85rem 1.25rem;
+    border-radius:18px;
+    background:linear-gradient(145deg, rgba(14,22,42,0.82), rgba(7,12,24,0.88));
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(79,209,197,0.34);
+    box-shadow:
+      0 18px 45px rgba(0,0,0,0.55),
+      0 0 32px rgba(79,209,197,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.14);
+    display:flex; align-items:center; justify-content:space-between; gap:1.1rem;
+    transform-style:preserve-3d;
+    transition:transform 0.25s ease-out, border-color 0.4s ease, box-shadow 0.4s ease;
   }
-  .eyebrow{
-    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; letter-spacing:3.5px;
-    color:var(--teal); text-transform:uppercase; margin-bottom:0.35rem;
+  .jarvis-holo-bar::before{
+    content:''; position:absolute; inset:5px; border-radius:14px;
+    border:1px dashed rgba(79,209,197,0.14); pointer-events:none;
   }
-  .hero-header h1{
-    font-family:'Fraunces',serif; font-weight:900; font-size:clamp(2.2rem, 4.2vw, 3.4rem);
-    line-height:0.98; letter-spacing:-0.8px; color:var(--parchment);
+  .jarvis-holo-bar.speaking{
+    border-color:rgba(79,209,197,0.72);
+    box-shadow:
+      0 20px 55px rgba(0,0,0,0.65),
+      0 0 42px rgba(79,209,197,0.28),
+      inset 0 1px 0 rgba(255,255,255,0.2);
   }
-  .hero-header h1 em{ font-style:italic; color:var(--teal); font-weight:600; }
-  .hero-header p{
-    color:var(--muted); font-size:0.95rem; margin-top:0.4rem; font-style:italic;
+
+  /* Arc Reactor Orb */
+  .jarvis-orb-btn{
+    width:62px; height:62px; flex-shrink:0; border-radius:50%;
+    background:transparent; border:none; padding:0; cursor:pointer;
+    position:relative; display:flex; align-items:center; justify-content:center;
+  }
+  .orb-ring-1{
+    position:absolute; inset:0; border-radius:50%;
+    border:2px solid transparent; border-top-color:var(--teal); border-left-color:rgba(79,209,197,0.45);
+    animation:spinReactor 4s linear infinite;
+  }
+  .orb-ring-2{
+    position:absolute; inset:7px; border-radius:50%;
+    border:1.5px dashed var(--gold); opacity:0.8;
+    animation:spinReactorRev 6.5s linear infinite;
+  }
+  .orb-core{
+    width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle, rgba(79,209,197,0.42), rgba(8,14,28,0.96));
+    border:1px solid var(--teal);
+    box-shadow:0 0 20px rgba(79,209,197,0.5);
+    font-family:'Fraunces',serif; font-weight:900; font-size:0.95rem; color:var(--parchment);
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .jarvis-holo-bar.speaking .orb-core{
+    transform:scale(1.1);
+    box-shadow:0 0 32px rgba(79,209,197,0.95), 0 0 14px var(--gold);
+  }
+  @keyframes spinReactor{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+  @keyframes spinReactorRev{ from{ transform:rotate(360deg); } to{ transform:rotate(0deg); } }
+
+  .jarvis-copy{ flex:1; min-width:0; }
+  .jarvis-meta-row{
+    display:flex; align-items:center; gap:0.6rem; margin-bottom:0.25rem; flex-wrap:wrap;
+  }
+  .jarvis-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:2.4px;
+    color:var(--teal); text-transform:uppercase;
+  }
+
+  .voice-bars{
+    display:inline-flex; align-items:flex-end; gap:2.5px; height:14px;
+  }
+  .voice-bars span{
+    width:2.5px; height:3.5px; border-radius:99px; background:var(--teal); opacity:0.4;
+    transition:height 0.12s ease, opacity 0.2s ease;
+  }
+  .jarvis-holo-bar.speaking .voice-bars span{
+    opacity:1;
+    animation:voiceWave 0.48s ease-in-out infinite alternate;
+  }
+  .voice-bars span:nth-child(2){ animation-delay:0.07s; }
+  .voice-bars span:nth-child(3){ animation-delay:0.15s; }
+  .voice-bars span:nth-child(4){ animation-delay:0.1s; }
+  .voice-bars span:nth-child(5){ animation-delay:0.22s; }
+  .voice-bars span:nth-child(6){ animation-delay:0.04s; }
+  .voice-bars span:nth-child(7){ animation-delay:0.18s; }
+  @keyframes voiceWave{ from{ height:3.5px; } to{ height:14px; } }
+
+  .jarvis-status{
+    font-family:'IBM Plex Mono',monospace; font-size:0.64rem; color:var(--gold);
+    letter-spacing:1.2px; text-transform:uppercase;
+  }
+
+  .jarvis-headline{
+    font-family:'Fraunces',serif; font-weight:700;
+    font-size:clamp(1.1rem, 2.2vw, 1.62rem);
+    line-height:1.2; color:var(--parchment);
+    min-height:1.25em;
+  }
+  .jarvis-headline .sir-name{ color:var(--teal); font-style:italic; }
+  .jarvis-cursor{
+    display:inline-block; width:2px; height:1em; background:var(--teal);
+    vertical-align:text-bottom; margin-left:3px; animation:blink 0.75s step-end infinite;
+  }
+  .jarvis-sub{
+    font-size:0.8rem; color:var(--muted); font-style:italic; margin-top:0.2rem;
+  }
+
+  .jarvis-speak-chip{
+    flex-shrink:0; display:inline-flex; align-items:center; gap:0.45rem;
+    padding:0.45rem 0.85rem; border-radius:11px;
+    background:rgba(79,209,197,0.12); border:1px solid rgba(79,209,197,0.4);
+    color:var(--teal); font-family:'IBM Plex Mono',monospace; font-size:0.7rem; font-weight:600;
+    cursor:pointer; transition:all 0.25s ease;
+  }
+  .jarvis-speak-chip:hover{
+    background:var(--teal); color:#060A13; box-shadow:0 0 20px rgba(79,209,197,0.45);
   }
 
   /* ---------- 3D Obsidian Ring Stage ---------- */
   #ring-stage{
-    width:100%; max-width:1180px;
+    width:100%; max-width:1200px;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     position:relative;
   }
 
   .carousel-viewport{
-    width:100%; height:370px;
+    width:100%; height:355px;
     display:flex; align-items:center; justify-content:center;
-    perspective:1350px;
+    perspective:1400px;
     cursor:grab; touch-action:pan-y;
     position:relative;
   }
   .carousel-viewport:active{ cursor:grabbing; }
 
-  /* Subtle glowing stage ring halo under cards */
-  .stage-halo{
-    position:absolute; width:540px; max-width:86vw; height:120px; bottom:18px;
-    border-radius:50%;
-    background:radial-gradient(ellipse at center, color-mix(in srgb, var(--active-accent) 26%, transparent) 0%, transparent 72%);
-    filter:blur(18px); pointer-events:none; transition:background 0.45s ease;
+  /* 3D Tilted Floor Radar Ring under the blades */
+  .floor-orbit{
+    position:absolute; width:640px; max-width:92vw; height:640px;
+    bottom:-250px; border-radius:50%; pointer-events:none;
+    border:1px solid color-mix(in srgb, var(--active-accent) 32%, transparent);
+    background:radial-gradient(circle at center, color-mix(in srgb, var(--active-accent) 16%, transparent) 0%, transparent 66%);
+    transform:rotateX(77deg);
+    box-shadow:0 0 60px color-mix(in srgb, var(--active-accent) 18%, transparent);
+    transition:border-color 0.45s ease, background 0.45s ease;
+  }
+  .floor-orbit::before{
+    content:''; position:absolute; inset:34px; border-radius:50%;
+    border:1px dashed rgba(201,162,39,0.28);
+    animation:spinReactor 28s linear infinite;
+  }
+  .floor-orbit::after{
+    content:''; position:absolute; inset:82px; border-radius:50%;
+    border:1px solid rgba(79,209,197,0.22);
   }
 
   #ring{
-    position:relative; width:275px; height:295px;
+    position:relative; width:270px; height:286px;
     transform-style:preserve-3d;
   }
 
   .blade{
     position:absolute; inset:0; border-radius:22px; text-decoration:none; color:var(--parchment);
-    background:linear-gradient(155deg, rgba(19,28,48,0.93), rgba(8,12,24,0.96));
+    background:linear-gradient(155deg, rgba(18,28,48,0.94), rgba(7,11,22,0.97));
     border:1px solid rgba(245,241,230,0.14);
-    box-shadow:0 20px 50px rgba(0,0,0,0.55);
+    box-shadow:0 22px 55px rgba(0,0,0,0.6);
     padding:0; display:flex; flex-direction:column; overflow:hidden;
     backface-visibility:hidden;
     transition:border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.25s ease;
   }
 
-  /* Specular glass diagonal reflection */
   .blade::after{
     content:''; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(132deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.03) 36%, transparent 58%);
+    background:linear-gradient(132deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 36%, transparent 58%);
   }
 
-  /* Animated Flash light sweep on active blade */
   .blade::before{
     content:''; position:absolute; top:0; left:-120%; width:65%; height:100%;
-    background:linear-gradient(105deg, transparent, rgba(255,255,255,0.16), transparent);
-    transform:skewX(-18deg); pointer-events:none; transition:none;
+    background:linear-gradient(105deg, transparent, rgba(255,255,255,0.18), transparent);
+    transform:skewX(-18deg); pointer-events:none;
   }
   .blade.is-front::before{
     animation:bladeSweep 1.15s cubic-bezier(0.2,0.8,0.2,1);
   }
-  @keyframes bladeSweep{
-    from{ left:-110%; }
-    to{ left:140%; }
-  }
+  @keyframes bladeSweep{ from{ left:-110%; } to{ left:140%; } }
 
   .blade.is-front{
     border-color:var(--tab);
     box-shadow:
-      0 26px 60px rgba(0,0,0,0.75),
-      0 0 36px color-mix(in srgb, var(--tab) 36%, transparent),
-      inset 0 1px 0 rgba(255,255,255,0.22);
+      0 28px 65px rgba(0,0,0,0.78),
+      0 0 38px color-mix(in srgb, var(--tab) 38%, transparent),
+      inset 0 1px 0 rgba(255,255,255,0.24);
   }
 
   .blade .tab{
@@ -309,52 +392,52 @@
   }
 
   .blade-body{
-    padding:1.45rem 1.4rem 1.35rem; display:flex; flex-direction:column; justify-content:space-between;
+    padding:1.35rem 1.35rem 1.25rem; display:flex; flex-direction:column; justify-content:space-between;
     flex:1; position:relative; z-index:2;
   }
 
   .blade-top{ display:flex; justify-content:space-between; align-items:flex-start; }
 
   .icon-socket{
-    width:50px; height:50px; border-radius:14px;
+    width:48px; height:48px; border-radius:14px;
     display:flex; align-items:center; justify-content:center;
     background:color-mix(in srgb, var(--tab) 16%, transparent);
     border:1px solid color-mix(in srgb, var(--tab) 48%, transparent);
-    color:var(--tab); font-size:1.3rem;
+    color:var(--tab); font-size:1.25rem;
     transition:transform 0.35s cubic-bezier(0.175,0.885,0.32,1.275), background 0.3s ease, color 0.3s ease;
   }
   .blade.is-front:hover .icon-socket{
     transform:scale(1.1) rotate(-6deg);
-    background:var(--tab); color:#070B14;
-    box-shadow:0 0 20px var(--tab);
+    background:var(--tab); color:#060A13;
+    box-shadow:0 0 22px var(--tab);
   }
 
   .blade-num{
     font-family:'IBM Plex Mono',monospace; font-size:0.72rem; font-weight:600;
-    padding:0.25rem 0.55rem; border-radius:7px;
+    padding:0.22rem 0.55rem; border-radius:7px;
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
     color:var(--muted);
   }
 
-  .blade-copy{ margin-top:1.15rem; }
+  .blade-copy{ margin-top:1rem; }
   .blade-copy h2{
-    font-family:'Fraunces',serif; font-weight:700; font-size:1.38rem;
-    color:var(--parchment); margin-bottom:0.4rem;
+    font-family:'Fraunces',serif; font-weight:700; font-size:1.34rem;
+    color:var(--parchment); margin-bottom:0.35rem;
   }
   .blade-copy p{
-    color:var(--muted); font-size:0.88rem; line-height:1.5; font-style:italic;
+    color:var(--muted); font-size:0.86rem; line-height:1.48; font-style:italic;
   }
 
   .blade-foot{
     display:flex; align-items:center; justify-content:space-between;
-    padding-top:0.9rem; border-top:1px solid rgba(255,255,255,0.09);
+    padding-top:0.85rem; border-top:1px solid rgba(255,255,255,0.09);
   }
   .blade-tag{
-    font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:1.5px; color:var(--tab);
+    font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:1.4px; color:var(--tab);
   }
   .blade-cta{
     display:inline-flex; align-items:center; gap:0.4rem;
-    padding:0.42rem 0.85rem; border-radius:9px;
+    padding:0.4rem 0.85rem; border-radius:9px;
     font-size:0.76rem; font-weight:600;
     background:color-mix(in srgb, var(--tab) 18%, transparent);
     border:1px solid color-mix(in srgb, var(--tab) 55%, transparent);
@@ -362,50 +445,50 @@
     transition:all 0.25s ease;
   }
   .blade.is-front .blade-cta{
-    background:var(--tab); color:#070B14; border-color:var(--tab);
+    background:var(--tab); color:#060A13; border-color:var(--tab);
     box-shadow:0 0 18px color-mix(in srgb, var(--tab) 45%, transparent);
   }
   .blade.is-front:hover .blade-cta{ transform:translateX(3px); }
 
-  /* Ring Navigation Bar */
+  /* Ring Controls */
   .ring-controls{
-    display:flex; align-items:center; gap:0.9rem; margin-top:0.3rem; z-index:20;
+    display:flex; align-items:center; gap:0.85rem; margin-top:0.2rem; z-index:20;
   }
   .ctrl-btn{
-    width:40px; height:40px; border-radius:50%;
+    width:38px; height:38px; border-radius:50%;
     background:rgba(255,255,255,0.05); border:1px solid var(--hair-strong);
-    color:var(--parchment); cursor:pointer; font-size:0.9rem;
+    color:var(--parchment); cursor:pointer; font-size:0.88rem;
     display:flex; align-items:center; justify-content:center;
     transition:all 0.25s ease;
   }
   .ctrl-btn:hover{
-    background:var(--active-accent); border-color:var(--active-accent); color:#070B14;
+    background:var(--active-accent); border-color:var(--active-accent); color:#060A13;
     box-shadow:0 0 18px color-mix(in srgb, var(--active-accent) 45%, transparent);
   }
   .active-readout{
-    display:inline-flex; align-items:center; gap:0.65rem;
-    padding:0.48rem 1.15rem; border-radius:999px;
+    display:inline-flex; align-items:center; gap:0.6rem;
+    padding:0.45rem 1.1rem; border-radius:999px;
     background:rgba(10,15,28,0.85); border:1px solid var(--hair-strong);
     backdrop-filter:blur(12px);
-    font-family:'IBM Plex Mono',monospace; font-size:0.78rem;
+    font-family:'IBM Plex Mono',monospace; font-size:0.76rem;
   }
   .active-readout .dot{
     width:8px; height:8px; border-radius:50%; background:var(--active-accent);
     box-shadow:0 0 12px var(--active-accent);
   }
-  .active-readout .hint{ color:var(--muted); font-size:0.68rem; }
+  .active-readout .hint{ color:var(--muted); font-size:0.66rem; }
 
-  /* ---------- Grid View Mode (Optional toggle in HUD) ---------- */
+  /* ---------- Grid View Mode ---------- */
   #grid-stage{
-    display:none; width:100%; max-width:1180px; padding:1rem 0 2rem;
-    grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.35rem;
+    display:none; width:100%; max-width:1180px; padding:0.75rem 0 1.5rem;
+    grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.25rem;
   }
   #grid-stage.active{ display:grid; }
   #ring-stage.hidden{ display:none; }
 
   .grid-card{
     text-decoration:none; color:var(--parchment); border-radius:20px; overflow:hidden;
-    background:linear-gradient(155deg, rgba(19,28,48,0.9), rgba(8,12,24,0.95));
+    background:linear-gradient(155deg, rgba(18,28,48,0.92), rgba(7,11,22,0.96));
     border:1px solid rgba(245,241,230,0.12);
     box-shadow:0 12px 35px rgba(0,0,0,0.45);
     display:flex; flex-direction:column; position:relative;
@@ -417,43 +500,43 @@
     box-shadow:0 22px 45px rgba(0,0,0,0.65), 0 0 24px color-mix(in srgb, var(--tab) 32%, transparent);
   }
   .grid-card .tab{ height:5px; width:100%; background:var(--tab); box-shadow:0 0 16px var(--tab); }
-  .grid-card .blade-body{ padding:1.4rem; }
+  .grid-card .blade-body{ padding:1.35rem; }
 
   /* ---------- Bottom Flash Module Dock ---------- */
   .dock-wrap{
     position:relative; z-index:45;
-    padding:0.75rem 4.5%;
-    background:rgba(7,11,20,0.82);
+    padding:0.7rem 4.5%;
+    background:rgba(6,10,19,0.84);
     backdrop-filter:blur(16px);
     border-top:1px solid var(--hair);
     display:flex; align-items:center; justify-content:space-between; gap:1rem;
   }
 
   .dock-list{
-    display:flex; align-items:center; gap:0.45rem; overflow-x:auto;
+    display:flex; align-items:center; gap:0.42rem; overflow-x:auto;
     scrollbar-width:none; -ms-overflow-style:none;
   }
   .dock-list::-webkit-scrollbar{ display:none; }
 
   .dock-btn{
-    flex-shrink:0; display:inline-flex; align-items:center; gap:0.45rem;
-    padding:0.45rem 0.78rem; border-radius:10px;
+    flex-shrink:0; display:inline-flex; align-items:center; gap:0.42rem;
+    padding:0.42rem 0.76rem; border-radius:10px;
     background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.09);
-    color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:0.74rem;
+    color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:0.72rem;
     cursor:pointer; transition:all 0.25s ease;
   }
   .dock-btn:hover{ color:var(--parchment); background:rgba(255,255,255,0.08); }
   .dock-btn.active{
     color:var(--parchment);
-    background:color-mix(in srgb, var(--tab) 18%, rgba(7,11,20,0.9));
+    background:color-mix(in srgb, var(--tab) 18%, rgba(6,10,19,0.92));
     border-color:var(--tab);
-    box-shadow:0 0 14px color-mix(in srgb, var(--tab) 28%, transparent);
+    box-shadow:0 0 14px color-mix(in srgb, var(--tab) 30%, transparent);
   }
   .dock-btn .n{ opacity:0.65; }
 
   .dock-meta{
     display:flex; align-items:center; gap:0.85rem; flex-shrink:0;
-    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--muted);
+    font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:var(--muted);
   }
   .replay-link{
     background:none; border:none; color:var(--muted); font-family:inherit; font-size:inherit;
@@ -462,18 +545,17 @@
   }
   .replay-link:hover{ color:var(--teal); }
 
-  /* Portal flash transition when launching a tool */
   #portal-flash{
     position:fixed; inset:0; z-index:998; pointer-events:none; opacity:0;
-    background:radial-gradient(circle at center, var(--active-accent) 0%, #070B14 70%);
+    background:radial-gradient(circle at center, var(--active-accent) 0%, #060A13 70%);
     transition:opacity 0.22s ease;
   }
   #portal-flash.active{ opacity:0.85; }
 
   @media (prefers-reduced-motion: reduce){
-    #flash-intro{ display:none !important; }
-    .status-dot, .blade::before{ animation:none !important; }
-    .blade, .grid-card{ transition:none !important; }
+    #flash-curtain{ display:none !important; }
+    .status-dot, .blade::before, .orb-ring-1, .orb-ring-2, .floor-orbit::before, .jarvis-cursor{ animation:none !important; }
+    .blade, .grid-card, .jarvis-holo-bar{ transition:none !important; }
   }
 
   @media (max-width:960px){
@@ -482,14 +564,19 @@
   }
 
   @media (max-width:640px){
-    nav{ padding:0.75rem 4%; }
+    nav{ padding:0.65rem 4%; }
     .nav-toggle{ display:flex; }
-    #time-widget{ padding:0.32rem 0.65rem; }
-    #current-time{ font-size:0.9rem; }
-    .carousel-viewport{ height:330px; }
-    #ring{ width:235px; height:268px; }
-    .blade-body{ padding:1.15rem; }
-    .blade-copy h2{ font-size:1.22rem; }
+    #time-widget{ padding:0.28rem 0.6rem; }
+    #current-time{ font-size:0.88rem; }
+    .jarvis-holo-bar{ padding:0.75rem 0.9rem; gap:0.75rem; }
+    .jarvis-orb-btn{ width:48px; height:48px; }
+    .orb-core{ width:26px; height:26px; font-size:0.8rem; }
+    .jarvis-speak-chip span{ display:none; }
+    .jarvis-sub{ display:none; }
+    .carousel-viewport{ height:315px; }
+    #ring{ width:232px; height:258px; }
+    .blade-body{ padding:1.1rem; }
+    .blade-copy h2{ font-size:1.2rem; }
     .active-readout .hint{ display:none; }
     .hud-bracket{ width:14px; height:14px; }
   }
@@ -497,12 +584,8 @@
 </head>
 <body>
 
-  <!-- Flash Preloader Curtain -->
-  <div id="flash-intro" aria-hidden="true">
-    <div class="intro-logo">X</div>
-    <div class="intro-bar-wrap"><div class="intro-bar" id="intro-bar"></div></div>
-    <div class="intro-label" id="intro-label">PROJECT INFINITUM // 00%</div>
-  </div>
+  <!-- Sleek Flash Curtain Reveal -->
+  <div id="flash-curtain" aria-hidden="true"></div>
 
   <!-- Portal Launch Flash -->
   <div id="portal-flash" aria-hidden="true"></div>
@@ -533,16 +616,16 @@
       <span id="hud-coords">XY: 0.50 / 0.50</span>
       <span style="opacity:0.25;">|</span>
       <span style="display:inline-flex;align-items:center;gap:6px;color:var(--teal);">
-        <span class="status-dot"></span> STAGE READY
+        <span class="status-dot"></span> 3D STAGE ACTIVE
       </span>
       <span style="opacity:0.25;">|</span>
       <button id="mode-toggle" class="hud-pill active" title="Switch between 3D Ring and Grid View">
         <i class="fa-solid fa-cubes"></i>
         <span id="mode-label">3D Ring</span>
       </button>
-      <button id="sfx-toggle" class="hud-pill" title="Toggle subtle Flash sound effects">
+      <button id="sfx-toggle" class="hud-pill active" title="Toggle Jarvis Voice & Flash Sound FX">
         <i class="fa-solid fa-volume-high" id="sfx-icon"></i>
-        <span id="sfx-label">SFX: ON</span>
+        <span id="sfx-label">VOICE: ON</span>
       </button>
     </div>
 
@@ -557,22 +640,43 @@
       </button>
     </div>
 
-    <!-- Mobile / Quick Jump Drawer -->
     <div class="mobile-drawer" id="mobileDrawer" aria-label="All tools navigation"></div>
   </nav>
 
-  <!-- Main Stage -->
+  <!-- Main Unified 3D Stage -->
   <main>
-    <header class="hero-header">
-      <div class="eyebrow">Project Infinitum®</div>
-      <h1>My <em>tools</em></h1>
-      <p lang="lus">A hnuaia mi te hi han thlang pur pur ta che</p>
-    </header>
+    <!-- Integrated 3D J.A.R.V.I.S. Holographic Briefing Strip -->
+    <section class="jarvis-holo-bar" id="jarvisBar" aria-label="J.A.R.V.I.S. Greeting">
+      <button class="jarvis-orb-btn" id="jarvisOrbBtn" title="Replay J.A.R.V.I.S. Voice Briefing">
+        <span class="orb-ring-1"></span>
+        <span class="orb-ring-2"></span>
+        <span class="orb-core">X</span>
+      </button>
 
-    <!-- 3D Obsidian Ring Stage -->
+      <div class="jarvis-copy">
+        <div class="jarvis-meta-row">
+          <span class="jarvis-tag">J.A.R.V.I.S. // PROJECT INFINITUM®</span>
+          <div class="voice-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="jarvis-status" id="jarvisStatus">INITIALIZING VOICE...</span>
+        </div>
+        <h1 class="jarvis-headline" id="jarvisHeadline" aria-live="polite">
+          <span class="jarvis-cursor"></span>
+        </h1>
+        <p class="jarvis-sub" lang="lus">A hnuaia 3D tools te hi han herh kualin thlang pur pur ta che</p>
+      </div>
+
+      <button class="jarvis-speak-chip" id="jarvisReplayBtn" title="Speak greeting">
+        <i class="fa-solid fa-microphone-lines"></i>
+        <span>Speak</span>
+      </button>
+    </section>
+
+    <!-- 3D Obsidian Ring Selector Stage -->
     <section id="ring-stage" aria-label="3D Tool Carousel">
       <div class="carousel-viewport" id="dragZone">
-        <div class="stage-halo"></div>
+        <div class="floor-orbit" aria-hidden="true"></div>
         <div id="ring"></div>
       </div>
 
@@ -583,7 +687,7 @@
         <div class="active-readout">
           <span class="dot"></span>
           <span id="activeTitle">01 · Diary</span>
-          <span class="hint">· Drag / Scroll / ← →</span>
+          <span class="hint">· Drag / Keys 1–7 / ← →</span>
         </div>
         <button class="ctrl-btn" id="btnNext" aria-label="Next tool">
           <i class="fa-solid fa-chevron-right"></i>
@@ -591,7 +695,7 @@
       </div>
     </section>
 
-    <!-- Grid Matrix Fallback / Alternate View -->
+    <!-- Alternate Grid Matrix View -->
     <section id="grid-stage" aria-label="Grid View of Tools"></section>
   </main>
 
@@ -599,7 +703,7 @@
   <footer class="dock-wrap">
     <div class="dock-list" id="dockList" role="tablist" aria-label="Quick module selector"></div>
     <div class="dock-meta">
-      <button class="replay-link" id="replayIntroBtn">Replay Intro</button>
+      <button class="replay-link" id="replayBriefingBtn">Replay Briefing</button>
       <span>© <span id="year"></span> Xauz's Tools</span>
       <span>Project Infinitum®</span>
     </div>
@@ -674,11 +778,12 @@
   ];
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const JARVIS_LINE = 'Welcome Sir Xauz, what would you like to do today?';
 
-  // ---------- 1. Subtle Web Audio Flash Synth (zero external files) ----------
+  // ---------- 1. Web Audio Synth SFX ----------
   let sfxEnabled = true;
   let audioCtx = null;
-  function playTone(freq, dur, type = 'sine', gainVal = 0.035) {
+  function playTone(freq, dur, type = 'sine', gainVal = 0.032) {
     if (!sfxEnabled || prefersReducedMotion) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -697,53 +802,188 @@
     } catch (_) {}
   }
 
+  // ---------- 2. J.A.R.V.I.S. Auto-Typewriter + Immediate Voice Engine ----------
+  const jarvisBar = document.getElementById('jarvisBar');
+  const jarvisHeadline = document.getElementById('jarvisHeadline');
+  const jarvisStatus = document.getElementById('jarvisStatus');
+  let typeTimer = null;
+  let activeUtterance = null; // retained in outer scope to prevent Chrome GC cutoff
+  let hasSpokenThisLoad = false;
+  let waitingForGestureUnlock = false;
+
+  function formatGreetingHtml(slice) {
+    // Highlight "Sir Xauz" in teal italic as it types out
+    const target = 'Sir Xauz';
+    const idx = slice.indexOf(target);
+    if (idx !== -1) {
+      return `${slice.slice(0, idx)}<span class="sir-name">${target}</span>${slice.slice(idx + target.length)}`;
+    }
+    return slice;
+  }
+
+  function runTypewriter() {
+    clearInterval(typeTimer);
+    if (prefersReducedMotion) {
+      jarvisHeadline.innerHTML = formatGreetingHtml(JARVIS_LINE);
+      return;
+    }
+    let i = 0;
+    jarvisHeadline.innerHTML = '<span class="jarvis-cursor"></span>';
+    typeTimer = setInterval(() => {
+      i++;
+      const slice = JARVIS_LINE.slice(0, i);
+      jarvisHeadline.innerHTML = `${formatGreetingHtml(slice)}<span class="jarvis-cursor"></span>`;
+      if (i >= JARVIS_LINE.length) {
+        clearInterval(typeTimer);
+      }
+    }, 34);
+  }
+
+  function pickJarvisVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const score = (v) => {
+      const n = (v.name || '').toLowerCase();
+      const l = (v.lang || '').toLowerCase();
+      let s = 0;
+      if (l.startsWith('en-gb')) s += 45;
+      else if (l.startsWith('en')) s += 15;
+      if (n.includes('natural') || n.includes('online')) s += 28;
+      if (/(ryan|george|daniel|oliver|arthur|uk english male|alfie)/.test(n)) s += 55;
+      else if (/(guy|andrew|brian|david|mark|male)/.test(n)) s += 20;
+      if (/(female|libby|sonia|zira|hazel|samantha)/.test(n)) s -= 15;
+      return s;
+    };
+    return [...voices].sort((a, b) => score(b) - score(a))[0];
+  }
+
+  function speakJarvis(isUserGesture = false) {
+    if (!sfxEnabled && !isUserGesture) {
+      jarvisStatus.textContent = 'VOICE MUTED';
+      jarvisBar.classList.remove('speaking');
+      return;
+    }
+    if (!('speechSynthesis' in window)) {
+      jarvisStatus.textContent = 'SYSTEM ONLINE';
+      return;
+    }
+
+    try {
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      if (synth.speaking || synth.pending) synth.cancel();
+
+      const utt = new SpeechSynthesisUtterance(JARVIS_LINE);
+      activeUtterance = utt;
+      const voice = pickJarvisVoice();
+      if (voice) utt.voice = voice;
+      utt.lang = voice ? voice.lang : 'en-GB';
+      utt.pitch = 0.9;
+      utt.rate = 0.96;
+      utt.volume = 1;
+
+      utt.onstart = () => {
+        hasSpokenThisLoad = true;
+        waitingForGestureUnlock = false;
+        jarvisBar.classList.add('speaking');
+        jarvisStatus.textContent = 'J.A.R.V.I.S. SPEAKING';
+      };
+      utt.onend = () => {
+        jarvisBar.classList.remove('speaking');
+        jarvisStatus.textContent = 'SYSTEM ONLINE · SELECT MODULE';
+        activeUtterance = null;
+      };
+      utt.onerror = (ev) => {
+        jarvisBar.classList.remove('speaking');
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'synthesis-failed')) {
+          waitingForGestureUnlock = true;
+          jarvisStatus.textContent = 'SYSTEM ONLINE · AUTO-VOICE ARMED';
+        } else {
+          jarvisStatus.textContent = 'SYSTEM ONLINE · SELECT MODULE';
+        }
+        activeUtterance = null;
+      };
+
+      synth.speak(utt);
+    } catch (_) {
+      waitingForGestureUnlock = true;
+      jarvisStatus.textContent = 'SYSTEM ONLINE · SELECT MODULE';
+    }
+  }
+
+  function triggerBriefing() {
+    hasSpokenThisLoad = false;
+    runTypewriter();
+
+    if (!('speechSynthesis' in window)) {
+      jarvisStatus.textContent = 'SYSTEM ONLINE · SELECT MODULE';
+      return;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length) {
+      speakJarvis(false);
+    } else {
+      // Wait briefly for async voice list on cold browser startup
+      let fired = false;
+      const onVoices = () => {
+        if (fired) return;
+        fired = true;
+        window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+        speakJarvis(false);
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', onVoices);
+      setTimeout(() => {
+        if (!fired) {
+          fired = true;
+          window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+          speakJarvis(false);
+        }
+      }, 160);
+    }
+  }
+
+  // Silent fallback: if browser autoplay policy blocked un-gestured speech,
+  // speak immediately on the very first interaction anywhere on the stage.
+  function unlockVoiceOnFirstGesture(e) {
+    if (hasSpokenThisLoad || !waitingForGestureUnlock || !sfxEnabled) return;
+    if (e.target && e.target.closest('a.blade, a.grid-card, #sfx-toggle')) return;
+    waitingForGestureUnlock = false;
+    speakJarvis(true);
+  }
+  window.addEventListener('pointerdown', unlockVoiceOnFirstGesture, { passive: true });
+  window.addEventListener('keydown', unlockVoiceOnFirstGesture, { passive: true });
+
   const sfxToggle = document.getElementById('sfx-toggle');
   const sfxIcon = document.getElementById('sfx-icon');
   const sfxLabel = document.getElementById('sfx-label');
   sfxToggle.addEventListener('click', () => {
     sfxEnabled = !sfxEnabled;
     sfxIcon.className = sfxEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
-    sfxLabel.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    sfxLabel.textContent = sfxEnabled ? 'VOICE: ON' : 'VOICE: OFF';
     sfxToggle.classList.toggle('active', sfxEnabled);
-    if (sfxEnabled) playTone(660, 0.08, 'triangle', 0.04);
-  });
-  sfxToggle.classList.add('active');
-
-  // ---------- 2. Flash Boot Preloader ----------
-  const introEl = document.getElementById('flash-intro');
-  const introBar = document.getElementById('intro-bar');
-  const introLabel = document.getElementById('intro-label');
-
-  let introTimer = null;
-  function finishIntro() {
-    clearInterval(introTimer);
-    introEl.classList.add('done');
-  }
-  function runIntro() {
-    if (prefersReducedMotion) {
-      introEl.style.display = 'none';
-      return;
+    if (!sfxEnabled) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      jarvisBar.classList.remove('speaking');
+      jarvisStatus.textContent = 'VOICE MUTED';
+    } else {
+      playTone(660, 0.08, 'triangle', 0.04);
+      speakJarvis(true);
     }
-    clearInterval(introTimer);
-    introEl.style.display = 'flex';
-    introEl.classList.remove('done');
-    let pct = 0;
-    introTimer = setInterval(() => {
-      pct = Math.min(100, pct + Math.floor(Math.random() * 24 + 14));
-      introBar.style.width = pct + '%';
-      introLabel.textContent = `PROJECT INFINITUM // ${String(pct).padStart(2, '0')}%`;
-      if (pct >= 100) {
-        clearInterval(introTimer);
-        setTimeout(finishIntro, 140);
-      }
-    }, 55);
-  }
-  introEl.addEventListener('click', finishIntro);
-  runIntro();
-  document.getElementById('replayIntroBtn').addEventListener('click', () => {
-    playTone(520, 0.12, 'sine', 0.04);
-    runIntro();
   });
+
+  function replayAll() {
+    sfxEnabled = true;
+    sfxIcon.className = 'fa-solid fa-volume-high';
+    sfxLabel.textContent = 'VOICE: ON';
+    sfxToggle.classList.add('active');
+    runTypewriter();
+    speakJarvis(true);
+  }
+  document.getElementById('jarvisOrbBtn').addEventListener('click', replayAll);
+  document.getElementById('jarvisReplayBtn').addEventListener('click', replayAll);
+  document.getElementById('replayBriefingBtn').addEventListener('click', replayAll);
 
   // ---------- 3. Clock + Year + Greeting ----------
   document.getElementById('year').textContent = new Date().getFullYear();
@@ -828,7 +1068,7 @@
             <p lang="lus">${t.desc}</p>
           </div>
         </div>
-        <div class="blade-foot" style="margin-top:1.3rem;">
+        <div class="blade-foot" style="margin-top:1.25rem;">
           <span class="blade-tag">${t.tag}</span>
           <span class="blade-cta">Open <i class="fa-solid fa-arrow-right"></i></span>
         </div>
@@ -836,7 +1076,7 @@
     </a>
   `).join('');
 
-  mobileDrawer.innerHTML = TOOLS.map(t => `
+  mobileDrawer.innerHTML = `<button type="button" id="mobileSpeakBtn" style="text-align:left;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:0.82rem;font-weight:600;padding:0.65rem 0.9rem;border-radius:10px;background:rgba(79,209,197,0.1);border:1px solid rgba(79,209,197,0.35);cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i>Replay J.A.R.V.I.S.</span><span>AI</span></button>` + TOOLS.map(t => `
     <a href="${t.href}">
       <span><i class="${t.icon}" style="color:${t.color};margin-right:8px;"></i>${t.title}</span>
       <span style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:${t.color};">${t.num}</span>
@@ -847,6 +1087,11 @@
   navToggle.addEventListener('click', () => {
     const open = mobileDrawer.classList.toggle('open');
     navToggle.setAttribute('aria-expanded', open);
+  });
+  document.getElementById('mobileSpeakBtn').addEventListener('click', () => {
+    mobileDrawer.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    replayAll();
   });
 
   // ---------- 5. View Mode Switcher (3D Ring vs Grid) ----------
@@ -870,10 +1115,11 @@
     applyViewMode();
   });
 
-  // ---------- 6. 3D Ring Physics, Drag, Wheel & Portal Launch ----------
+  // ---------- 6. 3D Ring Physics, Cinematic Entrance, Drag & Launch ----------
   let activeIndex = 0;
   let targetAngle = 0;
-  let currentAngle = 0;
+  // Start rotated for cinematic 3D arrival spin on load
+  let currentAngle = prefersReducedMotion ? 0 : -135;
   let isDragging = false;
   let dragMoved = false;
   let startX = 0;
@@ -888,7 +1134,6 @@
   function updateBladePositions() {
     const r = getRadius();
     blades.forEach((b, i) => {
-      b.dataset.baseAngle = i * step;
       b.style.transform = `rotateY(${i * step}deg) translateZ(${r}px)`;
     });
   }
@@ -930,8 +1175,15 @@
   }
 
   function launchHref(href, e) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1 || prefersReducedMotion) return;
-    e.preventDefault();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1)) return;
+    if (prefersReducedMotion) {
+      if (!e) window.location.href = href;
+      return;
+    }
+    if (e) e.preventDefault();
     playTone(720, 0.14, 'triangle', 0.045);
     portalFlash.classList.add('active');
     setTimeout(() => { window.location.href = href; }, 190);
@@ -966,7 +1218,6 @@
   document.getElementById('btnPrev').addEventListener('click', () => stepRing(1));
   document.getElementById('btnNext').addEventListener('click', () => stepRing(-1));
 
-  // Drag on 3D stage
   const dragZone = document.getElementById('dragZone');
   dragZone.addEventListener('pointerdown', (e) => {
     isDragging = true;
@@ -997,7 +1248,6 @@
     }
   });
 
-  // Wheel rotation inside 3D stage
   let wheelLock = false;
   dragZone.addEventListener('wheel', (e) => {
     if (isGridMode) return;
@@ -1010,17 +1260,28 @@
     setTimeout(() => { wheelLock = false; }, 170);
   }, { passive: false });
 
-  // Keyboard navigation
   window.addEventListener('keydown', (e) => {
+    const numIdx = Number(e.key) - 1;
+    if (numIdx >= 0 && numIdx < TOOLS.length) {
+      if (isGridMode) {
+        launchHref(TOOLS[numIdx].href, null);
+      } else {
+        goToIndex(numIdx);
+      }
+      return;
+    }
     if (isGridMode) return;
     if (e.key === 'ArrowLeft') stepRing(1);
     else if (e.key === 'ArrowRight') stepRing(-1);
     else if (e.key === 'Enter' && document.activeElement === document.body) {
-      window.location.href = TOOLS[activeIndex].href;
+      launchHref(TOOLS[activeIndex].href, null);
     }
   });
 
-  // ---------- 7. 60fps Canvas Laser Grid + Ambient Particles + 3D Ring Loop ----------
+  // Launch immediate Jarvis greeting & voice on page load
+  triggerBriefing();
+
+  // ---------- 7. 60fps Canvas Laser Floor + Dust Particles + 3D Stage Loop ----------
   const canvas = document.getElementById('stage-canvas');
   const ctx = canvas.getContext('2d');
   function resizeCanvas() {
@@ -1032,7 +1293,7 @@
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  const particles = Array.from({ length: 42 }, () => ({
+  const particles = Array.from({ length: 44 }, () => ({
     x: Math.random(),
     y: Math.random() * 0.68,
     r: Math.random() * 1.5 + 0.4,
@@ -1047,7 +1308,7 @@
       smoothPX = 0.5;
       smoothPY = 0.5;
     } else {
-      currentAngle += (targetAngle - currentAngle) * 0.11;
+      currentAngle += (targetAngle - currentAngle) * 0.1;
       smoothPX += (pointerX - smoothPX) * 0.08;
       smoothPY += (pointerY - smoothPY) * 0.08;
     }
@@ -1057,26 +1318,30 @@
     const tiltY = prefersReducedMotion ? 0 : (smoothPX - 0.5) * 6;
     ring.style.transform = `translateZ(${-r * 0.42}px) rotateX(${tiltX}deg) rotateY(${currentAngle + tiltY}deg)`;
 
-    // Dynamic depth fading + safe hit-testing per blade angle
+    // Subtle 3D tilt on the Jarvis Holo-Banner synced with cursor
+    if (!prefersReducedMotion) {
+      const hTiltX = (0.5 - smoothPY) * 4.5;
+      const hTiltY = (smoothPX - 0.5) * 5;
+      jarvisBar.style.transform = `perspective(1100px) rotateX(${hTiltX}deg) rotateY(${hTiltY}deg)`;
+    }
+
     blades.forEach((b, i) => {
       const ang = ((i * step + currentAngle) * Math.PI) / 180;
-      const depth = Math.cos(ang); // 1 = front, -1 = back
+      const depth = Math.cos(ang);
       b.style.opacity = Math.max(0.18, 0.42 + depth * 0.58).toFixed(2);
       b.style.pointerEvents = depth > 0.25 ? 'auto' : 'none';
     });
 
-    // Draw receding laser floor + particles
     const w = window.innerWidth;
     const h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
 
-    const horizonY = h * 0.56;
+    const horizonY = h * 0.57;
     const vx = w * (0.5 + (smoothPX - 0.5) * 0.14);
 
-    // Horizon glow line
     const grad = ctx.createLinearGradient(0, horizonY, w, horizonY);
     grad.addColorStop(0, 'transparent');
-    grad.addColorStop(0.5, 'rgba(79, 209, 197, 0.35)');
+    grad.addColorStop(0.5, 'rgba(79, 209, 197, 0.36)');
     grad.addColorStop(1, 'transparent');
     ctx.strokeStyle = grad;
     ctx.lineWidth = 1;
@@ -1085,7 +1350,6 @@
     ctx.lineTo(w, horizonY);
     ctx.stroke();
 
-    // Perspective floor rays
     ctx.strokeStyle = 'rgba(79, 209, 197, 0.14)';
     for (let i = -12; i <= 12; i++) {
       ctx.beginPath();
@@ -1094,7 +1358,6 @@
       ctx.stroke();
     }
 
-    // Horizontal receding floor lines
     if (!prefersReducedMotion) gridPhase = (gridPhase + 0.011) % 1;
     for (let j = 0; j < 11; j++) {
       const p = Math.pow((j + gridPhase) / 11, 2.25);
@@ -1106,7 +1369,6 @@
       ctx.stroke();
     }
 
-    // Floating dust motes above horizon
     particles.forEach(pt => {
       if (!prefersReducedMotion) {
         pt.y -= pt.speed;
