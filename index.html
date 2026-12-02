@@ -794,6 +794,15 @@
       icon: 'fa-solid fa-qrcode',
       color: '#C97B4A',
       tag: 'MATRIX GEN'
+    },
+    {
+      num: '09',
+      title: 'LOC Desk',
+      desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.',
+      href: 'https://xauz-loc-desk.onrender.com',
+      icon: 'fa-solid fa-file-invoice-dollar',
+      color: '#A69BFF',
+      tag: 'QUARTERLY LOC'
     }
   ];
 
@@ -1041,9 +1050,9 @@
   const step = 360 / TOOLS.length;
 
   function getRadius() {
-    if (window.innerWidth < 440) return 275;
-    if (window.innerWidth < 768) return 310;
-    return 385;
+    if (window.innerWidth < 440) return 295;
+    if (window.innerWidth < 768) return 335;
+    return 420;
   }
 
   ring.innerHTML = TOOLS.map((t, i) => `
