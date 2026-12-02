@@ -563,6 +563,87 @@
   }
   #portal-flash.active{ opacity:0.85; }
 
+  .hud-pill.locked{
+    border-color:rgba(226,114,91,0.45); color:#F3B0A1;
+    background:rgba(226,114,91,0.09);
+  }
+  .hud-pill.unlocked{
+    border-color:var(--teal); color:var(--teal);
+    background:rgba(79,209,197,0.12);
+    box-shadow:0 0 14px rgba(79,209,197,0.18);
+  }
+
+  /* ---------- PIN Access Modal ---------- */
+  .pin-overlay{
+    position:fixed; inset:0; z-index:990;
+    background:rgba(4,7,15,0.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    display:flex; align-items:center; justify-content:center;
+    padding:1.25rem;
+  }
+  .pin-overlay[hidden]{ display:none !important; }
+  .pin-card{
+    width:100%; max-width:390px;
+    border-radius:20px; padding:1.55rem 1.5rem 1.4rem;
+    background:linear-gradient(155deg, rgba(16,25,45,0.96), rgba(7,11,22,0.98));
+    border:1px solid rgba(79,209,197,0.36);
+    box-shadow:0 28px 70px rgba(0,0,0,0.78), 0 0 38px rgba(79,209,197,0.16), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .pin-card.shake{ animation:pinShake 0.34s ease; }
+  @keyframes pinShake{
+    0%,100%{ transform:translateX(0); }
+    20%,60%{ transform:translateX(-7px); }
+    40%,80%{ transform:translateX(7px); }
+  }
+  .pin-head{
+    display:flex; align-items:center; gap:0.8rem; margin-bottom:0.9rem;
+  }
+  .pin-badge{
+    width:44px; height:44px; border-radius:12px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(79,209,197,0.14); border:1px solid rgba(79,209,197,0.45);
+    color:var(--teal); font-size:1.1rem;
+  }
+  .pin-head h2{
+    font-family:'Fraunces',serif; font-size:1.24rem; color:var(--parchment); line-height:1.15;
+  }
+  .pin-sub{
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--muted); margin-top:0.2rem;
+  }
+  .pin-input{
+    width:100%; margin-top:0.35rem; padding:0.8rem 0.95rem; border-radius:12px;
+    background:rgba(6,10,19,0.9); border:1px solid var(--hair-strong);
+    color:var(--parchment); font-family:'IBM Plex Mono',monospace; font-size:1.15rem;
+    letter-spacing:0.28em; text-align:center; outline:none; user-select:text;
+    transition:border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pin-input:focus{
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(79,209,197,0.16);
+  }
+  .pin-error{
+    margin-top:0.55rem; min-height:1.1em;
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:#F59E8B; text-align:center;
+  }
+  .pin-actions{
+    display:flex; gap:0.65rem; margin-top:0.85rem;
+  }
+  .pin-btn{
+    flex:1; padding:0.7rem 0.9rem; border-radius:11px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:600;
+    transition:all 0.2s ease;
+  }
+  .pin-btn.cancel{
+    background:rgba(255,255,255,0.05); border:1px solid var(--hair); color:var(--muted);
+  }
+  .pin-btn.cancel:hover{ color:var(--parchment); border-color:var(--hair-strong); }
+  .pin-btn.primary{
+    background:linear-gradient(135deg, var(--teal), #38BDF8); border:1px solid var(--teal); color:#060A13;
+    box-shadow:0 0 20px rgba(79,209,197,0.3);
+  }
+  .pin-btn.primary:hover{ filter:brightness(1.08); }
+
   @media (prefers-reduced-motion: reduce){
     #flash-curtain{ display:none !important; }
     .status-dot, .blade-fx::before, .orb-ring-1, .orb-ring-2, .floor-orbit::before, .jarvis-cursor{ animation:none !important; }
@@ -637,6 +718,10 @@
       <button id="sfx-toggle" class="hud-pill active" title="Toggle Jarvis Voice & Flash Sound FX">
         <i class="fa-solid fa-volume-high" id="sfx-icon"></i>
         <span id="sfx-label">VOICE: ON</span>
+      </button>
+      <button id="lock-toggle" class="hud-pill locked" title="Unlock or lock office modules">
+        <i class="fa-solid fa-lock" id="lock-icon"></i>
+        <span id="lock-label">LOCKED</span>
       </button>
     </div>
 
@@ -719,6 +804,25 @@
       <span>Project Infinitum®</span>
     </div>
   </footer>
+
+  <!-- PIN Access Gate Modal -->
+  <div id="pinModal" class="pin-overlay" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
+    <form id="pinForm" class="pin-card" autocomplete="off">
+      <div class="pin-head">
+        <div class="pin-badge"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <h2 id="pinTitle">Office Access PIN</h2>
+          <p class="pin-sub" id="pinSubtitle">Enter PIN to open module</p>
+        </div>
+      </div>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" aria-label="Enter PIN" required>
+      <div id="pinError" class="pin-error" role="alert"></div>
+      <div class="pin-actions">
+        <button type="button" id="pinCancel" class="pin-btn cancel">Cancel</button>
+        <button type="submit" class="pin-btn primary">Unlock &amp; Open</button>
+      </div>
+    </form>
+  </div>
 
 <script>
 (function(){
@@ -977,7 +1081,7 @@
   // speak immediately on the very first interaction anywhere on the stage.
   function unlockVoiceOnFirstGesture(e) {
     if (hasSpokenThisLoad || !waitingForGestureUnlock || !sfxEnabled) return;
-    if (e.target && e.target.closest('a.blade, a.grid-card, #sfx-toggle')) return;
+    if (e.target && e.target.closest('a.blade, a.grid-card, #sfx-toggle, #lock-toggle, #pinModal')) return;
     waitingForGestureUnlock = false;
     speakJarvis(true);
   }
@@ -1085,8 +1189,8 @@
     </button>
   `).join('');
 
-  gridStage.innerHTML = TOOLS.map(t => `
-    <a href="${t.href}" class="grid-card" style="--tab:${t.color};">
+  gridStage.innerHTML = TOOLS.map((t, i) => `
+    <a href="${t.href}" data-idx="${i}" class="grid-card" style="--tab:${t.color};">
       <div class="tab"></div>
       <div class="blade-body">
         <div>
@@ -1107,8 +1211,11 @@
     </a>
   `).join('');
 
-  mobileDrawer.innerHTML = `<button type="button" id="mobileSpeakBtn" style="text-align:left;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:0.82rem;font-weight:600;padding:0.65rem 0.9rem;border-radius:10px;background:rgba(79,209,197,0.1);border:1px solid rgba(79,209,197,0.35);cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i>Replay J.A.R.V.I.S.</span><span>AI</span></button>` + TOOLS.map(t => `
-    <a href="${t.href}">
+  mobileDrawer.innerHTML = `<div style="display:flex;gap:0.45rem;">
+    <button type="button" id="mobileSpeakBtn" style="flex:1;text-align:left;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:0.8rem;font-weight:600;padding:0.65rem 0.9rem;border-radius:10px;background:rgba(79,209,197,0.1);border:1px solid rgba(79,209,197,0.35);cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span><i class="fa-solid fa-microphone-lines" style="margin-right:8px;"></i>Replay AI</span><span>AI</span></button>
+    <button type="button" id="mobileLockBtn" style="flex:1;text-align:left;color:#F3B0A1;font-family:'IBM Plex Mono',monospace;font-size:0.8rem;font-weight:600;padding:0.65rem 0.9rem;border-radius:10px;background:rgba(226,114,91,0.1);border:1px solid rgba(226,114,91,0.35);cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span id="mobileLockText"><i class="fa-solid fa-lock" style="margin-right:8px;"></i>LOCKED</span><span>PIN</span></button>
+  </div>` + TOOLS.map((t, i) => `
+    <a href="${t.href}" data-idx="${i}">
       <span><i class="${t.icon}" style="color:${t.color};margin-right:8px;"></i>${t.title}</span>
       <span style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:${t.color};">${t.num}</span>
     </a>
@@ -1123,6 +1230,119 @@
     mobileDrawer.classList.remove('open');
     navToggle.setAttribute('aria-expanded', 'false');
     replayAll();
+  });
+
+  // ---------- 4B. PIN Access Gate ----------
+  const PIN_SALT = 'xauz-office-pin-v1:';
+  const EXPECTED_PIN_HASH = '23f7decf6d0f68e1';
+  const UNLOCK_KEY = 'xauz_index_unlocked';
+  const pinModal = document.getElementById('pinModal');
+  const pinForm = document.getElementById('pinForm');
+  const pinCard = pinForm;
+  const pinInput = document.getElementById('pinInput');
+  const pinSubtitle = document.getElementById('pinSubtitle');
+  const pinError = document.getElementById('pinError');
+  const lockToggle = document.getElementById('lock-toggle');
+  const lockIcon = document.getElementById('lock-icon');
+  const lockLabel = document.getElementById('lock-label');
+  const mobileLockBtn = document.getElementById('mobileLockBtn');
+  const mobileLockText = document.getElementById('mobileLockText');
+
+  function hashPin(value) {
+    let h1 = 0xdeadbeef ^ PIN_SALT.length;
+    let h2 = 0x41c6ce57 ^ value.length;
+    const full = PIN_SALT + value;
+    for (let i = 0; i < full.length; i++) {
+      const ch = full.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  let isUnlocked = false;
+  let pendingTool = null;
+  function readUnlockState() {
+    try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) { return false; }
+  }
+  function saveUnlockState(val) {
+    try {
+      if (val) sessionStorage.setItem(UNLOCK_KEY, '1');
+      else sessionStorage.removeItem(UNLOCK_KEY);
+    } catch (_) {}
+  }
+  function syncLockUI() {
+    lockToggle.classList.toggle('unlocked', isUnlocked);
+    lockToggle.classList.toggle('locked', !isUnlocked);
+    lockIcon.className = isUnlocked ? 'fa-solid fa-lock-open' : 'fa-solid fa-lock';
+    lockLabel.textContent = isUnlocked ? 'UNLOCKED' : 'LOCKED';
+    mobileLockText.innerHTML = isUnlocked
+      ? '<i class="fa-solid fa-lock-open" style="margin-right:8px;"></i>UNLOCKED'
+      : '<i class="fa-solid fa-lock" style="margin-right:8px;"></i>LOCKED';
+    mobileLockBtn.style.color = isUnlocked ? 'var(--teal)' : '#F3B0A1';
+    mobileLockBtn.style.borderColor = isUnlocked ? 'rgba(79,209,197,0.4)' : 'rgba(226,114,91,0.35)';
+    mobileLockBtn.style.background = isUnlocked ? 'rgba(79,209,197,0.1)' : 'rgba(226,114,91,0.1)';
+  }
+  isUnlocked = readUnlockState();
+  syncLockUI();
+
+  function openPinModal(tool) {
+    pendingTool = tool || null;
+    pinSubtitle.textContent = tool
+      ? `Enter PIN to open ${tool.num} · ${tool.title}`
+      : 'Enter PIN to unlock all office modules';
+    pinInput.value = '';
+    pinError.textContent = '';
+    pinCard.classList.remove('shake');
+    pinModal.hidden = false;
+    setTimeout(() => { pinInput.focus(); pinInput.select(); }, 30);
+  }
+  function closePinModal() {
+    pinModal.hidden = true;
+    pinInput.value = '';
+    pinError.textContent = '';
+    pendingTool = null;
+  }
+  function handleLockAction() {
+    mobileDrawer.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    if (isUnlocked) {
+      isUnlocked = false;
+      saveUnlockState(false);
+      syncLockUI();
+      playTone(420, 0.08, 'triangle', 0.03);
+    } else {
+      openPinModal(null);
+    }
+  }
+  lockToggle.addEventListener('click', handleLockAction);
+  mobileLockBtn.addEventListener('click', handleLockAction);
+  document.getElementById('pinCancel').addEventListener('click', closePinModal);
+  pinModal.addEventListener('click', (e) => {
+    if (e.target === pinModal) closePinModal();
+  });
+  pinForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const entered = pinInput.value.trim();
+    if (hashPin(entered) === EXPECTED_PIN_HASH) {
+      isUnlocked = true;
+      saveUnlockState(true);
+      syncLockUI();
+      const target = pendingTool;
+      closePinModal();
+      playTone(760, 0.1, 'triangle', 0.04);
+      if (target) launchHref(target.href, null, target);
+    } else {
+      pinError.textContent = 'Incorrect PIN. Please try again.';
+      pinCard.classList.remove('shake');
+      void pinCard.offsetWidth;
+      pinCard.classList.add('shake');
+      playTone(220, 0.14, 'sawtooth', 0.03);
+      pinInput.focus();
+      pinInput.select();
+    }
   });
 
   // ---------- 5. View Mode Switcher (3D Ring vs Grid) ----------
@@ -1207,7 +1427,16 @@
   }
 
   let launchTimer = null;
-  function launchHref(href, e) {
+  function launchHref(href, e, tool) {
+    if (!isUnlocked) {
+      if (e) e.preventDefault();
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      playTone(380, 0.08, 'triangle', 0.03);
+      openPinModal(tool || TOOLS.find(t => t.href === href) || TOOLS[activeIndex]);
+      return;
+    }
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
@@ -1247,6 +1476,8 @@
   window.addEventListener('pagehide', resetTransientState);
   window.addEventListener('pageshow', (e) => {
     resetTransientState();
+    isUnlocked = readUnlockState();
+    syncLockUI();
     if (e.persisted) {
       jarvisHeadline.innerHTML = formatGreetingHtml(JARVIS_LINE);
       jarvisStatus.textContent = 'SYSTEM ONLINE · SELECT MODULE';
@@ -1271,14 +1502,32 @@
         e.preventDefault();
         goToIndex(idx);
       } else {
-        launchHref(TOOLS[idx].href, e);
+        launchHref(TOOLS[idx].href, e, TOOLS[idx]);
       }
     });
   });
 
+  gridStage.addEventListener('click', (e) => {
+    const card = e.target.closest('a.grid-card');
+    if (!card) return;
+    const idx = Number(card.dataset.idx);
+    const tool = TOOLS[idx];
+    if (tool) launchHref(tool.href, e, tool);
+  });
+
+  mobileDrawer.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-idx]');
+    if (!link) return;
+    const idx = Number(link.dataset.idx);
+    const tool = TOOLS[idx];
+    mobileDrawer.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    if (tool) launchHref(tool.href, e, tool);
+  });
+
   if (activeReadoutEl) {
     activeReadoutEl.addEventListener('click', (e) => {
-      launchHref(TOOLS[activeIndex].href, e);
+      launchHref(TOOLS[activeIndex].href, e, TOOLS[activeIndex]);
     });
   }
 
@@ -1292,7 +1541,7 @@
         return;
       }
       if (idx === activeIndex) {
-        launchHref(TOOLS[idx].href, e);
+        launchHref(TOOLS[idx].href, e, TOOLS[idx]);
       } else {
         goToIndex(idx);
       }
@@ -1345,10 +1594,14 @@
   }, { passive: false });
 
   window.addEventListener('keydown', (e) => {
+    if (!pinModal.hidden) {
+      if (e.key === 'Escape') closePinModal();
+      return;
+    }
     const numIdx = Number(e.key) - 1;
     if (numIdx >= 0 && numIdx < TOOLS.length) {
       if (isGridMode) {
-        launchHref(TOOLS[numIdx].href, null);
+        launchHref(TOOLS[numIdx].href, null, TOOLS[numIdx]);
       } else {
         goToIndex(numIdx);
       }
@@ -1358,7 +1611,7 @@
     if (e.key === 'ArrowLeft') stepRing(1);
     else if (e.key === 'ArrowRight') stepRing(-1);
     else if (e.key === 'Enter' && document.activeElement === document.body) {
-      launchHref(TOOLS[activeIndex].href, null);
+      launchHref(TOOLS[activeIndex].href, null, TOOLS[activeIndex]);
     }
   });
 
