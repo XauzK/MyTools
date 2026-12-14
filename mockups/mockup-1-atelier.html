@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xauz — Atelier Lumière (Mockup 01)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --cream: #F6F2EA;
+    --paper: #FFFDF9;
+    --ink: #171512;
+    --ink-soft: #5C554C;
+    --line: rgba(23, 21, 18, 0.11);
+    --line-strong: rgba(23, 21, 18, 0.24);
+    --bronze: #9A6B3E;
+    --terracotta: #B85233;
+    --active: #9A6B3E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle warm paper grain */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.035;
+    background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)"/%3E%3C/svg%3E');
+  }
+
+  /* Kinetic entrance curtain */
+  .curtain {
+    position: fixed; inset: 0; z-index: 900; pointer-events: none;
+    background: var(--ink);
+    transform-origin: top center;
+    animation: atelierReveal 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.08s forwards;
+  }
+  @keyframes atelierReveal {
+    0% { transform: scaleY(1); }
+    100% { transform: scaleY(0); }
+  }
+
+  /* Masthead */
+  header.masthead {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(246, 242, 234, 0.86);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+    padding: 0.9rem 5vw;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: var(--ink);
+  }
+  .brand-monogram {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    display: grid; place-items: center;
+    font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.35rem;
+    background: var(--paper);
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, color 0.3s;
+  }
+  .brand:hover .brand-monogram { transform: rotate(12deg); background: var(--ink); color: var(--cream); }
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1;
+  }
+  .brand-sub {
+    display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); margin-top: 3px;
+  }
+
+  .mast-controls {
+    display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.48rem 0.9rem; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--paper);
+    color: var(--ink); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .pill-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .pill-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .pill-btn.locked { border-color: rgba(184, 82, 51, 0.45); color: var(--terracotta); }
+  .pill-btn.unlocked { border-color: #2E6F5E; color: #2E6F5E; background: rgba(46, 111, 94, 0.08); }
+
+  .clock-readout {
+    text-align: right; padding-left: 0.75rem; border-left: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .clock-time { font-size: 0.92rem; font-weight: 500; color: var(--ink); }
+  .clock-date { font-size: 0.66rem; color: var(--ink-soft); letter-spacing: 0.05em; }
+
+  /* Layout */
+  .shell {
+    position: relative; z-index: 2;
+    max-width: 1380px; margin: 0 auto; padding: 2.2rem 5vw 4rem;
+    display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 2.8rem; align-items: start;
+  }
+
+  /* Left Editorial Hero + Kinetic Silk Canvas */
+  .atelier-left {
+    position: sticky; top: 5.5rem;
+    display: flex; flex-direction: column; gap: 1.4rem;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze);
+  }
+  .eyebrow::before {
+    content: ''; width: 28px; height: 1px; background: var(--bronze);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4.4vw, 4.1rem);
+    font-weight: 600; line-height: 0.98; letter-spacing: -0.025em;
+  }
+  .hero-title em { font-style: italic; color: var(--terracotta); font-weight: 500; }
+
+  .hero-sub {
+    font-size: 0.96rem; line-height: 1.65; color: var(--ink-soft); max-width: 44ch;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative; max-width: 460px;
+  }
+  .search-wrap i {
+    position: absolute; left: 1.05rem; top: 50%; transform: translateY(-50%);
+    color: var(--ink-soft); font-size: 0.88rem;
+  }
+  .search-input {
+    width: 100%; padding: 0.9rem 4.2rem 0.9rem 2.75rem;
+    border-radius: 14px; border: 1px solid var(--line-strong);
+    background: var(--paper); color: var(--ink);
+    font-family: inherit; font-size: 0.9rem; outline: none;
+    box-shadow: 0 8px 24px rgba(23, 21, 18, 0.04);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .search-input:focus {
+    border-color: var(--ink);
+    box-shadow: 0 12px 30px rgba(23, 21, 18, 0.09);
+  }
+  .search-kbd {
+    position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    padding: 0.2rem 0.45rem; border-radius: 6px;
+    border: 1px solid var(--line-strong); color: var(--ink-soft);
+  }
+
+  /* Live Kinetic Canvas Spotlight Card */
+  .spotlight-stage {
+    position: relative; border-radius: 24px; overflow: hidden;
+    background: var(--ink); color: var(--cream);
+    min-height: 290px; padding: 1.65rem;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 28px 65px rgba(23, 21, 18, 0.18);
+  }
+  #silkCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .spotlight-top, .spotlight-bottom {
+    position: relative; z-index: 2;
+  }
+  .spotlight-top {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .spot-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.14em; padding: 0.3rem 0.7rem; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.06);
+  }
+  .spot-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-style: italic; opacity: 0.8;
+  }
+  .spotlight-bottom h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600;
+    margin-bottom: 0.35rem; letter-spacing: -0.01em;
+  }
+  .spotlight-bottom p {
+    font-size: 0.9rem; color: rgba(246, 242, 234, 0.76); margin-bottom: 1.1rem; max-width: 40ch;
+  }
+  .spot-launch {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.72rem 1.35rem; border-radius: 999px;
+    background: var(--cream); color: var(--ink);
+    text-decoration: none; font-size: 0.84rem; font-weight: 700;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.25s;
+  }
+  .spot-launch:hover { transform: translateX(4px); background: #fff; }
+
+  /* Right Index Ledger */
+  .ledger-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .filter-tabs {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+  }
+  .filter-tab {
+    padding: 0.42rem 0.85rem; border-radius: 999px; border: 1px solid transparent;
+    background: transparent; color: var(--ink-soft); font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .filter-tab:hover { color: var(--ink); background: rgba(23, 21, 18, 0.05); }
+  .filter-tab.active {
+    background: var(--paper); color: var(--ink); border-color: var(--line-strong);
+    box-shadow: 0 4px 12px rgba(23, 21, 18, 0.05);
+  }
+  .count-note {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink-soft);
+  }
+
+  .ledger-list {
+    display: flex; flex-direction: column;
+  }
+  .ledger-row {
+    display: grid; grid-template-columns: 44px 48px 1fr auto;
+    align-items: center; gap: 1rem;
+    padding: 1.15rem 1rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none; color: inherit;
+    border-radius: 16px;
+    transition: background 0.28s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s ease;
+    position: relative;
+  }
+  .ledger-row:hover, .ledger-row.is-active {
+    background: var(--paper);
+    transform: translateX(8px);
+    box-shadow: 0 14px 36px rgba(23, 21, 18, 0.07);
+    border-bottom-color: transparent;
+  }
+  .row-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-style: italic;
+    color: var(--ink-soft); font-weight: 600;
+  }
+  .row-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: color-mix(in srgb, var(--c) 14%, var(--cream));
+    color: color-mix(in srgb, var(--c) 78%, #111);
+    font-size: 1.05rem;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, color 0.3s;
+  }
+  .ledger-row:hover .row-icon, .ledger-row.is-active .row-icon {
+    transform: scale(1.08) rotate(-4deg);
+    background: var(--c); color: #0B0D12;
+  }
+  .row-copy h3 {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 700;
+    line-height: 1.1; margin-bottom: 0.2rem;
+  }
+  .row-copy p { font-size: 0.84rem; color: var(--ink-soft); }
+  .row-meta {
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .row-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.1em; color: var(--ink-soft);
+    padding: 0.26rem 0.6rem; border-radius: 6px; background: rgba(23, 21, 18, 0.05);
+  }
+  .row-arrow {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    display: grid; place-items: center; font-size: 0.78rem;
+    transition: background 0.25s, color 0.25s, transform 0.25s;
+  }
+  .ledger-row:hover .row-arrow {
+    background: var(--ink); color: var(--cream); border-color: var(--ink); transform: rotate(-35deg);
+  }
+
+  .empty-state {
+    display: none; padding: 3rem 1rem; text-align: center; color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* PIN Modal */
+  .pin-overlay {
+    position: fixed; inset: 0; z-index: 950;
+    background: rgba(23, 21, 18, 0.55);
+    backdrop-filter: blur(12px);
+    display: grid; place-items: center; padding: 1.2rem;
+  }
+  .pin-overlay[hidden] { display: none !important; }
+  .pin-card {
+    width: 100%; max-width: 380px; border-radius: 22px; padding: 1.7rem;
+    background: var(--paper); border: 1px solid var(--line-strong);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.28);
+  }
+  .pin-card.shake { animation: shake 0.32s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .pin-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; margin-bottom: 0.25rem; }
+  .pin-card p { font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 1rem; }
+  .pin-input {
+    width: 100%; padding: 0.85rem; border-radius: 12px;
+    border: 1px solid var(--line-strong); background: var(--cream);
+    font-family: 'JetBrains Mono', monospace; font-size: 1.15rem;
+    letter-spacing: 0.3em; text-align: center; outline: none;
+  }
+  .pin-input:focus { border-color: var(--ink); }
+  .pin-error { min-height: 1.2em; margin-top: 0.5rem; font-size: 0.78rem; color: var(--terracotta); text-align: center; }
+  .pin-actions { display: flex; gap: 0.65rem; margin-top: 0.9rem; }
+  .pin-actions button {
+    flex: 1; padding: 0.75rem; border-radius: 12px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--line-strong); background: var(--cream); color: var(--ink);
+  }
+  .pin-actions button.primary { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; gap: 2rem; }
+    .atelier-left { position: static; }
+  }
+  @media (max-width: 600px) {
+    .clock-readout, .row-tag { display: none; }
+    .ledger-row { grid-template-columns: 32px 40px 1fr 34px; gap: 0.75rem; padding: 1rem 0.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .curtain { display: none; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="curtain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <a href="#" class="brand">
+      <span class="brand-monogram">X</span>
+      <span>
+        <span class="brand-name">Xauz Atelier</span>
+        <span class="brand-sub">Office Suite · Vol. II</span>
+      </span>
+    </a>
+
+    <div class="mast-controls">
+      <button class="pill-btn active" id="sfxBtn"><i class="fa-solid fa-wave-square"></i><span>Chimes: On</span></button>
+      <button class="pill-btn locked" id="lockBtn"><i class="fa-solid fa-lock"></i><span>Locked</span></button>
+      <div class="clock-readout">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">—</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="atelier-left">
+      <div class="eyebrow" id="greetingLine">Good Morning, Sir Xauz</div>
+      <h1 class="hero-title">Crafted tools for <em>effortless</em> daily office work.</h1>
+      <p class="hero-sub" lang="lus">I hna thawh tul apiang rang tak leh fel fai taka buaipui zung zung theihna hmun — hnuai lam index atang hian thlang rawh.</p>
+
+      <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="searchInput" class="search-input" type="text" placeholder="Search module (e.g. LPC, GPF, Head, QR, LOC)..." autocomplete="off">
+        <span class="search-kbd">/</span>
+      </div>
+
+      <div class="spotlight-stage" id="spotlightStage">
+        <canvas id="silkCanvas" aria-hidden="true"></canvas>
+        <div class="spotlight-top">
+          <span class="spot-tag" id="spotTag">PERSONAL LOG</span>
+          <span class="spot-num" id="spotNum">01</span>
+        </div>
+        <div class="spotlight-bottom">
+          <h2 id="spotTitle">Diary</h2>
+          <p id="spotDesc" lang="lus">Hei hi chu ka personal Diary a ni</p>
+          <a href="../diary.html" class="spot-launch" id="spotLaunch">
+            <span>Open Module</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="ledger-head">
+        <div class="filter-tabs" role="tablist">
+          <button class="filter-tab active" data-cat="all">All (9)</button>
+          <button class="filter-tab" data-cat="finance">Pay &amp; Accounts</button>
+          <button class="filter-tab" data-cat="records">Logs &amp; Registers</button>
+          <button class="filter-tab" data-cat="utility">Utilities</button>
+        </div>
+        <span class="count-note" id="countNote">Keys 1–9 supported</span>
+      </div>
+
+      <div class="ledger-list" id="ledgerList"></div>
+      <div class="empty-state" id="emptyState">No matching module found.</div>
+    </section>
+  </main>
+
+  <div id="pinModal" class="pin-overlay" role="dialog" aria-modal="true" hidden>
+    <form id="pinForm" class="pin-card" autocomplete="off">
+      <h2>Office Vault PIN</h2>
+      <p id="pinSubtitle">Enter PIN to unlock module access</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" required>
+      <div id="pinError" class="pin-error"></div>
+      <div class="pin-actions">
+        <button type="button" id="pinCancel">Cancel</button>
+        <button type="submit" class="primary">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+(function(){
+  const TOOLS = [
+    { num:'01', title:'Diary', desc:'Hei hi chu ka personal Diary a ni', href:'../diary.html', icon:'fa-solid fa-book', color:'#4FD1C5', tag:'PERSONAL LOG', cat:'records' },
+    { num:'02', title:'LPC Siamna', desc:'LPC auto calculate na tur a nih hi', href:'../LPC.html', icon:'fa-solid fa-file-signature', color:'#C9A227', tag:'PAY CERT', cat:'finance' },
+    { num:'03', title:'LPC 2.0', desc:'Excel file upload a hming search atanga LPC auto-fill na.', href:'../lpc2.html', icon:'fa-solid fa-file-excel', color:'#38BDF8', tag:'EXCEL LPC', cat:'finance' },
+    { num:'04', title:'GPF', desc:'GPF Advance Sanction Order siamna ani hei chu.', href:'../gpf.html', icon:'fa-solid fa-sack-dollar', color:'#E2725B', tag:'SANCTION ORDER', cat:'finance' },
+    { num:'05', title:'Head of Account', desc:'Account Head leh a code vel zawnawlna.', href:'../head.html', icon:'fa-solid fa-sitemap', color:'#7FB77E', tag:'LEDGER CODE', cat:'finance' },
+    { num:'06', title:'Broken Calculator', desc:'Hlawh a broken a chhut a ngaih huna hman tur.', href:'../broken.html', icon:'fa-solid fa-calculator', color:'#6C8EBF', tag:'PRO-RATA PAY', cat:'finance' },
+    { num:'07', title:'Attendance', desc:'Attendance summarize na, Kai app atanga excel upload angai.', href:'../attendance.html', icon:'fa-solid fa-user-clock', color:'#9B7EDE', tag:'EXCEL PARSER', cat:'records' },
+    { num:'08', title:'QR Siamna', desc:'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href:'../QR.html', icon:'fa-solid fa-qrcode', color:'#C97B4A', tag:'MATRIX GEN', cat:'utility' },
+    { num:'09', title:'LOC Desk', desc:'Quarterly LOC fund requirement leh forwarding letter siamna.', href:'https://xauz-loc-desk.onrender.com', icon:'fa-solid fa-file-invoice-dollar', color:'#A69BFF', tag:'QUARTERLY LOC', cat:'finance' }
+  ];
+
+  // Clock
+  const clockTime = document.getElementById('clockTime');
+  const clockDate = document.getElementById('clockDate');
+  const greetingLine = document.getElementById('greetingLine');
+  const pad = n => String(n).padStart(2, '0');
+  function tick(){
+    const d = new Date();
+    let h = d.getHours();
+    const g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+    greetingLine.textContent = `${g}, Sir Xauz`;
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    clockTime.textContent = `${pad(h)}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${ap}`;
+    clockDate.textContent = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Subtle Web Audio marimba chime
+  let sfxOn = true, ctxA = null;
+  function chime(freq, dur = 0.09) {
+    if (!sfxOn) return;
+    try {
+      if (!ctxA) ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxA.state === 'suspended') ctxA.resume();
+      const o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, ctxA.currentTime);
+      g.gain.setValueAtTime(0.028, ctxA.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + dur);
+      o.connect(g); g.connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + dur);
+    } catch (_) {}
+  }
+  const sfxBtn = document.getElementById('sfxBtn');
+  sfxBtn.addEventListener('click', () => {
+    sfxOn = !sfxOn;
+    sfxBtn.classList.toggle('active', sfxOn);
+    sfxBtn.querySelector('span').textContent = sfxOn ? 'Chimes: On' : 'Chimes: Off';
+    if (sfxOn) chime(587);
+  });
+
+  // PIN Lock (compatible with main index.html)
+  const PIN_SALT = 'xauz-office-pin-v1:', EXPECTED_PIN_HASH = '23f7decf6d0f68e1', UNLOCK_KEY = 'xauz_index_unlocked';
+  let isUnlocked = false, pendingTool = null;
+  try { isUnlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) {}
+  function hashPin(v){
+    let h1 = 0xdeadbeef ^ PIN_SALT.length, h2 = 0x41c6ce57 ^ v.length, s = PIN_SALT + v;
+    for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+  }
+  const lockBtn = document.getElementById('lockBtn');
+  const pinModal = document.getElementById('pinModal'), pinForm = document.getElementById('pinForm');
+  const pinInput = document.getElementById('pinInput'), pinError = document.getElementById('pinError'), pinSubtitle = document.getElementById('pinSubtitle');
+  function syncLock(){
+    lockBtn.classList.toggle('unlocked', isUnlocked);
+    lockBtn.classList.toggle('locked', !isUnlocked);
+    lockBtn.innerHTML = isUnlocked ? '<i class="fa-solid fa-lock-open"></i><span>Unlocked</span>' : '<i class="fa-solid fa-lock"></i><span>Locked</span>';
+  }
+  syncLock();
+  function openPin(tool){
+    pendingTool = tool || null;
+    pinSubtitle.textContent = tool ? `Enter PIN to open ${tool.num} · ${tool.title}` : 'Enter PIN to unlock module access';
+    pinInput.value = ''; pinError.textContent = ''; pinForm.classList.remove('shake');
+    pinModal.hidden = false; setTimeout(() => pinInput.focus(), 30);
+  }
+  lockBtn.addEventListener('click', () => {
+    if (isUnlocked) { isUnlocked = false; try{sessionStorage.removeItem(UNLOCK_KEY);}catch(_){} syncLock(); chime(340); }
+    else openPin(null);
+  });
+  document.getElementById('pinCancel').addEventListener('click', () => { pinModal.hidden = true; });
+  pinModal.addEventListener('click', e => { if (e.target === pinModal) pinModal.hidden = true; });
+  pinForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (hashPin(pinInput.value.trim()) === EXPECTED_PIN_HASH) {
+      isUnlocked = true; try{sessionStorage.setItem(UNLOCK_KEY,'1');}catch(_){} syncLock();
+      const target = pendingTool; pinModal.hidden = true; chime(740);
+      if (target) window.location.href = target.href;
+    } else {
+      pinError.textContent = 'Incorrect PIN'; pinForm.classList.remove('shake'); void pinForm.offsetWidth; pinForm.classList.add('shake');
+      chime(210, 0.14); pinInput.select();
+    }
+  });
+
+  function launchTool(tool, e){
+    if (!isUnlocked) { if (e) e.preventDefault(); chime(360); openPin(tool); return; }
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+    if (!e) window.location.href = tool.href;
+  }
+
+  // Spotlight & Ledger
+  const ledgerList = document.getElementById('ledgerList');
+  const emptyState = document.getElementById('emptyState');
+  const spotTag = document.getElementById('spotTag'), spotNum = document.getElementById('spotNum');
+  const spotTitle = document.getElementById('spotTitle'), spotDesc = document.getElementById('spotDesc'), spotLaunch = document.getElementById('spotLaunch');
+  let activeColor = TOOLS[0].color, activeCat = 'all', activeIdx = 0;
+
+  function setSpotlight(tool, idx, playSound = false){
+    activeIdx = idx; activeColor = tool.color;
+    spotTag.textContent = tool.tag; spotNum.textContent = tool.num;
+    spotTitle.textContent = tool.title; spotDesc.textContent = tool.desc;
+    spotLaunch.setAttribute('href', tool.href);
+    spotLaunch.onclick = e => launchTool(tool, e);
+    document.querySelectorAll('.ledger-row').forEach(r => r.classList.toggle('is-active', Number(r.dataset.idx) === idx));
+    if (playSound) chime(440 + idx * 28, 0.06);
+  }
+
+  function renderLedger(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = TOOLS.map((t, i) => ({ t, i })).filter(({ t }) => {
+      const catOk = activeCat === 'all' || t.cat === activeCat;
+      const qOk = !q || t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q) || t.num.includes(q);
+      return catOk && qOk;
+    });
+    ledgerList.innerHTML = filtered.map(({ t, i }) => `
+      <a href="${t.href}" class="ledger-row ${i === activeIdx ? 'is-active' : ''}" data-idx="${i}" style="--c:${t.color};">
+        <span class="row-num">${t.num}</span>
+        <span class="row-icon"><i class="${t.icon}"></i></span>
+        <span class="row-copy">
+          <h3>${t.title}</h3>
+          <p lang="lus">${t.desc}</p>
+        </span>
+        <span class="row-meta">
+          <span class="row-tag">${t.tag}</span>
+          <span class="row-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </span>
+      </a>
+    `).join('');
+    emptyState.style.display = filtered.length ? 'none' : 'block';
+    ledgerList.querySelectorAll('.ledger-row').forEach(row => {
+      const idx = Number(row.dataset.idx);
+      row.addEventListener('mouseenter', () => setSpotlight(TOOLS[idx], idx, true));
+      row.addEventListener('click', e => launchTool(TOOLS[idx], e));
+    });
+  }
+  renderLedger();
+  setSpotlight(TOOLS[0], 0, false);
+
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderLedger(); chime(520, 0.05);
+    });
+  });
+
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', renderLedger);
+  window.addEventListener('keydown', e => {
+    if (!pinModal.hidden) { if (e.key === 'Escape') pinModal.hidden = true; return; }
+    if (e.key === '/' && document.activeElement !== searchInput) { e.preventDefault(); searchInput.focus(); return; }
+    if (document.activeElement === searchInput) return;
+    const n = Number(e.key) - 1;
+    if (n >= 0 && n < TOOLS.length) {
+      setSpotlight(TOOLS[n], n, true);
+      launchTool(TOOLS[n], null);
+    }
+  });
+
+  // 60fps Fluid Silk Ribbon Canvas
+  const canvas = document.getElementById('silkCanvas');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('spotlightStage');
+  let mx = 0.5, my = 0.5, smx = 0.5, smy = 0.5, t = 0;
+  function sizeCanvas(){
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvas(); window.addEventListener('resize', sizeCanvas);
+  stage.addEventListener('pointermove', e => {
+    const r = stage.getBoundingClientRect();
+    mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height;
+  });
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(){
+    const r = stage.getBoundingClientRect();
+    const w = r.width, h = r.height;
+    if (!reduced) { t += 0.014; smx += (mx - smx) * 0.08; smy += (my - smy) * 0.08; }
+    ctx.clearRect(0, 0, w, h);
+
+    // Warm radial glow in active tool accent
+    const gx = smx * w, gy = smy * h;
+    const rad = ctx.createRadialGradient(gx, gy, 10, gx, gy, w * 0.85);
+    rad.addColorStop(0, activeColor + '44');
+    rad.addColorStop(0.5, activeColor + '16');
+    rad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Multi-strand silk waves
+    for (let s = 0; s < 5; s++) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const nx = x / w;
+        const amp = 22 + s * 8 + (smy - 0.5) * 28;
+        const y = h * 0.44 + Math.sin(nx * 4.5 + t * (1 + s * 0.14) + s * 0.8 + smx * 2) * amp
+                + Math.cos(nx * 2.2 - t * 0.7 + s) * 14;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = s === 2 ? activeColor + '88' : 'rgba(246, 242, 234, 0.12)';
+      ctx.lineWidth = s === 2 ? 1.8 : 1;
+      ctx.stroke();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

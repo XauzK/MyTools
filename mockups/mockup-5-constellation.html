@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xauz — Noir Vault (Mockup 05)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #070709;
+    --surface: #101115;
+    --ink: #F2EFE9;
+    --muted: #8C919E;
+    --line: rgba(242, 239, 233, 0.12);
+    --volt: #C8FF57;
+    --active: #C8FF57;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  #constellation {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  }
+
+  /* Top Architectural Header */
+  header.vault-nav {
+    position: relative; z-index: 20;
+    padding: 0.9rem 4vw;
+    border-bottom: 1px solid var(--line);
+    background: rgba(7, 7, 9, 0.78);
+    backdrop-filter: blur(14px);
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .v-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); }
+  .v-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--volt); color: #070709;
+    display: grid; place-items: center; font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 1rem;
+  }
+  .v-title { font-family: 'Unbounded', sans-serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em; }
+  .v-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .v-btn {
+    display: inline-flex; align-items: center; gap: 0.42rem;
+    padding: 0.45rem 0.85rem; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.03);
+    color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .v-btn:hover { border-color: var(--volt); }
+  .v-btn.locked { border-color: rgba(248, 113, 113, 0.45); color: #FCA5A5; }
+  .v-btn.unlocked { border-color: rgba(200, 255, 87, 0.55); color: var(--volt); }
+  .v-clock { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); padding-left: 0.5rem; }
+
+  /* Kinetic Ticker */
+  .ticker {
+    position: relative; z-index: 15; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: rgba(16, 17, 21, 0.72);
+    padding: 0.48rem 0;
+  }
+  .ticker-track {
+    display: flex; gap: 2.2rem; width: max-content;
+    animation: scrollMarquee 26s linear infinite;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.14em; color: var(--muted);
+  }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .ticker-item b { color: var(--volt); font-weight: 600; }
+  @keyframes scrollMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Command Hero */
+  main.theater {
+    position: relative; z-index: 10; flex: 1;
+    width: min(1440px, 94vw); margin: 0 auto;
+    padding: 1.8rem 0 2.5rem;
+    display: flex; flex-direction: column; gap: 1.5rem; justify-content: center;
+  }
+  .hero-strip {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;
+  }
+  .hero-left .kicker {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.2em; color: var(--volt); text-transform: uppercase; margin-bottom: 0.55rem;
+  }
+  .hero-left h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.85rem, 3.6vw, 3.1rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em;
+  }
+  .hero-left p { color: var(--muted); margin-top: 0.55rem; font-size: 0.9rem; }
+
+  .cmd-box {
+    position: relative; width: min(420px, 100%);
+  }
+  .cmd-box i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--volt); font-size: 0.85rem; }
+  .cmd-box input {
+    width: 100%; padding: 0.95rem 3.5rem 0.95rem 2.7rem; border-radius: 14px;
+    background: rgba(16, 17, 21, 0.9); border: 1px solid var(--line);
+    color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .cmd-box input:focus { border-color: var(--volt); box-shadow: 0 0 28px rgba(200, 255, 87, 0.14); }
+  .cmd-kbd {
+    position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted);
+    padding: 0.2rem 0.45rem; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* Interactive Kinetic Expandable Accordion Blades */
+  .blade-stage {
+    display: flex; gap: 0.65rem; min-height: 390px;
+  }
+  .k-blade {
+    flex: 1; min-width: 58px;
+    border-radius: 20px; padding: 1.25rem 1rem;
+    text-decoration: none; color: var(--ink);
+    background: linear-gradient(170deg, rgba(22, 24, 30, 0.94), rgba(10, 11, 14, 0.96));
+    border: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    position: relative;
+    transition: flex 0.48s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+  .k-blade::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--c); opacity: 0.45; transition: opacity 0.3s;
+  }
+  .k-blade.is-open {
+    flex: 3.6;
+    border-color: var(--c);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, #14151A), #0B0C0F);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px color-mix(in srgb, var(--c) 18%, transparent);
+  }
+  .k-blade.is-open::before { opacity: 1; }
+
+  .kb-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  }
+  .kb-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600;
+    color: var(--c);
+  }
+  .kb-icon {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--c); font-size: 1rem;
+    transition: transform 0.3s, background 0.3s, color 0.3s;
+  }
+  .k-blade.is-open .kb-icon {
+    transform: scale(1.08); background: var(--c); color: #070709;
+  }
+
+  /* Collapsed vertical label */
+  .kb-vertical {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-family: 'Unbounded', sans-serif; font-size: 0.92rem; font-weight: 600;
+    letter-spacing: 0.04em; color: var(--muted); white-space: nowrap;
+    margin: auto 0; align-self: center;
+    transition: opacity 0.2s;
+  }
+  .k-blade.is-open .kb-vertical { display: none; }
+
+  /* Expanded details */
+  .kb-detail {
+    display: none; flex-direction: column; gap: 0.65rem;
+    margin-top: auto;
+    animation: fadeUp 0.35s ease;
+  }
+  .k-blade.is-open .kb-detail { display: flex; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .kb-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.14em; color: var(--c); text-transform: uppercase;
+  }
+  .kb-detail h2 {
+    font-family: 'Unbounded', sans-serif; font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    font-weight: 700; line-height: 1.1;
+  }
+  .kb-detail p { font-size: 0.88rem; color: #C2C6D0; line-height: 1.5; max-width: 34ch; }
+  .kb-cta {
+    margin-top: 0.5rem; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    padding: 0.65rem 1.15rem; border-radius: 999px;
+    background: var(--c); color: #070709; font-weight: 700; font-size: 0.82rem;
+  }
+
+  /* Filtered search results view (when typing) */
+  .search-hint {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted);
+  }
+
+  /* PIN Modal */
+  .pin-overlay {
+    position: fixed; inset: 0; z-index: 950;
+    background: rgba(5, 5, 7, 0.82); backdrop-filter: blur(14px);
+    display: grid; place-items: center; padding: 1.2rem;
+  }
+  .pin-overlay[hidden] { display: none !important; }
+  .pin-card {
+    width: 100%; max-width: 380px; border-radius: 20px; padding: 1.7rem;
+    background: #101115; border: 1px solid rgba(200, 255, 87, 0.4);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.75);
+  }
+  .pin-card.shake { animation: shake 0.32s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .pin-card h2 { font-family: 'Unbounded', sans-serif; font-size: 1.25rem; margin-bottom: 0.28rem; }
+  .pin-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; }
+  .pin-input {
+    width: 100%; padding: 0.85rem; border-radius: 12px;
+    border: 1px solid var(--line); background: #070709;
+    color: var(--volt); font-family: 'JetBrains Mono', monospace; font-size: 1.15rem;
+    letter-spacing: 0.3em; text-align: center; outline: none;
+  }
+  .pin-error { min-height: 1.2em; margin-top: 0.5rem; font-size: 0.78rem; color: #FCA5A5; text-align: center; }
+  .pin-actions { display: flex; gap: 0.65rem; margin-top: 0.9rem; }
+  .pin-actions button {
+    flex: 1; padding: 0.75rem; border-radius: 12px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--line); background: #181A20; color: var(--ink);
+  }
+  .pin-actions button.primary { background: var(--volt); color: #070709; border: none; }
+
+  @media (max-width: 960px) {
+    .blade-stage { flex-direction: column; min-height: auto; }
+    .k-blade { flex: none; padding: 1.1rem 1.2rem; }
+    .k-blade.is-open { flex: none; }
+    .kb-vertical { display: none; }
+    .kb-detail { display: flex; margin-top: 0.85rem; }
+    .v-clock { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="constellation" aria-hidden="true"></canvas>
+
+  <header class="vault-nav">
+    <a href="#" class="v-brand">
+      <span class="v-mark">X</span>
+      <span class="v-title">XAUZ // NOIR VAULT</span>
+    </a>
+    <div class="v-actions">
+      <button class="v-btn" id="sfxBtn"><i class="fa-solid fa-bolt"></i><span>PULSE: ON</span></button>
+      <button class="v-btn locked" id="lockBtn"><i class="fa-solid fa-lock"></i><span>LOCKED</span></button>
+      <span class="v-clock" id="vClock">--:--:--</span>
+    </div>
+  </header>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <main class="theater">
+    <div class="hero-strip">
+      <div class="hero-left">
+        <div class="kicker" id="kickerGreet">SYSTEM ACTIVE · SIR XAUZ</div>
+        <h1>Interactive Command Deck.</h1>
+        <p lang="lus">Blade duh ber chungah hover la, a zau nghal ang. Key 1–9 emaw `/` hmetin zawn zung zung theih.</p>
+      </div>
+      <div class="cmd-box">
+        <i class="fa-solid fa-terminal"></i>
+        <input id="cmdInput" type="text" placeholder="Type module or press 1–9..." autocomplete="off">
+        <span class="cmd-kbd">/</span>
+      </div>
+    </div>
+
+    <section class="blade-stage" id="bladeStage"></section>
+    <div class="search-hint" id="searchHint">Hover or click any blade to expand · Press Enter on active blade to open</div>
+  </main>
+
+  <div id="pinModal" class="pin-overlay" role="dialog" aria-modal="true" hidden>
+    <form id="pinForm" class="pin-card" autocomplete="off">
+      <h2>VAULT CLEARANCE</h2>
+      <p id="pinSubtitle">Enter PIN to launch module</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" required>
+      <div id="pinError" class="pin-error"></div>
+      <div class="pin-actions">
+        <button type="button" id="pinCancel">Cancel</button>
+        <button type="submit" class="primary">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+(function(){
+  const TOOLS = [
+    { num:'01', title:'Diary', desc:'Hei hi chu ka personal Diary a ni', href:'../diary.html', icon:'fa-solid fa-book', color:'#4FD1C5', tag:'PERSONAL LOG' },
+    { num:'02', title:'LPC Siamna', desc:'LPC auto calculate na tur a nih hi', href:'../LPC.html', icon:'fa-solid fa-file-signature', color:'#FACC15', tag:'PAY CERT' },
+    { num:'03', title:'LPC 2.0', desc:'Excel file upload a hming search atanga LPC auto-fill na.', href:'../lpc2.html', icon:'fa-solid fa-file-excel', color:'#38BDF8', tag:'EXCEL LPC' },
+    { num:'04', title:'GPF', desc:'GPF Advance Sanction Order siamna ani hei chu.', href:'../gpf.html', icon:'fa-solid fa-sack-dollar', color:'#FB7185', tag:'SANCTION ORDER' },
+    { num:'05', title:'Head of Account', desc:'Account Head leh a code vel zawnawlna.', href:'../head.html', icon:'fa-solid fa-sitemap', color:'#C8FF57', tag:'LEDGER CODE' },
+    { num:'06', title:'Broken Calculator', desc:'Hlawh a broken a chhut a ngaih huna hman tur.', href:'../broken.html', icon:'fa-solid fa-calculator', color:'#60A5FA', tag:'PRO-RATA PAY' },
+    { num:'07', title:'Attendance', desc:'Attendance summarize na, Kai app atanga excel upload angai.', href:'../attendance.html', icon:'fa-solid fa-user-clock', color:'#C084FC', tag:'EXCEL PARSER' },
+    { num:'08', title:'QR Siamna', desc:'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href:'../QR.html', icon:'fa-solid fa-qrcode', color:'#FB923C', tag:'MATRIX GEN' },
+    { num:'09', title:'LOC Desk', desc:'Quarterly LOC fund requirement leh forwarding letter siamna.', href:'https://xauz-loc-desk.onrender.com', icon:'fa-solid fa-file-invoice-dollar', color:'#A78BFA', tag:'QUARTERLY LOC' }
+  ];
+
+  // Ticker
+  const tickerTrack = document.getElementById('tickerTrack');
+  const tickerHtml = TOOLS.map(t => `<span class="ticker-item"><b>${t.num}</b> ${t.title.toUpperCase()} // ${t.tag}</span>`).join('');
+  tickerTrack.innerHTML = tickerHtml + tickerHtml;
+
+  // Clock
+  const vClock = document.getElementById('vClock'), kickerGreet = document.getElementById('kickerGreet');
+  const pad = n => String(n).padStart(2, '0');
+  function tick(){
+    const d = new Date();
+    const h = d.getHours();
+    const g = h < 12 ? 'MORNING BRIEF' : h < 17 ? 'AFTERNOON OPS' : 'NIGHT WATCH';
+    kickerGreet.textContent = `${g} · SIR XAUZ`;
+    vClock.textContent = `${pad(h)}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Synth Pulse
+  let sfxOn = true, ctxA = null;
+  function pulse(f = 540){
+    if (!sfxOn) return;
+    try {
+      if (!ctxA) ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxA.state === 'suspended') ctxA.resume();
+      const o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, ctxA.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f * 1.35, ctxA.currentTime + 0.05);
+      g.gain.setValueAtTime(0.022, ctxA.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.06);
+      o.connect(g); g.connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + 0.06);
+    } catch (_) {}
+  }
+  const sfxBtn = document.getElementById('sfxBtn');
+  sfxBtn.addEventListener('click', () => {
+    sfxOn = !sfxOn;
+    sfxBtn.querySelector('span').textContent = sfxOn ? 'PULSE: ON' : 'PULSE: OFF';
+    if (sfxOn) pulse(620);
+  });
+
+  // PIN Lock
+  const PIN_SALT = 'xauz-office-pin-v1:', EXPECTED_PIN_HASH = '23f7decf6d0f68e1', UNLOCK_KEY = 'xauz_index_unlocked';
+  let isUnlocked = false, pendingTool = null;
+  try { isUnlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) {}
+  function hashPin(v){
+    let h1 = 0xdeadbeef ^ PIN_SALT.length, h2 = 0x41c6ce57 ^ v.length, s = PIN_SALT + v;
+    for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+  }
+  const lockBtn = document.getElementById('lockBtn');
+  const pinModal = document.getElementById('pinModal'), pinForm = document.getElementById('pinForm');
+  const pinInput = document.getElementById('pinInput'), pinError = document.getElementById('pinError'), pinSubtitle = document.getElementById('pinSubtitle');
+  function syncLock(){
+    lockBtn.classList.toggle('unlocked', isUnlocked);
+    lockBtn.classList.toggle('locked', !isUnlocked);
+    lockBtn.innerHTML = isUnlocked ? '<i class="fa-solid fa-lock-open"></i><span>UNLOCKED</span>' : '<i class="fa-solid fa-lock"></i><span>LOCKED</span>';
+  }
+  syncLock();
+  function openPin(tool){
+    pendingTool = tool || null;
+    pinSubtitle.textContent = tool ? `Enter PIN to open ${tool.num} · ${tool.title}` : 'Enter PIN to unlock vault';
+    pinInput.value = ''; pinError.textContent = ''; pinForm.classList.remove('shake');
+    pinModal.hidden = false; setTimeout(() => pinInput.focus(), 30);
+  }
+  lockBtn.addEventListener('click', () => {
+    if (isUnlocked) { isUnlocked = false; try{sessionStorage.removeItem(UNLOCK_KEY);}catch(_){} syncLock(); pulse(320); }
+    else openPin(null);
+  });
+  document.getElementById('pinCancel').addEventListener('click', () => { pinModal.hidden = true; });
+  pinModal.addEventListener('click', e => { if (e.target === pinModal) pinModal.hidden = true; });
+  pinForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (hashPin(pinInput.value.trim()) === EXPECTED_PIN_HASH) {
+      isUnlocked = true; try{sessionStorage.setItem(UNLOCK_KEY,'1');}catch(_){} syncLock();
+      const t = pendingTool; pinModal.hidden = true; pulse(860);
+      if (t) window.location.href = t.href;
+    } else {
+      pinError.textContent = 'ACCESS DENIED'; pinForm.classList.remove('shake'); void pinForm.offsetWidth; pinForm.classList.add('shake');
+      pulse(200); pinInput.select();
+    }
+  });
+  function launchTool(tool, e){
+    if (!isUnlocked) { if (e) e.preventDefault(); pulse(350); openPin(tool); return; }
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+    if (!e) window.location.href = tool.href;
+  }
+
+  // Accordion Blades
+  const bladeStage = document.getElementById('bladeStage');
+  let openIdx = 0, activeColor = TOOLS[0].color;
+
+  function setOpen(idx, sound = true){
+    if (openIdx === idx && sound) return;
+    openIdx = idx;
+    activeColor = TOOLS[idx].color;
+    document.querySelectorAll('.k-blade').forEach(el => {
+      el.classList.toggle('is-open', Number(el.dataset.idx) === idx);
+    });
+    if (sound) pulse(460 + idx * 35);
+  }
+
+  function renderBlades(){
+    const q = document.getElementById('cmdInput').value.trim().toLowerCase();
+    const list = TOOLS.map((t, i) => ({ t, i })).filter(({ t }) => !q || t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q));
+    if (list.length && !list.some(x => x.i === openIdx)) openIdx = list[0].i;
+    activeColor = (TOOLS[openIdx] || TOOLS[0]).color;
+
+    bladeStage.innerHTML = list.map(({ t, i }) => `
+      <a href="${t.href}" class="k-blade ${i === openIdx ? 'is-open' : ''}" data-idx="${i}" style="--c:${t.color};">
+        <div class="kb-top">
+          <span class="kb-num">${t.num}</span>
+          <span class="kb-icon"><i class="${t.icon}"></i></span>
+        </div>
+        <div class="kb-vertical">${t.title}</div>
+        <div class="kb-detail">
+          <span class="kb-tag">${t.tag} · KEY [${i + 1}]</span>
+          <h2>${t.title}</h2>
+          <p lang="lus">${t.desc}</p>
+          <span class="kb-cta">Open Module <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </a>
+    `).join('');
+
+    document.getElementById('searchHint').textContent = list.length
+      ? `${list.length} module${list.length > 1 ? 's' : ''} visible · Hover or click any blade to expand`
+      : 'No matching module found.';
+
+    bladeStage.querySelectorAll('.k-blade').forEach(el => {
+      const idx = Number(el.dataset.idx);
+      el.addEventListener('mouseenter', () => setOpen(idx, true));
+      el.addEventListener('click', e => {
+        if (window.innerWidth > 960 && idx !== openIdx) {
+          e.preventDefault();
+          setOpen(idx, true);
+        } else {
+          launchTool(TOOLS[idx], e);
+        }
+      });
+    });
+  }
+  renderBlades();
+
+  const cmdInput = document.getElementById('cmdInput');
+  cmdInput.addEventListener('input', renderBlades);
+  window.addEventListener('keydown', e => {
+    if (!pinModal.hidden) { if (e.key === 'Escape') pinModal.hidden = true; return; }
+    if (e.key === '/' && document.activeElement !== cmdInput) { e.preventDefault(); cmdInput.focus(); return; }
+    if (document.activeElement === cmdInput) {
+      if (e.key === 'Enter') {
+        const first = bladeStage.querySelector('.k-blade');
+        if (first) launchTool(TOOLS[Number(first.dataset.idx)], null);
+      }
+      return;
+    }
+    const n = Number(e.key) - 1;
+    if (n >= 0 && n < TOOLS.length) { setOpen(n, true); launchTool(TOOLS[n], null); }
+    else if (e.key === 'ArrowRight') setOpen((openIdx + 1) % TOOLS.length, true);
+    else if (e.key === 'ArrowLeft') setOpen((openIdx - 1 + TOOLS.length) % TOOLS.length, true);
+    else if (e.key === 'Enter' && document.activeElement === document.body) launchTool(TOOLS[openIdx], null);
+  });
+
+  // 60fps Interactive Constellation Physics Canvas
+  const canvas = document.getElementById('constellation'), ctx = canvas.getContext('2d');
+  let w = 0, h = 0, mx = -999, my = -999;
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+
+  const nodes = Array.from({ length: 56 }, () => ({
+    x: Math.random() * 1400, y: Math.random() * 900,
+    vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+    r: Math.random() * 1.8 + 0.8
+  }));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(){
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      if (!reduced) {
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+        const dx = mx - a.x, dy = my - a.y, d = Math.hypot(dx, dy);
+        if (d < 160 && d > 1) { a.x -= (dx / d) * 0.6; a.y -= (dy / d) * 0.6; }
+      }
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < 145) {
+          ctx.strokeStyle = `rgba(242, 239, 233, ${(1 - dist / 145) * 0.14})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      const md = Math.hypot(mx - a.x, my - a.y);
+      if (md < 190) {
+        ctx.strokeStyle = activeColor + '55';
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mx, my); ctx.stroke();
+      }
+      ctx.fillStyle = md < 190 ? activeColor : 'rgba(242, 239, 233, 0.38)';
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

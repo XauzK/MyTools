@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xauz — Chrono Graphite (Mockup 03)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0E0F12;
+    --panel: #16181D;
+    --recess: #0B0C0E;
+    --bevel: rgba(255, 255, 255, 0.08);
+    --radium: #EFE9DC;
+    --muted: #8E939E;
+    --brass: #D4AF37;
+    --leica: #E03C31;
+    --active: #D4AF37;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #1C1F26 0%, var(--bg) 62%);
+    color: var(--radium);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+
+  /* Precision Top Instrument Bar */
+  .inst-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.9rem 4.5vw;
+    border-bottom: 1px solid var(--bevel);
+    background: rgba(14, 15, 18, 0.88);
+    backdrop-filter: blur(14px);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .caliber-brand { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--radium); }
+  .red-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--leica);
+    box-shadow: 0 0 12px rgba(224, 60, 49, 0.75);
+  }
+  .caliber-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .caliber-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--muted); letter-spacing: 0.16em; }
+
+  .inst-controls { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+  .machined-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.46rem 0.88rem; border-radius: 8px;
+    background: linear-gradient(180deg, #1E2128, #13151A);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 10px rgba(0,0,0,0.4);
+    color: var(--radium); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .machined-btn:hover { border-color: var(--brass); }
+  .machined-btn.locked { color: #F59E8B; border-color: rgba(224, 60, 49, 0.4); }
+  .machined-btn.unlocked { color: #6EE7B7; border-color: rgba(110, 231, 183, 0.4); }
+  .chrono-digital {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600;
+    padding: 0.44rem 0.85rem; border-radius: 8px;
+    background: var(--recess); border: 1px solid var(--bevel);
+    color: var(--brass); letter-spacing: 0.08em;
+  }
+
+  /* Main Split Instrument Cluster */
+  .cluster {
+    max-width: 1380px; margin: 0 auto; padding: 2rem 4.5vw 3rem;
+    display: grid; grid-template-columns: 440px 1fr; gap: 2.2rem; align-items: start;
+  }
+
+  /* Left Chronometer Bezel Column */
+  .dial-chassis {
+    position: sticky; top: 5.2rem;
+    border-radius: 26px; padding: 1.65rem;
+    background: linear-gradient(160deg, #1A1D23, #111317);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.09);
+    display: flex; flex-direction: column; align-items: center; gap: 1.25rem;
+  }
+  .chassis-head {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted);
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .dial-wrap {
+    position: relative; width: 320px; height: 320px; max-width: 100%;
+    cursor: pointer;
+  }
+  #chronoCanvas { width: 100%; height: 100%; display: block; }
+
+  .readout-plate {
+    width: 100%; padding: 1.15rem 1.25rem; border-radius: 16px;
+    background: var(--recess); border: 1px solid var(--bevel);
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.65);
+  }
+  .plate-row {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--brass);
+    letter-spacing: 0.12em;
+  }
+  .readout-plate h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .readout-plate p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin-bottom: 0.95rem; }
+  .engage-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 0.78rem 1.1rem; border-radius: 11px; text-decoration: none;
+    background: var(--brass); color: #0E0F12; font-weight: 700; font-size: 0.86rem;
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .engage-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* Right Instrument Rack */
+  .rack-top {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;
+    margin-bottom: 1.2rem; flex-wrap: wrap;
+  }
+  .rack-top h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.7rem, 2.8vw, 2.4rem);
+    font-weight: 700; letter-spacing: -0.02em; line-height: 1.08;
+  }
+  .rack-top p { color: var(--muted); font-size: 0.88rem; margin-top: 0.35rem; }
+
+  .search-recess {
+    position: relative; width: min(320px, 100%);
+  }
+  .search-recess i {
+    position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 0.85rem;
+  }
+  .search-recess input {
+    width: 100%; padding: 0.72rem 1rem 0.72rem 2.45rem; border-radius: 10px;
+    background: var(--recess); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--radium); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; outline: none;
+  }
+  .search-recess input:focus { border-color: var(--brass); }
+
+  .module-rack {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem;
+  }
+  .cal-card {
+    position: relative; border-radius: 16px; padding: 1.2rem 1.25rem;
+    text-decoration: none; color: var(--radium);
+    background: linear-gradient(155deg, #1B1E25, #121419);
+    border: 1px solid rgba(255,255,255,0.09);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.07);
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 150px;
+    transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1), border-color 0.25s, box-shadow 0.25s;
+  }
+  .cal-card:hover, .cal-card.is-selected {
+    transform: translateY(-3px);
+    border-color: var(--c);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6), 0 0 22px color-mix(in srgb, var(--c) 20%, transparent);
+  }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; }
+  .cal-left { display: flex; align-items: center; gap: 0.65rem; }
+  .cal-led {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--c);
+    box-shadow: 0 0 10px var(--c);
+  }
+  .cal-serial { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; }
+  .cal-key {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    padding: 0.2rem 0.48rem; border-radius: 5px;
+    background: var(--recess); border: 1px solid var(--bevel); color: var(--muted);
+  }
+  .cal-mid { display: flex; align-items: flex-start; gap: 0.85rem; }
+  .cal-ico {
+    width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+    background: var(--recess); border: 1px solid color-mix(in srgb, var(--c) 40%, rgba(255,255,255,0.08));
+    display: grid; place-items: center; color: var(--c); font-size: 1.05rem;
+  }
+  .cal-mid h3 { font-family: 'Syne', sans-serif; font-size: 1.15rem; margin-bottom: 0.25rem; }
+  .cal-mid p { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+  .cal-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 0.9rem; padding-top: 0.65rem; border-top: 1px solid rgba(255,255,255,0.06);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted);
+  }
+  .cal-card:hover .cal-foot span:last-child { color: var(--c); }
+
+  /* PIN Modal */
+  .pin-overlay {
+    position: fixed; inset: 0; z-index: 950;
+    background: rgba(8, 9, 12, 0.78); backdrop-filter: blur(12px);
+    display: grid; place-items: center; padding: 1.2rem;
+  }
+  .pin-overlay[hidden] { display: none !important; }
+  .pin-card {
+    width: 100%; max-width: 380px; border-radius: 18px; padding: 1.6rem;
+    background: #16181D; border: 1px solid rgba(212, 175, 55, 0.4);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+  }
+  .pin-card.shake { animation: shake 0.32s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .pin-card h2 { font-family: 'Syne', sans-serif; font-size: 1.3rem; margin-bottom: 0.25rem; }
+  .pin-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; }
+  .pin-input {
+    width: 100%; padding: 0.85rem; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.18); background: var(--recess);
+    color: var(--brass); font-family: 'JetBrains Mono', monospace; font-size: 1.15rem;
+    letter-spacing: 0.3em; text-align: center; outline: none;
+  }
+  .pin-error { min-height: 1.2em; margin-top: 0.5rem; font-size: 0.78rem; color: #F87171; text-align: center; }
+  .pin-actions { display: flex; gap: 0.65rem; margin-top: 0.9rem; }
+  .pin-actions button {
+    flex: 1; padding: 0.72rem; border-radius: 10px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.14); background: #1E2128; color: var(--radium);
+  }
+  .pin-actions button.primary { background: var(--brass); color: #0E0F12; border: none; }
+
+  @media (max-width: 1040px) {
+    .cluster { grid-template-columns: 1fr; }
+    .dial-chassis { position: static; }
+  }
+  @media (max-width: 640px) {
+    .module-rack { grid-template-columns: 1fr; }
+    .chrono-digital { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="inst-bar">
+    <a href="#" class="caliber-brand">
+      <span class="red-dot"></span>
+      <div>
+        <div class="caliber-title">XAUZ // CHRONO DESK</div>
+        <div class="caliber-sub">CALIBER 09 · PRECISION OFFICE SUITE</div>
+      </div>
+    </a>
+    <div class="inst-controls">
+      <button class="machined-btn" id="sfxBtn"><i class="fa-solid fa-sliders"></i><span>TICK: ON</span></button>
+      <button class="machined-btn locked" id="lockBtn"><i class="fa-solid fa-lock"></i><span>LOCKED</span></button>
+      <div class="chrono-digital" id="digitalClock">--:--:--</div>
+    </div>
+  </header>
+
+  <main class="cluster">
+    <aside class="dial-chassis">
+      <div class="chassis-head">
+        <span>ORBITAL DIAL SELECTOR</span>
+        <span id="greetTag">STANDBY</span>
+      </div>
+
+      <div class="dial-wrap" title="Click dial sectors to rotate or open">
+        <canvas id="chronoCanvas" width="640" height="640"></canvas>
+      </div>
+
+      <div class="readout-plate">
+        <div class="plate-row">
+          <span id="plateCode">CAL.01 // PERSONAL LOG</span>
+          <span id="plateDate">—</span>
+        </div>
+        <h2 id="plateTitle">Diary</h2>
+        <p id="plateDesc" lang="lus">Hei hi chu ka personal Diary a ni</p>
+        <a href="../diary.html" class="engage-btn" id="plateLaunch">
+          <span>ENGAGE MODULE</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+    </aside>
+
+    <section>
+      <div class="rack-top">
+        <div>
+          <h1>Precision Command Console</h1>
+          <p lang="lus">Dial emaw module rack atang hian thlang la, key 1–9 hmang pawhin a hawn nghal theih.</p>
+        </div>
+        <div class="search-recess">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="searchInput" type="text" placeholder="Filter caliber..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="module-rack" id="moduleRack"></div>
+    </section>
+  </main>
+
+  <div id="pinModal" class="pin-overlay" role="dialog" aria-modal="true" hidden>
+    <form id="pinForm" class="pin-card" autocomplete="off">
+      <h2>Security Escapement</h2>
+      <p id="pinSubtitle">Enter PIN to engage module</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" required>
+      <div id="pinError" class="pin-error"></div>
+      <div class="pin-actions">
+        <button type="button" id="pinCancel">Cancel</button>
+        <button type="submit" class="primary">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+(function(){
+  const TOOLS = [
+    { num:'01', title:'Diary', desc:'Hei hi chu ka personal Diary a ni', href:'../diary.html', icon:'fa-solid fa-book', color:'#4FD1C5', tag:'PERSONAL LOG' },
+    { num:'02', title:'LPC Siamna', desc:'LPC auto calculate na tur a nih hi', href:'../LPC.html', icon:'fa-solid fa-file-signature', color:'#D4AF37', tag:'PAY CERT' },
+    { num:'03', title:'LPC 2.0', desc:'Excel file upload a hming search atanga LPC auto-fill na.', href:'../lpc2.html', icon:'fa-solid fa-file-excel', color:'#38BDF8', tag:'EXCEL LPC' },
+    { num:'04', title:'GPF', desc:'GPF Advance Sanction Order siamna ani hei chu.', href:'../gpf.html', icon:'fa-solid fa-sack-dollar', color:'#E2725B', tag:'SANCTION ORDER' },
+    { num:'05', title:'Head of Account', desc:'Account Head leh a code vel zawnawlna.', href:'../head.html', icon:'fa-solid fa-sitemap', color:'#7FB77E', tag:'LEDGER CODE' },
+    { num:'06', title:'Broken Calculator', desc:'Hlawh a broken a chhut a ngaih huna hman tur.', href:'../broken.html', icon:'fa-solid fa-calculator', color:'#6C8EBF', tag:'PRO-RATA PAY' },
+    { num:'07', title:'Attendance', desc:'Attendance summarize na, Kai app atanga excel upload angai.', href:'../attendance.html', icon:'fa-solid fa-user-clock', color:'#9B7EDE', tag:'EXCEL PARSER' },
+    { num:'08', title:'QR Siamna', desc:'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href:'../QR.html', icon:'fa-solid fa-qrcode', color:'#C97B4A', tag:'MATRIX GEN' },
+    { num:'09', title:'LOC Desk', desc:'Quarterly LOC fund requirement leh forwarding letter siamna.', href:'https://xauz-loc-desk.onrender.com', icon:'fa-solid fa-file-invoice-dollar', color:'#A69BFF', tag:'QUARTERLY LOC' }
+  ];
+
+  // Clock
+  const digitalClock = document.getElementById('digitalClock');
+  const plateDate = document.getElementById('plateDate');
+  const greetTag = document.getElementById('greetTag');
+  const pad = n => String(n).padStart(2, '0');
+  function tick(){
+    const d = new Date();
+    const h = d.getHours();
+    greetTag.textContent = h < 12 ? 'AM SHIFT · SIR XAUZ' : h < 17 ? 'PM SHIFT · SIR XAUZ' : 'EVENING · SIR XAUZ';
+    digitalClock.textContent = `${pad(h)}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    plateDate.textContent = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Mechanical click audio
+  let sfxOn = true, ctxA = null;
+  function clickSfx(freq = 1200){
+    if (!sfxOn) return;
+    try {
+      if (!ctxA) ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxA.state === 'suspended') ctxA.resume();
+      const o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(freq, ctxA.currentTime);
+      g.gain.setValueAtTime(0.014, ctxA.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.025);
+      o.connect(g); g.connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + 0.025);
+    } catch (_) {}
+  }
+  const sfxBtn = document.getElementById('sfxBtn');
+  sfxBtn.addEventListener('click', () => {
+    sfxOn = !sfxOn;
+    sfxBtn.querySelector('span').textContent = sfxOn ? 'TICK: ON' : 'TICK: OFF';
+    if (sfxOn) clickSfx(1400);
+  });
+
+  // PIN Lock
+  const PIN_SALT = 'xauz-office-pin-v1:', EXPECTED_PIN_HASH = '23f7decf6d0f68e1', UNLOCK_KEY = 'xauz_index_unlocked';
+  let isUnlocked = false, pendingTool = null;
+  try { isUnlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) {}
+  function hashPin(v){
+    let h1 = 0xdeadbeef ^ PIN_SALT.length, h2 = 0x41c6ce57 ^ v.length, s = PIN_SALT + v;
+    for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+  }
+  const lockBtn = document.getElementById('lockBtn');
+  const pinModal = document.getElementById('pinModal'), pinForm = document.getElementById('pinForm');
+  const pinInput = document.getElementById('pinInput'), pinError = document.getElementById('pinError'), pinSubtitle = document.getElementById('pinSubtitle');
+  function syncLock(){
+    lockBtn.classList.toggle('unlocked', isUnlocked);
+    lockBtn.classList.toggle('locked', !isUnlocked);
+    lockBtn.innerHTML = isUnlocked ? '<i class="fa-solid fa-lock-open"></i><span>UNLOCKED</span>' : '<i class="fa-solid fa-lock"></i><span>LOCKED</span>';
+  }
+  syncLock();
+  function openPin(tool){
+    pendingTool = tool || null;
+    pinSubtitle.textContent = tool ? `Enter PIN to engage ${tool.num} · ${tool.title}` : 'Enter PIN to unlock console';
+    pinInput.value = ''; pinError.textContent = ''; pinForm.classList.remove('shake');
+    pinModal.hidden = false; setTimeout(() => pinInput.focus(), 30);
+  }
+  lockBtn.addEventListener('click', () => {
+    if (isUnlocked) { isUnlocked = false; try{sessionStorage.removeItem(UNLOCK_KEY);}catch(_){} syncLock(); clickSfx(800); }
+    else openPin(null);
+  });
+  document.getElementById('pinCancel').addEventListener('click', () => { pinModal.hidden = true; });
+  pinModal.addEventListener('click', e => { if (e.target === pinModal) pinModal.hidden = true; });
+  pinForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (hashPin(pinInput.value.trim()) === EXPECTED_PIN_HASH) {
+      isUnlocked = true; try{sessionStorage.setItem(UNLOCK_KEY,'1');}catch(_){} syncLock();
+      const t = pendingTool; pinModal.hidden = true; clickSfx(1800);
+      if (t) window.location.href = t.href;
+    } else {
+      pinError.textContent = 'INVALID PIN'; pinForm.classList.remove('shake'); void pinForm.offsetWidth; pinForm.classList.add('shake');
+      clickSfx(320); pinInput.select();
+    }
+  });
+  function launchTool(tool, e){
+    if (!isUnlocked) { if (e) e.preventDefault(); clickSfx(600); openPin(tool); return; }
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+    if (!e) window.location.href = tool.href;
+  }
+
+  // Selected Tool & Rack
+  let activeIdx = 0, targetDial = 0, currentDial = 0;
+  const plateCode = document.getElementById('plateCode'), plateTitle = document.getElementById('plateTitle');
+  const plateDesc = document.getElementById('plateDesc'), plateLaunch = document.getElementById('plateLaunch');
+  const moduleRack = document.getElementById('moduleRack');
+
+  function selectIdx(idx, play = true){
+    if (idx === activeIdx && play) return;
+    activeIdx = idx;
+    const t = TOOLS[idx];
+    targetDial = (idx / TOOLS.length) * Math.PI * 2 - Math.PI / 2;
+    plateCode.textContent = `CAL.${t.num} // ${t.tag}`;
+    plateCode.style.color = t.color;
+    plateTitle.textContent = t.title;
+    plateDesc.textContent = t.desc;
+    plateLaunch.setAttribute('href', t.href);
+    plateLaunch.style.background = t.color;
+    plateLaunch.onclick = e => launchTool(t, e);
+    document.querySelectorAll('.cal-card').forEach(c => c.classList.toggle('is-selected', Number(c.dataset.idx) === idx));
+    if (play) clickSfx(1100 + idx * 70);
+  }
+
+  function renderRack(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const list = TOOLS.map((t, i) => ({ t, i })).filter(({ t }) => !q || t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q));
+    moduleRack.innerHTML = list.map(({ t, i }) => `
+      <a href="${t.href}" class="cal-card ${i === activeIdx ? 'is-selected' : ''}" data-idx="${i}" style="--c:${t.color};">
+        <div class="cal-head">
+          <div class="cal-left"><span class="cal-led"></span><span class="cal-serial">CAL.${t.num} · ${t.tag}</span></div>
+          <span class="cal-key">[${i + 1}]</span>
+        </div>
+        <div class="cal-mid">
+          <div class="cal-ico"><i class="${t.icon}"></i></div>
+          <div>
+            <h3>${t.title}</h3>
+            <p lang="lus">${t.desc}</p>
+          </div>
+        </div>
+        <div class="cal-foot">
+          <span>READY</span>
+          <span>LAUNCH →</span>
+        </div>
+      </a>
+    `).join('');
+    moduleRack.querySelectorAll('.cal-card').forEach(card => {
+      const idx = Number(card.dataset.idx);
+      card.addEventListener('mouseenter', () => selectIdx(idx, true));
+      card.addEventListener('click', e => launchTool(TOOLS[idx], e));
+    });
+  }
+  renderRack();
+  selectIdx(0, false);
+
+  document.getElementById('searchInput').addEventListener('input', renderRack);
+  window.addEventListener('keydown', e => {
+    if (!pinModal.hidden) { if (e.key === 'Escape') pinModal.hidden = true; return; }
+    if (document.activeElement === document.getElementById('searchInput')) return;
+    const n = Number(e.key) - 1;
+    if (n >= 0 && n < TOOLS.length) { selectIdx(n, true); launchTool(TOOLS[n], null); }
+  });
+
+  // 60fps Mechanical Chronometer Dial Canvas
+  const canvas = document.getElementById('chronoCanvas'), ctx = canvas.getContext('2d');
+  canvas.addEventListener('click', e => {
+    const r = canvas.getBoundingClientRect();
+    const dx = (e.clientX - r.left) - r.width / 2;
+    const dy = (e.clientY - r.top) - r.height / 2;
+    const dist = Math.hypot(dx, dy);
+    if (dist < r.width * 0.18) { launchTool(TOOLS[activeIdx], null); return; }
+    let ang = Math.atan2(dy, dx) + Math.PI / 2;
+    if (ang < 0) ang += Math.PI * 2;
+    const idx = Math.round((ang / (Math.PI * 2)) * TOOLS.length) % TOOLS.length;
+    selectIdx(idx, true);
+  });
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function drawDial(){
+    const w = 640, h = 640, cx = w / 2, cy = h / 2;
+    ctx.clearRect(0, 0, w, h);
+
+    // Shortest angular interpolation for pointer
+    let diff = targetDial - currentDial;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    currentDial += reduced ? diff : diff * 0.14;
+
+    // Outer anodized bezel
+    ctx.beginPath(); ctx.arc(cx, cy, 294, 0, Math.PI * 2);
+    ctx.fillStyle = '#0B0C0E'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
+
+    // 60 minute ticks
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+      const major = i % 5 === 0;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (major ? 252 : 264), cy + Math.sin(a) * (major ? 252 : 264));
+      ctx.lineTo(cx + Math.cos(a) * 276, cy + Math.sin(a) * 276);
+      ctx.strokeStyle = major ? 'rgba(239,233,220,0.65)' : 'rgba(239,233,220,0.18)';
+      ctx.lineWidth = major ? 3 : 1.5;
+      ctx.stroke();
+    }
+
+    // 9 module markers around dial
+    TOOLS.forEach((t, i) => {
+      const a = (i / TOOLS.length) * Math.PI * 2 - Math.PI / 2;
+      const rx = cx + Math.cos(a) * 214, ry = cy + Math.sin(a) * 214;
+      const isAct = i === activeIdx;
+      ctx.beginPath(); ctx.arc(rx, ry, isAct ? 24 : 18, 0, Math.PI * 2);
+      ctx.fillStyle = isAct ? t.color : '#171920';
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = isAct ? '#fff' : 'rgba(255,255,255,0.16)'; ctx.stroke();
+
+      ctx.font = '600 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isAct ? '#0E0F12' : '#EFE9DC';
+      ctx.fillText(t.num, rx, ry + 1);
+    });
+
+    // Inner reticle ring
+    ctx.beginPath(); ctx.arc(cx, cy, 148, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Real smooth sweep seconds hand
+    const now = new Date();
+    const secA = ((now.getSeconds() + now.getMilliseconds() / 1000) / 60) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(secA) * 32, cy - Math.sin(secA) * 32);
+    ctx.lineTo(cx + Math.cos(secA) * 142, cy + Math.sin(secA) * 142);
+    ctx.strokeStyle = '#E03C31'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    // Active Module Vernier Hand
+    const actColor = TOOLS[activeIdx].color;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(currentDial) * 176, cy + Math.sin(currentDial) * 176);
+    ctx.strokeStyle = actColor; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.stroke();
+
+    // Center jewel cap
+    ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fillStyle = '#1E2128'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = actColor; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#E03C31'; ctx.fill();
+
+    requestAnimationFrame(drawDial);
+  }
+  drawDial();
+})();
+</script>
+</body>
+</html>
