@@ -538,6 +538,190 @@
   #portal-flash.active { opacity: 0.85; }
 
   /* ==========================================================================
+     REMINDERS BOARD (NOIR VAULT + CLASSIC HOLO STRIP)
+     ========================================================================== */
+  #theme-noir .rem-board {
+    border-radius: 18px;
+    padding: 0.95rem 1.15rem;
+    background: rgba(16, 17, 21, 0.88);
+    border: 1px solid var(--noir-line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  #theme-noir .rem-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  }
+  #theme-noir .rem-title-group {
+    display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
+  }
+  #theme-noir .rem-pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--noir-volt);
+    box-shadow: 0 0 10px var(--noir-volt);
+  }
+  #theme-noir .rem-label {
+    font-family: 'Unbounded', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em;
+  }
+  #theme-noir .rem-summary {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    padding: 0.22rem 0.6rem; border-radius: 999px;
+    background: rgba(200, 255, 87, 0.12); color: var(--noir-volt);
+    border: 1px solid rgba(200, 255, 87, 0.3);
+  }
+  #theme-noir .rem-summary.urgent {
+    background: rgba(251, 113, 133, 0.14); color: #FDA4AF; border-color: rgba(251, 113, 133, 0.45);
+  }
+  #theme-noir .rem-tabs {
+    display: inline-flex; gap: 0.25rem; padding: 3px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--noir-line);
+  }
+  #theme-noir .rem-tab {
+    border: none; background: transparent; color: var(--noir-muted);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    padding: 0.26rem 0.65rem; border-radius: 999px; cursor: pointer;
+  }
+  #theme-noir .rem-tab.active {
+    background: rgba(255,255,255,0.12); color: var(--noir-ink);
+  }
+  #theme-noir .rem-actions {
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  }
+  #theme-noir .rem-db-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.42rem 0.78rem; border-radius: 999px;
+    border: 1px solid var(--noir-line); background: rgba(255,255,255,0.03);
+    color: var(--noir-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  #theme-noir .rem-db-btn:hover { border-color: var(--noir-volt); color: var(--noir-ink); }
+  #theme-noir .rem-db-btn.connected { border-color: rgba(74, 222, 128, 0.4); color: #86EFAC; }
+  #theme-noir .rem-db-btn.needs-setup { border-color: rgba(250, 204, 21, 0.48); color: #FDE047; }
+  #theme-noir .rem-add-btn {
+    display: inline-flex; align-items: center; gap: 0.42rem;
+    padding: 0.44rem 0.92rem; border-radius: 999px; border: none;
+    background: var(--noir-volt); color: #070709;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  #theme-noir .rem-add-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+  #theme-noir .rem-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0.65rem;
+    max-height: 220px; overflow-y: auto; padding-right: 2px;
+  }
+  #theme-noir .rem-grid::-webkit-scrollbar { width: 6px; }
+  #theme-noir .rem-grid::-webkit-scrollbar-thumb { background: rgba(242,239,233,0.16); border-radius: 99px; }
+
+  #theme-noir .rem-card {
+    border-radius: 14px; padding: 0.78rem 0.9rem;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--noir-line);
+    border-left: 3px solid var(--rc, var(--noir-volt));
+    display: flex; flex-direction: column; gap: 0.45rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  #theme-noir .rem-card:hover { background: rgba(255, 255, 255, 0.065); transform: translateY(-1px); }
+  #theme-noir .rem-card.is-overdue { --rc: #FB7185; background: rgba(251, 113, 133, 0.07); }
+  #theme-noir .rem-card.is-today { --rc: #FACC15; background: rgba(250, 204, 21, 0.075); }
+  #theme-noir .rem-card.is-soon { --rc: #38BDF8; }
+  #theme-noir .rem-card.is-done { --rc: #64748B; opacity: 0.56; }
+  #theme-noir .rem-card.is-done .rem-text { text-decoration: line-through; color: var(--noir-muted); }
+
+  #theme-noir .rem-card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  }
+  #theme-noir .rem-date-wrap { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+  #theme-noir .rem-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700;
+    padding: 0.16rem 0.46rem; border-radius: 6px;
+    background: color-mix(in srgb, var(--rc, var(--noir-volt)) 20%, transparent);
+    color: var(--rc, var(--noir-volt));
+    letter-spacing: 0.06em;
+  }
+  #theme-noir .rem-date {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 600; color: var(--noir-ink);
+  }
+  #theme-noir .rem-card-btns { display: inline-flex; gap: 0.28rem; flex-shrink: 0; }
+  #theme-noir .rem-ico-btn {
+    width: 26px; height: 26px; border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
+    color: var(--noir-muted); font-size: 0.72rem; cursor: pointer;
+    display: grid; place-items: center; transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  #theme-noir .rem-ico-btn:hover { color: var(--noir-ink); border-color: rgba(255,255,255,0.3); }
+  #theme-noir .rem-ico-btn.ok:hover { color: #86EFAC; border-color: #86EFAC; }
+  #theme-noir .rem-ico-btn.del:hover { color: #FDA4AF; border-color: #FDA4AF; }
+  #theme-noir .rem-text {
+    font-size: 0.9rem; font-weight: 500; line-height: 1.38; color: var(--noir-ink); word-break: break-word;
+  }
+
+  #theme-noir .rem-empty {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+    padding: 0.5rem 0.25rem; font-size: 0.84rem; color: var(--noir-muted);
+  }
+  #theme-noir .rem-setup-cta {
+    padding: 0.42rem 0.85rem; border-radius: 999px; border: 1px solid rgba(250, 204, 21, 0.5);
+    background: rgba(250, 204, 21, 0.12); color: #FDE047;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+  }
+
+  /* Classic Mode Compact Holo Reminder Strip */
+  #theme-classic .c-rem-strip {
+    width: 100%; max-width: 920px; position: relative; z-index: 24;
+    margin-bottom: 0.45rem; padding: 0.55rem 0.95rem; border-radius: 14px;
+    background: rgba(10, 16, 32, 0.76); backdrop-filter: blur(14px);
+    border: 1px solid rgba(79, 209, 197, 0.24);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  }
+  #theme-classic .c-rem-list {
+    display: flex; align-items: center; gap: 0.45rem; flex: 1; min-width: 220px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  #theme-classic .c-rem-list::-webkit-scrollbar { display: none; }
+  #theme-classic .c-rem-pill {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.32rem 0.68rem; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(79,209,197,0.3);
+    font-size: 0.76rem; color: var(--parchment); max-width: 310px;
+  }
+  #theme-classic .c-rem-pill.is-overdue { border-color: rgba(251,113,133,0.65); background: rgba(251,113,133,0.12); }
+  #theme-classic .c-rem-pill.is-today { border-color: rgba(250,204,21,0.65); background: rgba(250,204,21,0.12); }
+  #theme-classic .c-rem-pill .dt {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--teal); font-weight: 600;
+  }
+  #theme-classic .c-rem-pill.is-overdue .dt { color: #FDA4AF; }
+  #theme-classic .c-rem-pill.is-today .dt { color: #FDE047; }
+  #theme-classic .c-rem-pill .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #theme-classic .c-rem-pill button {
+    border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.7rem; padding: 0 2px;
+  }
+  #theme-classic .c-rem-pill button:hover { color: #fff; }
+  #theme-classic .c-rem-controls { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+
+  /* Shared Reminder & Turso Modals */
+  .field-group { margin-top: 0.85rem; }
+  .field-group label {
+    display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.38rem;
+  }
+  .modal-field {
+    width: 100%; padding: 0.72rem 0.88rem; border-radius: 11px;
+    background: #070709; border: 1px solid var(--noir-line);
+    color: var(--noir-ink); font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none;
+    user-select: text;
+  }
+  body.mode-classic .modal-field {
+    background: rgba(6,10,19,0.9); border-color: var(--hair-strong); color: var(--parchment);
+  }
+  .modal-field:focus { border-color: var(--noir-volt); }
+  body.mode-classic .modal-field:focus { border-color: var(--teal); }
+  .modal-field[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); cursor: pointer; }
+  .modal-note {
+    margin-top: 0.5rem; font-size: 0.76rem; color: var(--noir-muted); line-height: 1.45;
+  }
+
+  /* ==========================================================================
      SHARED PIN ACCESS MODAL
      ========================================================================== */
   .pin-overlay {
@@ -669,6 +853,31 @@
         </div>
       </div>
 
+      <section class="rem-board" id="noirReminders" aria-label="Office Reminders">
+        <div class="rem-head">
+          <div class="rem-title-group">
+            <span class="rem-pulse"></span>
+            <span class="rem-label">REMINDERS</span>
+            <span class="rem-summary" id="noirRemCount">0 ACTIVE</span>
+            <div class="rem-tabs" role="tablist">
+              <button type="button" class="rem-tab active" data-rem-filter="active">Active</button>
+              <button type="button" class="rem-tab" data-rem-filter="all">All</button>
+            </div>
+          </div>
+          <div class="rem-actions">
+            <button type="button" class="rem-db-btn needs-setup" id="noirDbBtn" title="Configure Turso Database Token">
+              <i class="fa-solid fa-database"></i>
+              <span id="noirDbLabel">Connect Turso</span>
+            </button>
+            <button type="button" class="rem-add-btn" id="noirAddRemBtn">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Reminder</span>
+            </button>
+          </div>
+        </div>
+        <div id="noirRemBody"></div>
+      </section>
+
       <section class="blade-stage" id="bladeStage"></section>
       <div class="search-hint" id="searchHint">Hover or click any blade to expand · Press Enter on active blade to open</div>
     </main>
@@ -762,6 +971,20 @@
         </button>
       </section>
 
+      <section class="c-rem-strip" id="classicReminders" aria-label="Office Reminders">
+        <div class="c-rem-list" id="classicRemList"></div>
+        <div class="c-rem-controls">
+          <button type="button" class="hud-pill" id="classicDbBtn" title="Configure Turso Database Token">
+            <i class="fa-solid fa-database"></i>
+            <span id="classicDbLabel">DB</span>
+          </button>
+          <button type="button" class="hud-pill active" id="classicAddRemBtn" title="Add Reminder">
+            <i class="fa-solid fa-plus"></i>
+            <span>Reminder</span>
+          </button>
+        </div>
+      </section>
+
       <section id="ring-stage" aria-label="3D Tool Carousel">
         <div class="carousel-viewport" id="dragZone">
           <div class="floor-orbit" aria-hidden="true"></div>
@@ -811,6 +1034,60 @@
       <div class="pin-actions">
         <button type="button" id="pinCancel" class="pin-btn cancel">Cancel</button>
         <button type="submit" class="pin-btn primary">Unlock &amp; Open</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add / Edit Reminder Modal -->
+  <div id="reminderModal" class="pin-overlay" role="dialog" aria-modal="true" aria-labelledby="remModalTitle" hidden>
+    <form id="reminderForm" class="pin-card" autocomplete="off">
+      <div class="pin-head">
+        <div class="pin-badge"><i class="fa-solid fa-bell"></i></div>
+        <div>
+          <h2 id="remModalTitle">Add Reminder</h2>
+          <p class="pin-sub">Saved directly to Turso (xoffice-xauz)</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="remDateInput">Target Date</label>
+        <input id="remDateInput" class="modal-field" type="date" required>
+      </div>
+      <div class="field-group">
+        <label for="remTextInput">Reminder</label>
+        <input id="remTextInput" class="modal-field" type="text" maxlength="220" placeholder="Entirnan: 3rd Quarter LOC submit..." required>
+      </div>
+      <div id="remModalError" class="pin-error" role="alert"></div>
+      <div class="pin-actions">
+        <button type="button" id="remCancelBtn" class="pin-btn cancel">Cancel</button>
+        <button type="submit" id="remSaveBtn" class="pin-btn primary">Save Reminder</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Turso Database Connection Modal -->
+  <div id="tursoModal" class="pin-overlay" role="dialog" aria-modal="true" aria-labelledby="tursoModalTitle" hidden>
+    <form id="tursoForm" class="pin-card" autocomplete="off">
+      <div class="pin-head">
+        <div class="pin-badge"><i class="fa-solid fa-database"></i></div>
+        <div>
+          <h2 id="tursoModalTitle">Turso DB Setup</h2>
+          <p class="pin-sub">Stored only in this browser's localStorage</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="tursoUrlInput">Database URL</label>
+        <input id="tursoUrlInput" class="modal-field" type="text" placeholder="https://xoffice-xauz.aws-ap-south-1.turso.io" required>
+      </div>
+      <div class="field-group">
+        <label for="tursoTokenInput">Turso Auth Token (JWT)</label>
+        <input id="tursoTokenInput" class="modal-field" type="password" placeholder="Paste token from Turso + Create Token">
+      </div>
+      <p class="modal-note">Token hi i browser <code>localStorage</code>-ah chauh a awm ang a, GitHub code-ah a lang lo. First connect-ah <code>reminders</code> table a insiam nghal ang.</p>
+      <div id="tursoModalError" class="pin-error" role="alert"></div>
+      <div class="pin-actions">
+        <button type="button" id="tursoClearBtn" class="pin-btn cancel">Clear</button>
+        <button type="button" id="tursoCancelBtn" class="pin-btn cancel">Close</button>
+        <button type="submit" id="tursoSaveBtn" class="pin-btn primary">Connect &amp; Sync</button>
       </div>
     </form>
   </div>
@@ -913,8 +1190,10 @@
     return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
   }
 
+  const SESSION_PIN_KEY = 'xauz_session_pin';
   let isUnlocked = false;
   let pendingTool = null;
+  let pendingAction = null;
   function readUnlockState() {
     try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) { return false; }
   }
@@ -922,6 +1201,15 @@
     try {
       if (val) sessionStorage.setItem(UNLOCK_KEY, '1');
       else sessionStorage.removeItem(UNLOCK_KEY);
+    } catch (_) {}
+  }
+  function getSessionPin() {
+    try { return sessionStorage.getItem(SESSION_PIN_KEY) || ''; } catch (_) { return ''; }
+  }
+  function setSessionPin(v) {
+    try {
+      if (v) sessionStorage.setItem(SESSION_PIN_KEY, v);
+      else sessionStorage.removeItem(SESSION_PIN_KEY);
     } catch (_) {}
   }
   function syncLockUI() {
@@ -947,9 +1235,10 @@
   }
   isUnlocked = readUnlockState();
 
-  function openPinModal(tool) {
+  function openPinModal(tool, subtitleText, onUnlockAction) {
     pendingTool = tool || null;
-    pinSubtitle.textContent = tool ? `Enter PIN to open ${tool.num} · ${tool.title}` : 'Enter PIN to unlock all office modules';
+    pendingAction = onUnlockAction || null;
+    pinSubtitle.textContent = subtitleText || (tool ? `Enter PIN to open ${tool.num} · ${tool.title}` : 'Enter PIN to unlock all office modules');
     pinInput.value = '';
     pinError.textContent = '';
     pinForm.classList.remove('shake');
@@ -961,6 +1250,12 @@
     pinInput.value = '';
     pinError.textContent = '';
     pendingTool = null;
+    pendingAction = null;
+  }
+  function requireUnlock(subtitleText, fn) {
+    if (isUnlocked && (dbMode !== 'cloudflare' || getSessionPin())) { fn(); return; }
+    playTone(380, 0.08, 'triangle', 0.03);
+    openPinModal(null, subtitleText, fn);
   }
 
   let launchTimer = null;
@@ -991,6 +1286,7 @@
     if (isUnlocked) {
       isUnlocked = false;
       saveUnlockState(false);
+      setSessionPin('');
       syncLockUI();
       playTone(420, 0.08, 'triangle', 0.03);
     } else {
@@ -1003,14 +1299,18 @@
   pinModal.addEventListener('click', (e) => { if (e.target === pinModal) closePinModal(); });
   pinForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (hashPin(pinInput.value.trim()) === EXPECTED_PIN_HASH) {
+    const enteredPin = pinInput.value.trim();
+    if (hashPin(enteredPin) === EXPECTED_PIN_HASH) {
       isUnlocked = true;
       saveUnlockState(true);
+      setSessionPin(enteredPin);
       syncLockUI();
       const target = pendingTool;
+      const action = pendingAction;
       closePinModal();
       playTone(760, 0.1, 'triangle', 0.04);
-      if (target) launchHref(target.href, null, target);
+      if (action) action();
+      else if (target) launchHref(target.href, null, target);
     } else {
       pinError.textContent = 'Incorrect PIN. Please try again.';
       pinForm.classList.remove('shake');
@@ -1745,7 +2045,544 @@
     if (document.visibilityState === 'visible') portalFlash.classList.remove('active');
   });
 
-  // ---------- 8. Keyboard Shortcuts + "xauz" Secret Phrase Listener ----------
+  // ---------- 8. Turso Reminders Engine ----------
+  const DEFAULT_TURSO_URL = 'https://xoffice-xauz.aws-ap-south-1.turso.io';
+  const TURSO_CFG_KEY = 'xauz_turso_config';
+  const REM_CACHE_KEY = 'xauz_reminders_cache';
+
+  const noirRemCount = document.getElementById('noirRemCount');
+  const noirRemBody = document.getElementById('noirRemBody');
+  const noirDbBtn = document.getElementById('noirDbBtn');
+  const noirDbLabel = document.getElementById('noirDbLabel');
+  const classicRemList = document.getElementById('classicRemList');
+  const classicDbBtn = document.getElementById('classicDbBtn');
+  const classicDbLabel = document.getElementById('classicDbLabel');
+
+  const reminderModal = document.getElementById('reminderModal');
+  const reminderForm = document.getElementById('reminderForm');
+  const remModalTitle = document.getElementById('remModalTitle');
+  const remDateInput = document.getElementById('remDateInput');
+  const remTextInput = document.getElementById('remTextInput');
+  const remModalError = document.getElementById('remModalError');
+  const remSaveBtn = document.getElementById('remSaveBtn');
+
+  const tursoModal = document.getElementById('tursoModal');
+  const tursoForm = document.getElementById('tursoForm');
+  const tursoUrlInput = document.getElementById('tursoUrlInput');
+  const tursoTokenInput = document.getElementById('tursoTokenInput');
+  const tursoModalError = document.getElementById('tursoModalError');
+  const tursoSaveBtn = document.getElementById('tursoSaveBtn');
+
+  let remFilter = 'active';
+  let editingReminderId = null;
+  let reminders = [];
+  let dbMode = 'auto'; // 'auto' | 'cloudflare' | 'direct'
+  let dbState = 'unconfigured'; // 'unconfigured' | 'missing_env' | 'syncing' | 'live' | 'error'
+
+  function normalizeTursoUrl(raw) {
+    let u = String(raw || '').trim();
+    if (!u) return DEFAULT_TURSO_URL;
+    if (u.startsWith('libsql://')) u = 'https://' + u.slice(9);
+    else if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u.replace(/\/+$/, '');
+  }
+
+  function loadTursoConfig() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(TURSO_CFG_KEY) || '{}');
+      return { url: normalizeTursoUrl(parsed.url || DEFAULT_TURSO_URL), token: String(parsed.token || '').trim() };
+    } catch (_) {
+      return { url: DEFAULT_TURSO_URL, token: '' };
+    }
+  }
+  function saveTursoConfig(cfg) {
+    try {
+      localStorage.setItem(TURSO_CFG_KEY, JSON.stringify({ url: normalizeTursoUrl(cfg.url), token: String(cfg.token || '').trim() }));
+    } catch (_) {}
+  }
+
+  function loadCachedReminders() {
+    try {
+      const list = JSON.parse(localStorage.getItem(REM_CACHE_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (_) { return []; }
+  }
+  function saveCachedReminders(list) {
+    try { localStorage.setItem(REM_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function tursoArg(val) {
+    if (val === null || val === undefined) return { type: 'null' };
+    if (typeof val === 'number') {
+      return Number.isInteger(val) ? { type: 'integer', value: String(val) } : { type: 'float', value: val };
+    }
+    return { type: 'text', value: String(val) };
+  }
+
+  function decodeTursoRows(resultObj) {
+    const cols = resultObj.cols || [];
+    const rows = resultObj.rows || [];
+    return rows.map(cells => {
+      const obj = {};
+      cols.forEach((col, i) => {
+        const cell = cells[i];
+        if (!cell || cell.type === 'null') obj[col.name] = null;
+        else if (cell.type === 'integer') obj[col.name] = Number(cell.value);
+        else obj[col.name] = cell.value;
+      });
+      return obj;
+    });
+  }
+
+  async function tursoPipeline(statements, cfgOverride = null) {
+    const cfg = cfgOverride || loadTursoConfig();
+    if (!cfg.token) throw new Error('Turso token not configured');
+    const endpoint = `${normalizeTursoUrl(cfg.url)}/v2/pipeline`;
+    const body = {
+      requests: [
+        ...statements.map(s => ({
+          type: 'execute',
+          stmt: s.args && s.args.length ? { sql: s.sql, args: s.args.map(tursoArg) } : { sql: s.sql }
+        })),
+        { type: 'close' }
+      ]
+    };
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (res.status === 401 || res.status === 403) {
+      throw new Error('Turso token dik lo emaw a expire (401)');
+    }
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`Turso HTTP ${res.status}${txt ? ': ' + txt.slice(0, 80) : ''}`);
+    }
+    const json = await res.json();
+    const out = [];
+    for (let i = 0; i < statements.length; i++) {
+      const r = json.results && json.results[i];
+      if (!r) throw new Error('Incomplete Turso pipeline response');
+      if (r.type === 'error') throw new Error((r.error && r.error.message) || 'Turso SQL error');
+      out.push(decodeTursoRows((r.response && r.response.result) || {}));
+    }
+    return out;
+  }
+
+  function localTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getDateMeta(isoDate, isDone) {
+    const parts = String(isoDate || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) {
+      return { label: String(isoDate || '—'), badge: isDone ? 'DONE' : 'DATE', cls: isDone ? 'is-done' : '', rank: 9999 };
+    }
+    const [y, m, d] = parts;
+    const target = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((target - today) / 86400000);
+    const label = target.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const shortLabel = target.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    if (isDone) return { label, shortLabel, badge: 'DONE', cls: 'is-done', rank: diff };
+    if (diff < 0) return { label, shortLabel, badge: `OVERDUE ${Math.abs(diff)}D`, cls: 'is-overdue', rank: diff };
+    if (diff === 0) return { label, shortLabel, badge: 'TODAY', cls: 'is-today', rank: 0 };
+    if (diff === 1) return { label, shortLabel, badge: 'TOMORROW', cls: 'is-soon', rank: 1 };
+    if (diff <= 3) return { label, shortLabel, badge: `IN ${diff} DAYS`, cls: 'is-soon', rank: diff };
+    return { label, shortLabel, badge: `IN ${diff} DAYS`, cls: '', rank: diff };
+  }
+
+  function syncDbButtons() {
+    const cfg = loadTursoConfig();
+    const isCfLive = dbMode === 'cloudflare' && dbState === 'live';
+    const ok = isCfLive || (!!cfg.token && dbState === 'live');
+    noirDbBtn.classList.toggle('connected', ok);
+    noirDbBtn.classList.toggle('needs-setup', !ok);
+    if (dbState === 'syncing') noirDbLabel.textContent = 'Syncing...';
+    else if (isCfLive) noirDbLabel.textContent = 'CF · Turso';
+    else if (dbState === 'missing_env') noirDbLabel.textContent = 'Set CF Secret';
+    else if (dbState === 'error') noirDbLabel.textContent = 'DB Error';
+    else if (!cfg.token) noirDbLabel.textContent = 'Connect Turso';
+    else noirDbLabel.textContent = 'Turso Live';
+
+    classicDbBtn.classList.toggle('active', ok);
+    classicDbLabel.textContent = dbState === 'syncing' ? '...' : isCfLive ? 'CF·DB' : dbState === 'missing_env' ? 'Set Env' : dbState === 'error' ? 'DB Err' : !cfg.token ? 'Setup DB' : 'Turso';
+  }
+
+  function renderReminders() {
+    syncDbButtons();
+    const cfg = loadTursoConfig();
+    const hasBackend = (dbMode === 'cloudflare' && dbState === 'live') || !!cfg.token;
+    const sorted = [...reminders].sort((a, b) => {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      if (a.due_date !== b.due_date) return String(a.due_date).localeCompare(String(b.due_date));
+      return (b.id || 0) - (a.id || 0);
+    });
+
+    const activeList = sorted.filter(r => !r.done);
+    const urgentCount = activeList.filter(r => getDateMeta(r.due_date, false).rank <= 0).length;
+    noirRemCount.classList.toggle('urgent', urgentCount > 0);
+    noirRemCount.textContent = urgentCount > 0
+      ? `${activeList.length} ACTIVE · ${urgentCount} DUE`
+      : `${activeList.length} ACTIVE`;
+
+    const visible = remFilter === 'all' ? sorted : activeList;
+
+    if (dbState === 'missing_env' && !cfg.token && visible.length === 0) {
+      noirRemBody.innerHTML = `<div class="rem-empty">
+        <span lang="lus">Cloudflare Pages &rarr; <strong>Settings &rarr; Variables and Secrets</strong>-ah <code>TURSO_TOKEN</code> (Secret) dah la, redeploy rawh.</span>
+        <button type="button" class="rem-setup-cta" id="inlineSetupBtn">Or Paste Token Here</button>
+      </div>`;
+      const inlineBtn = document.getElementById('inlineSetupBtn');
+      if (inlineBtn) inlineBtn.addEventListener('click', () => requireUnlock('Enter PIN to configure Turso DB', openTursoModal));
+    } else if (!hasBackend && visible.length === 0) {
+      noirRemBody.innerHTML = `<div class="rem-empty">
+        <span lang="lus">Cloudflare Secret (<code>TURSO_TOKEN</code>) emaw browser token connect la, reminder a lang nghal zel ang.</span>
+        <button type="button" class="rem-setup-cta" id="inlineSetupBtn">Connect Turso Token</button>
+      </div>`;
+      const inlineBtn = document.getElementById('inlineSetupBtn');
+      if (inlineBtn) inlineBtn.addEventListener('click', () => requireUnlock('Enter PIN to configure Turso DB', openTursoModal));
+    } else if (visible.length === 0) {
+      noirRemBody.innerHTML = `<div class="rem-empty">
+        <span lang="lus">${remFilter === 'all' ? 'Reminder dah a la awm lo.' : 'Pending reminder a awm rih lo — + Add Reminder atangin dah belh rawh.'}</span>
+      </div>`;
+    } else {
+      noirRemBody.innerHTML = `<div class="rem-grid">${visible.map(r => {
+        const meta = getDateMeta(r.due_date, !!r.done);
+        return `
+          <div class="rem-card ${meta.cls}" data-rem-id="${r.id}">
+            <div class="rem-card-top">
+              <div class="rem-date-wrap">
+                <span class="rem-badge">${escapeHtml(meta.badge)}</span>
+                <span class="rem-date">${escapeHtml(meta.label)}</span>
+              </div>
+              <div class="rem-card-btns">
+                <button type="button" class="rem-ico-btn ok" data-act="toggle" title="${r.done ? 'Mark active' : 'Mark done'}">
+                  <i class="fa-solid ${r.done ? 'fa-rotate-left' : 'fa-check'}"></i>
+                </button>
+                <button type="button" class="rem-ico-btn" data-act="edit" title="Edit reminder">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button type="button" class="rem-ico-btn del" data-act="delete" title="Delete reminder">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            <div class="rem-text">${escapeHtml(r.title)}</div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+
+    // Classic strip
+    if (dbState === 'missing_env' && !cfg.token && activeList.length === 0) {
+      classicRemList.innerHTML = `<span style="font-size:0.78rem;color:#FDE047;">Add TURSO_TOKEN in Cloudflare Variables &amp; Secrets</span>`;
+    } else if (!hasBackend && activeList.length === 0) {
+      classicRemList.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">Connect Turso DB token to sync reminders</span>`;
+    } else if (activeList.length === 0) {
+      classicRemList.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">No active reminders</span>`;
+    } else {
+      classicRemList.innerHTML = activeList.map(r => {
+        const meta = getDateMeta(r.due_date, false);
+        const tag = meta.rank <= 1 ? ` · ${meta.badge}` : '';
+        return `<span class="c-rem-pill ${meta.cls}" data-rem-id="${r.id}">
+          <span class="dt">${escapeHtml(meta.shortLabel + tag)}</span>
+          <span class="tx" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</span>
+          <button type="button" data-act="toggle" title="Mark done"><i class="fa-solid fa-check"></i></button>
+          <button type="button" data-act="delete" title="Delete"><i class="fa-solid fa-xmark"></i></button>
+        </span>`;
+      }).join('');
+    }
+  }
+
+  async function cfApiRequest(method, payload = null) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (method !== 'GET') headers['X-Office-Pin'] = getSessionPin();
+    const res = await fetch('/api/reminders', {
+      method,
+      cache: 'no-store',
+      headers,
+      body: payload ? JSON.stringify(payload) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      setSessionPin('');
+      const err = new Error(data.error || 'PIN confirmation required');
+      err.code = 'UNAUTHORIZED';
+      throw err;
+    }
+    if (!res.ok) {
+      const err = new Error(data.error || `API HTTP ${res.status}`);
+      err.code = data.code || 'API_ERROR';
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function syncRemindersFromTurso(cfgOverride = null) {
+    const cfg = cfgOverride || loadTursoConfig();
+    if (!cfgOverride && typeof window.location === 'object' && /^https?:$/i.test(window.location.protocol || '')) {
+      dbState = 'syncing';
+      syncDbButtons();
+      try {
+        const data = await cfApiRequest('GET');
+        dbMode = 'cloudflare';
+        reminders = data.reminders || [];
+        saveCachedReminders(reminders);
+        dbState = 'live';
+        renderReminders();
+        return;
+      } catch (cfErr) {
+        if (cfErr.code === 'MISSING_ENV' && !cfg.token) {
+          dbMode = 'cloudflare';
+          dbState = 'missing_env';
+          reminders = loadCachedReminders();
+          renderReminders();
+          return;
+        }
+        // If /api/reminders is 404 (e.g. GitHub Pages or local static server), fall back to direct Turso
+      }
+    }
+
+    if (!cfg.token) {
+      dbMode = 'direct';
+      dbState = 'unconfigured';
+      reminders = loadCachedReminders();
+      renderReminders();
+      return;
+    }
+    dbMode = 'direct';
+    dbState = 'syncing';
+    syncDbButtons();
+    try {
+      const results = await tursoPipeline([
+        { sql: "CREATE TABLE IF NOT EXISTS reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, due_date TEXT NOT NULL, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))" },
+        { sql: "SELECT id, due_date, title, done, created_at FROM reminders ORDER BY done ASC, due_date ASC, id DESC" }
+      ], cfg);
+      reminders = results[1] || [];
+      saveCachedReminders(reminders);
+      dbState = 'live';
+      renderReminders();
+    } catch (err) {
+      dbState = 'error';
+      reminders = loadCachedReminders();
+      renderReminders();
+      throw err;
+    }
+  }
+
+  async function mutateReminder(method, payload, directStatements) {
+    if (dbMode === 'cloudflare') {
+      const data = await cfApiRequest(method, payload);
+      reminders = data.reminders || [];
+      saveCachedReminders(reminders);
+      dbState = 'live';
+      renderReminders();
+      return;
+    }
+    await tursoPipeline(directStatements);
+    await syncRemindersFromTurso();
+  }
+
+  function openReminderModal(existing = null) {
+    const cfg = loadTursoConfig();
+    if (!(dbMode === 'cloudflare' && dbState === 'live') && !cfg.token) {
+      openTursoModal();
+      tursoModalError.textContent = dbState === 'missing_env'
+        ? 'Cloudflare Variables & Secrets-ah TURSO_TOKEN dah phawt la (emaw hetah token paste rawh).'
+        : 'Reminder save hmain Turso token dah phawt rawh.';
+      return;
+    }
+    editingReminderId = existing ? existing.id : null;
+    remModalTitle.textContent = existing ? 'Edit Reminder' : 'Add Reminder';
+    remDateInput.value = existing ? existing.due_date : localTodayStr();
+    remTextInput.value = existing ? existing.title : '';
+    remModalError.textContent = '';
+    remSaveBtn.disabled = false;
+    remSaveBtn.textContent = existing ? 'Update Reminder' : 'Save Reminder';
+    reminderModal.hidden = false;
+    setTimeout(() => remTextInput.focus(), 30);
+  }
+  function closeReminderModal() {
+    reminderModal.hidden = true;
+    editingReminderId = null;
+    remModalError.textContent = '';
+  }
+
+  function openTursoModal() {
+    const cfg = loadTursoConfig();
+    tursoUrlInput.value = cfg.url || DEFAULT_TURSO_URL;
+    tursoTokenInput.value = cfg.token || '';
+    tursoModalError.textContent = (dbMode === 'cloudflare' && dbState === 'live')
+      ? 'Connected automatically via Cloudflare Variables & Secrets (/api/reminders).'
+      : '';
+    tursoSaveBtn.disabled = false;
+    tursoSaveBtn.textContent = 'Connect & Sync';
+    tursoModal.hidden = false;
+    setTimeout(() => tursoTokenInput.focus(), 30);
+  }
+  function closeTursoModal() {
+    tursoModal.hidden = true;
+    tursoModalError.textContent = '';
+  }
+
+  async function handleReminderCardAction(id, act) {
+    const item = reminders.find(r => r.id === id);
+    if (!item) return;
+    if (act === 'edit') {
+      requireUnlock('Enter PIN to edit reminder', () => openReminderModal(item));
+    } else if (act === 'toggle') {
+      requireUnlock('Enter PIN to update reminder', async () => {
+        try {
+          await mutateReminder(
+            'PATCH',
+            { id: item.id, done: item.done ? 0 : 1 },
+            [{ sql: 'UPDATE reminders SET done = ? WHERE id = ?', args: [item.done ? 0 : 1, item.id] }]
+          );
+          pulseTone(item.done ? 540 : 760);
+        } catch (err) {
+          if (err.code === 'UNAUTHORIZED') { openPinModal(null, 'Enter PIN to update reminder', () => handleReminderCardAction(id, act)); return; }
+          showToast(err.message || 'Update failed');
+        }
+      });
+    } else if (act === 'delete') {
+      requireUnlock('Enter PIN to delete reminder', async () => {
+        try {
+          await mutateReminder(
+            'DELETE',
+            { id: item.id },
+            [{ sql: 'DELETE FROM reminders WHERE id = ?', args: [item.id] }]
+          );
+          pulseTone(380);
+        } catch (err) {
+          if (err.code === 'UNAUTHORIZED') { openPinModal(null, 'Enter PIN to delete reminder', () => handleReminderCardAction(id, act)); return; }
+          showToast(err.message || 'Delete failed');
+        }
+      });
+    }
+  }
+
+  noirRemBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const card = btn.closest('[data-rem-id]');
+    if (card) handleReminderCardAction(Number(card.dataset.remId), btn.dataset.act);
+  });
+  classicRemList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const pill = btn.closest('[data-rem-id]');
+    if (pill) handleReminderCardAction(Number(pill.dataset.remId), btn.dataset.act);
+  });
+
+  document.querySelectorAll('.rem-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      remFilter = tab.dataset.remFilter;
+      document.querySelectorAll('.rem-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderReminders();
+    });
+  });
+
+  document.getElementById('noirAddRemBtn').addEventListener('click', () => requireUnlock('Enter PIN to add reminder', () => openReminderModal(null)));
+  document.getElementById('classicAddRemBtn').addEventListener('click', () => requireUnlock('Enter PIN to add reminder', () => openReminderModal(null)));
+  noirDbBtn.addEventListener('click', () => requireUnlock('Enter PIN to configure Turso DB', openTursoModal));
+  classicDbBtn.addEventListener('click', () => requireUnlock('Enter PIN to configure Turso DB', openTursoModal));
+
+  document.getElementById('remCancelBtn').addEventListener('click', closeReminderModal);
+  reminderModal.addEventListener('click', (e) => { if (e.target === reminderModal) closeReminderModal(); });
+  async function submitReminderForm() {
+    const dueDate = remDateInput.value.trim();
+    const title = remTextInput.value.trim();
+    if (!dueDate || !title) { remModalError.textContent = 'Date leh reminder chhut vek rawh.'; return; }
+    remSaveBtn.disabled = true;
+    remSaveBtn.textContent = 'Saving...';
+    remModalError.textContent = '';
+    const wasEdit = editingReminderId !== null;
+    try {
+      if (wasEdit) {
+        await mutateReminder(
+          'PATCH',
+          { id: editingReminderId, due_date: dueDate, title },
+          [{ sql: 'UPDATE reminders SET due_date = ?, title = ? WHERE id = ?', args: [dueDate, title, editingReminderId] }]
+        );
+      } else {
+        await mutateReminder(
+          'POST',
+          { due_date: dueDate, title },
+          [{ sql: 'INSERT INTO reminders (due_date, title, done) VALUES (?, ?, 0)', args: [dueDate, title] }]
+        );
+      }
+      closeReminderModal();
+      pulseTone(820);
+      showToast(wasEdit ? 'Reminder updated' : 'Reminder saved to Turso');
+    } catch (err) {
+      if (err.code === 'UNAUTHORIZED') {
+        remSaveBtn.disabled = false;
+        remSaveBtn.textContent = wasEdit ? 'Update Reminder' : 'Save Reminder';
+        openPinModal(null, 'Confirm PIN to save reminder', submitReminderForm);
+        return;
+      }
+      remModalError.textContent = err.message || 'Save failed';
+      remSaveBtn.disabled = false;
+      remSaveBtn.textContent = wasEdit ? 'Update Reminder' : 'Save Reminder';
+    }
+  }
+  reminderForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitReminderForm();
+  });
+
+  document.getElementById('tursoCancelBtn').addEventListener('click', closeTursoModal);
+  tursoModal.addEventListener('click', (e) => { if (e.target === tursoModal) closeTursoModal(); });
+  document.getElementById('tursoClearBtn').addEventListener('click', () => {
+    saveTursoConfig({ url: DEFAULT_TURSO_URL, token: '' });
+    dbState = 'unconfigured';
+    tursoTokenInput.value = '';
+    renderReminders();
+    closeTursoModal();
+    showToast('Turso token cleared from browser');
+  });
+  tursoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = normalizeTursoUrl(tursoUrlInput.value);
+    const token = tursoTokenInput.value.trim();
+    if (!token) { tursoModalError.textContent = 'Turso Auth Token paste rawh.'; return; }
+    tursoSaveBtn.disabled = true;
+    tursoSaveBtn.textContent = 'Connecting...';
+    tursoModalError.textContent = '';
+    try {
+      await syncRemindersFromTurso({ url, token });
+      saveTursoConfig({ url, token });
+      closeTursoModal();
+      pulseTone(860);
+      showToast('Turso DB connected & synced');
+    } catch (err) {
+      tursoModalError.textContent = err.message || 'Connection failed';
+      tursoSaveBtn.disabled = false;
+      tursoSaveBtn.textContent = 'Connect & Sync';
+    }
+  });
+
+  reminders = loadCachedReminders();
+  renderReminders();
+  syncRemindersFromTurso().catch(() => {});
+
+  // ---------- 9. Keyboard Shortcuts + "xauz" Secret Phrase Listener ----------
   let keyBuffer = '';
   cmdInput.addEventListener('input', () => {
     if (cmdInput.value.trim().toLowerCase() === 'xauz') {
@@ -1763,9 +2600,20 @@
       if (e.key === 'Escape') closePinModal();
       return;
     }
+    if (!reminderModal.hidden) {
+      if (e.key === 'Escape') closeReminderModal();
+      return;
+    }
+    if (!tursoModal.hidden) {
+      if (e.key === 'Escape') closeTursoModal();
+      return;
+    }
 
-    // Secret "xauz" Easter egg detection anywhere outside PIN input
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1 && document.activeElement !== cmdInput) {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+    const inTextField = tag === 'input' || tag === 'textarea';
+
+    // Secret "xauz" Easter egg detection anywhere outside inputs
+    if (!inTextField && !e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1) {
       keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-4);
       if (keyBuffer === 'xauz') {
         keyBuffer = '';
@@ -1776,8 +2624,8 @@
 
     if (activeTheme === 'noir') {
       if (e.key === '/' && document.activeElement !== cmdInput) { e.preventDefault(); cmdInput.focus(); return; }
-      if (document.activeElement === cmdInput) {
-        if (e.key === 'Enter') {
+      if (inTextField) {
+        if (document.activeElement === cmdInput && e.key === 'Enter') {
           const first = bladeStage.querySelector('.k-blade');
           if (first) launchHref(TOOLS[Number(first.dataset.idx)].href, null, TOOLS[Number(first.dataset.idx)]);
         }
@@ -1790,6 +2638,7 @@
       else if (e.key === 'Enter' && document.activeElement === document.body) launchHref(TOOLS[openIdx].href, null, TOOLS[openIdx]);
     } else {
       unlockVoiceOnFirstGesture(e);
+      if (inTextField) return;
       const numIdx = Number(e.key) - 1;
       if (numIdx >= 0 && numIdx < TOOLS.length) {
         if (isGridMode) launchHref(TOOLS[numIdx].href, null, TOOLS[numIdx]);
