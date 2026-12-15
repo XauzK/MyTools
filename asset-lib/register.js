@@ -124,6 +124,10 @@ function profile(r){
  const fields={'Issued to':r.location,'Purchased':date(r.purchased),'Value':money(r.paise),'Sanction no.':r.sanction,Condition:r.status,Model:r.model,Serial:r.serial,Notes:r.notes}
  panel(code(r.id),'<h3>'+esc(r.type)+'</h3><dl>'+Object.entries(fields).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'—')+'</dd>').join('')+'</dl><div class="row"><button type="button" id="edit">Edit</button><button type="button" id="move" class="primary">Transfer</button><button type="button" id="single">Print label</button></div><h3>Asset history</h3>'+r.history.slice().reverse().map(h=>'<p>'+esc(h.date?date(h.date):new Date(h.at).toLocaleDateString('en-GB'))+' · '+esc(h.event)+(h.to?' · '+esc(h.before.location)+' → '+esc(h.to)+' '+esc(h.reference):'')+(h.event==='Updated'?' · Previous condition: '+esc(h.before.status):'')+'</p>').join(''))
  $('edit').onclick=()=>entry(r)
+ const supplies=document.createElement('div')
+ supplies.className='row'
+ supplies.innerHTML='<a href="stock.html?asset='+r.id+'">Consumable history ↗</a>'+(r.status==='Disposed'?'':'<a href="stock.html?asset='+r.id+'&issue=1">Issue consumable ↗</a>')
+ $('single').parentElement.after(supplies)
  $('single').onclick=()=>{dialog.close();printRows([r],true)}
  $('move').onclick=()=>panel('Transfer '+code(r.id),'<p>From '+esc(r.location)+'</p><div class="fields">'+field('New location','location','','required list="places"')+field('Transfer date','date','','type="date" required min="'+r.purchased+'"')+field('Order / recipient','reference')+'</div>','Confirm transfer',data=>{
   if(data.get('location').trim()===r.location)throw Error('Choose a different location.')

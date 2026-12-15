@@ -2946,7 +2946,8 @@
         { num: '07', title: 'Attendance', desc: 'Attendance summarize na, Kai app atanga excel upload angai.', href: 'attendance.html', icon: 'fa-solid fa-user-clock', color: '#C084FC', classicColor: '#9B7EDE', tag: 'EXCEL PARSER' },
         { num: '08', title: 'QR Siamna', desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href: 'QR.html', icon: 'fa-solid fa-qrcode', color: '#FB923C', classicColor: '#C97B4A', tag: 'MATRIX GEN' },
         { num: '09', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' },
-        { num: '10', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' }
+        { num: '10', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' },
+        { num: '11', title: 'Stock Register', desc: 'Office consumables, receipts, issue vouchers, returns and stock reports.', href: 'stock.html', icon: 'fa-solid fa-box-open', color: '#FBBF72', classicColor: '#D6AC66', tag: 'CONSUMABLES' }
       ];
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3278,7 +3279,7 @@
         </div>
         <div class="kb-vertical">${t.title}</div>
         <div class="kb-detail">
-          <span class="kb-tag">${t.tag} · KEY [${(i + 1) % 10}]</span>
+          <span class="kb-tag">${t.tag} · KEY [${i===10?'S':(i + 1) % 10}]</span>
           <h2>${t.title}</h2>
           <p lang="lus">${t.desc}</p>
           <span class="kb-cta">Open Module <i class="fa-solid fa-arrow-right"></i></span>
@@ -4307,7 +4308,7 @@
             }
             return;
           }
-          const n = e.key === '0' ? 9 : Number(e.key) - 1;
+          const n = !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's' ? 10 : e.key === '0' ? 9 : Number(e.key) - 1;
           if (n >= 0 && n < TOOLS.length) { setOpen(n, true); launchHref(TOOLS[n].href, null); }
           else if (e.key === 'ArrowRight') setOpen((openIdx + 1) % TOOLS.length, true);
           else if (e.key === 'ArrowLeft') setOpen((openIdx - 1 + TOOLS.length) % TOOLS.length, true);
@@ -4315,7 +4316,7 @@
         } else {
           unlockVoiceOnFirstGesture(e);
           if (inTextField) return;
-          const numIdx = e.key === '0' ? 9 : Number(e.key) - 1;
+          const numIdx = !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's' ? 10 : e.key === '0' ? 9 : Number(e.key) - 1;
           if (numIdx >= 0 && numIdx < TOOLS.length) {
             if (isGridMode) launchHref(TOOLS[numIdx].href, null);
             else goToIndex(numIdx);

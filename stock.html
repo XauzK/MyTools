@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Register — Xauz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&family=Unbounded:wght@700;800&display=swap">
+<link rel="stylesheet" href="asset-lib/register.css">
+<link rel="stylesheet" href="asset-lib/stock.css">
+<script defer src="asset-lib/exceljs.min.js"></script>
+<script defer src="asset-lib/stock.js"></script>
+</head><body>
+<header><a href="index.html"><b>X</b> XAUZ // NOIR VAULT</a><div class="row"><a href="assets.html">Asset Register ↗</a><a href="index.html">← Tools</a></div></header>
+<main hidden>
+<div class="row hero"><div><small>CMOE &nbsp; / &nbsp; OFFICE CONSUMABLES</small><h1>Stock Register<span>.</span></h1></div>
+<div class="row"><button id="new">＋ New item</button><button id="receive">↓ Receive stock</button><button id="issue" class="primary">↑ Issue stock</button></div></div>
+<div id="stats"></div>
+<div id="guide" class="row spread" hidden><div><b>Start with a physical count</b><p>Create an item and record what you have today. Use Receive stock for future purchases.</p></div><button id="choose">Browse starter items →</button></div>
+<div class="panel">
+<div class="row bar"><nav id="tabs"></nav>
+<div class="row"><button id="print">Print</button><button id="excel">Excel ↓</button></div></div>
+<div class="row filters">
+<input id="search" type="search" placeholder="Search stock…" aria-label="Search">
+<select id="category" aria-label="Category"></select><select id="status" aria-label="Availability"></select>
+<select id="place" aria-label="Location"></select><select id="asset" aria-label="Asset"></select>
+<select id="item" aria-label="Item"></select><select id="kind" aria-label="Movement"></select>
+<label id="fromBox">From<input id="from" type="date"></label><label id="toBox">To<input id="to" type="date"></label>
+<button id="month">This month</button><button id="fy">Financial year</button>
+<button id="clear">Clear</button></div>
+<div id="summary" class="row"></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div id="empty" hidden></div>
+</div>
+<footer class="row"><div id="info" role="status"></div><div class="row"><button id="refresh">↻ Refresh</button><button id="lock">Lock register</button></div></footer>
+</main>
+<dialog id="modal"></dialog>
+<datalist id="locations"></datalist><datalist id="categories"></datalist><datalist id="units"></datalist>
+<div id="paper"></div>
+</body></html>

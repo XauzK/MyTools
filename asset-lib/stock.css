@@ -1,0 +1,49 @@
+[hidden]{display:none!important}
+header .row a,dialog a{font:12px var(--mono);color:var(--lime)}
+header .row a+a{color:inherit}
+#guide{background:linear-gradient(105deg,#19210f,#101115);border:1px solid #c8ff5733;border-radius:15px;padding:18px 22px;margin-bottom:20px}
+#guide p{margin:4px 0 0}
+#guide button{color:var(--lime)}
+#tabs{gap:2px}
+#tabs button{padding:10px 12px}
+#empty{line-height:1.8}
+#empty button{margin:6px}
+#body td:first-child,th:first-child{padding-left:20px;padding-right:12px}
+#body td .id{max-width:320px;white-space:normal;overflow-wrap:anywhere}
+#stats .card:nth-child(3) strong{color:#ffcc74}
+#stats .card:nth-child(4) strong,.bad{color:#ff978e}
+#info{max-width:100%;overflow-wrap:anywhere}
+.filters label{display:flex;align-items:center;gap:5px}
+.filters label input{margin:0;padding:9px}
+dialog{width:min(760px,94vw)}
+dialog p,dialog h3,dialog td{overflow-wrap:anywhere}
+dialog .scroll{max-height:32vh}
+dialog .scroll table{font-size:12px}
+dialog .fields{gap:12px}
+dialog .tag{display:inline-block}
+dialog select,dialog input{width:100%}
+dialog input[type=checkbox]{display:inline;width:auto;vertical-align:middle;margin-right:6px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 20px}
+.pick button{font:13px Inter,system-ui}
+.line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.line .hint{grid-column:1/-1;color:var(--dim);font:12px var(--mono)}
+.line output{align-self:center;overflow-wrap:anywhere}
+#totals{font:14px var(--mono);color:var(--lime)}
+#modal .spread{margin-bottom:14px}
+#modal .row{row-gap:8px}
+#modal h2{overflow-wrap:anywhere}
+label:has(input:required)::after{color:var(--lime)}
+@media(max-width:640px){.line{grid-template-columns:1fr 1fr auto}.line label:first-child{grid-column:1/-1}.filters select{max-width:100%}dialog{padding:15px}#tabs{gap:4px}#tabs button{padding:8px}header .row{width:100%;justify-content:space-between}}
+@media print{
+ @page{size:A4;margin:12mm}
+ #paper{font-family:Arial,sans-serif}
+ #paper h2{font:700 16pt Arial;letter-spacing:normal;text-align:center}
+ #paper h3{text-align:center}
+ #paper p{color:black}
+ #paper .voucher{min-height:125mm;padding:5mm 0;break-inside:avoid}
+ #paper .voucher+.voucher{border-top:1px dashed black}
+ #paper .sign{display:flex;justify-content:space-between;margin-top:17mm}
+ #paper small{color:black}
+ #paper th,#paper td{font-size:9pt}
+ #paper .wide th,#paper .wide td{font-size:8pt}
+}
