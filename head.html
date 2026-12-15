@@ -29,7 +29,6 @@
             overflow-x: hidden;
         }
 
-        /* Navbar Styles */
         nav.top-nav {
             position: sticky; top: 0; z-index: 1000; width: 100%;
             display: flex; justify-content: space-between; align-items: center;
@@ -52,7 +51,6 @@
         .nav-links a { text-decoration: none; color: #93a0b8; font-size: 0.9rem; font-weight: 500; padding: 0.55rem 1rem; border-radius: 10px; transition: all 0.3s; }
         .nav-links a:hover, .nav-links a.active { background: rgba(245, 241, 230, 0.09); color: #f5f1e6; }
 
-        /* Background Glowing Shapes */
         .bg-shape { position: fixed; border-radius: 50%; filter: blur(100px); z-index: -1; }
         .shape-1 { top: 10%; left: -100px; width: 500px; height: 500px; background: rgba(79, 209, 197, 0.15); }
         .shape-2 { bottom: -150px; right: -100px; width: 600px; height: 600px; background: rgba(108, 142, 191, 0.15); }
@@ -88,15 +86,6 @@
             background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
             color: var(--text-muted);
         }
-        .db-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
-            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
-            color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.2s ease;
-        }
-        .db-pill:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
-        .db-pill.live { border-color: rgba(74, 222, 128, 0.45); color: #86efac; background: rgba(74, 222, 128, 0.08); }
-        .db-pill.warn { border-color: rgba(250, 204, 21, 0.45); color: #fde047; background: rgba(250, 204, 21, 0.08); }
         .add-btn {
             display: inline-flex; align-items: center; gap: 6px;
             background: rgba(56, 189, 248, 0.14);
@@ -144,7 +133,6 @@
         .row-btn.del:hover { color: #fda4af; border-color: rgba(251, 113, 133, 0.55); }
         .no-results { text-align: center; padding: 30px; color: var(--text-muted); font-style: italic; display: none; }
 
-        /* Modals */
         .modal-overlay {
             position: fixed; inset: 0; z-index: 2000;
             background: rgba(5, 8, 16, 0.75);
@@ -232,9 +220,6 @@
         </h2>
         <div class="head-actions">
             <span class="pill-badge" id="accCount">27 ACCOUNTS</span>
-            <button type="button" class="db-pill" id="dbStatusBtn" title="Turso Database Status">
-                <span id="dbStatusText">Syncing...</span>
-            </button>
             <button type="button" class="add-btn" id="addAccountBtn">+ Add Account</button>
         </div>
     </div>
@@ -265,7 +250,6 @@
     </div>
 </div>
 
-<!-- Add / Edit Account Modal -->
 <div class="modal-overlay" id="accountModal" role="dialog" aria-modal="true" hidden>
     <form class="modal-box" id="accountForm" autocomplete="off">
         <h3 id="accModalTitle">Add Head of Account</h3>
@@ -285,7 +269,6 @@
     </form>
 </div>
 
-<!-- PIN Verification Modal (Shared with Home) -->
 <div class="modal-overlay" id="pinModal" role="dialog" aria-modal="true" hidden>
     <form class="modal-box" id="pinForm" autocomplete="off">
         <h3>Office Access PIN</h3>
@@ -295,23 +278,6 @@
         <div class="modal-actions">
             <button type="button" class="modal-btn cancel" id="pinCancelBtn">Cancel</button>
             <button type="submit" class="modal-btn save">Unlock</button>
-        </div>
-    </form>
-</div>
-
-<!-- Fallback Local Turso Setup Modal (for file:// or GitHub Pages) -->
-<div class="modal-overlay" id="tursoModal" role="dialog" aria-modal="true" hidden>
-    <form class="modal-box" id="tursoForm" autocomplete="off">
-        <h3>Turso DB Connection</h3>
-        <p class="modal-sub" id="tursoSub">Automatic on Cloudflare Pages via Secrets; optional local fallback token below.</p>
-        <label class="field-label" for="tursoUrlInput">Database URL</label>
-        <input type="text" id="tursoUrlInput" class="modal-input mono" placeholder="https://xoffice-xauz.aws-ap-south-1.turso.io" required>
-        <label class="field-label" for="tursoTokenInput">Turso Auth Token (localStorage only)</label>
-        <input type="password" id="tursoTokenInput" class="modal-input" placeholder="Paste token (optional on Cloudflare)">
-        <div class="modal-error" id="tursoModalError" role="alert"></div>
-        <div class="modal-actions">
-            <button type="button" class="modal-btn cancel" id="tursoCancelBtn">Close</button>
-            <button type="submit" class="modal-btn save" id="tursoSaveBtn">Connect &amp; Sync</button>
         </div>
     </form>
 </div>
@@ -349,8 +315,6 @@
         { id: -27, code: "024S221100103010001", name: "MCH|Salary|01" }
     ];
 
-    const DEFAULT_TURSO_URL = "https://xoffice-xauz.aws-ap-south-1.turso.io";
-    const TURSO_CFG_KEY = "xauz_turso_config";
     const ACC_CACHE_KEY = "xauz_accounts_cache";
     const PIN_SALT = "xauz-office-pin-v1:";
     const EXPECTED_PIN_HASH = "23f7decf6d0f68e1";
@@ -358,8 +322,6 @@
     const SESSION_PIN_KEY = "xauz_session_pin";
 
     let accounts = DEFAULT_ACCOUNTS.slice();
-    let dbMode = "auto"; // 'auto' | 'cloudflare' | 'direct'
-    let dbState = "local"; // 'local' | 'syncing' | 'live' | 'missing_env' | 'error'
     let editingAccountId = null;
     let pendingAction = null;
 
@@ -368,8 +330,6 @@
     const accountsTable = document.getElementById("accountsTable");
     const searchInput = document.getElementById("searchInput");
     const accCount = document.getElementById("accCount");
-    const dbStatusBtn = document.getElementById("dbStatusBtn");
-    const dbStatusText = document.getElementById("dbStatusText");
     const toastEl = document.getElementById("toast");
 
     const accountModal = document.getElementById("accountModal");
@@ -385,13 +345,6 @@
     const pinSubtitle = document.getElementById("pinSubtitle");
     const pinInput = document.getElementById("pinInput");
     const pinError = document.getElementById("pinError");
-
-    const tursoModal = document.getElementById("tursoModal");
-    const tursoForm = document.getElementById("tursoForm");
-    const tursoUrlInput = document.getElementById("tursoUrlInput");
-    const tursoTokenInput = document.getElementById("tursoTokenInput");
-    const tursoModalError = document.getElementById("tursoModalError");
-    const tursoSaveBtn = document.getElementById("tursoSaveBtn");
 
     let toastTimer = null;
     function showToast(msg) {
@@ -453,33 +406,13 @@
         pendingAction = null;
     }
     function requireUnlock(subtitle, fn) {
-        if (isUnlocked() && (dbMode !== "cloudflare" || getSessionPin())) {
+        if (isUnlocked() && getSessionPin()) {
             fn();
             return;
         }
         openPinModal(subtitle, fn);
     }
 
-    function normalizeTursoUrl(raw) {
-        let u = String(raw || "").trim();
-        if (!u) return DEFAULT_TURSO_URL;
-        if (u.startsWith("libsql://")) u = "https://" + u.slice(9);
-        else if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-        return u.replace(/\/+$/, "");
-    }
-    function loadTursoConfig() {
-        try {
-            const p = JSON.parse(localStorage.getItem(TURSO_CFG_KEY) || "{}");
-            return { url: normalizeTursoUrl(p.url || DEFAULT_TURSO_URL), token: String(p.token || "").trim() };
-        } catch (_) {
-            return { url: DEFAULT_TURSO_URL, token: "" };
-        }
-    }
-    function saveTursoConfig(cfg) {
-        try {
-            localStorage.setItem(TURSO_CFG_KEY, JSON.stringify({ url: normalizeTursoUrl(cfg.url), token: String(cfg.token || "").trim() }));
-        } catch (_) {}
-    }
     function loadCachedAccounts() {
         try {
             const parsed = JSON.parse(localStorage.getItem(ACC_CACHE_KEY) || "null");
@@ -488,71 +421,6 @@
     }
     function saveCachedAccounts(list) {
         try { localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
-    }
-
-    function tursoArg(val) {
-        if (val === null || val === undefined) return { type: "null" };
-        if (typeof val === "number") return Number.isInteger(val) ? { type: "integer", value: String(val) } : { type: "float", value: val };
-        return { type: "text", value: String(val) };
-    }
-    function decodeRows(resultObj) {
-        const cols = resultObj.cols || [];
-        return (resultObj.rows || []).map(cells => {
-            const obj = {};
-            cols.forEach((c, i) => {
-                const cell = cells[i];
-                if (!cell || cell.type === "null") obj[c.name] = null;
-                else if (cell.type === "integer") obj[c.name] = Number(cell.value);
-                else obj[c.name] = cell.value;
-            });
-            return obj;
-        });
-    }
-    async function tursoPipeline(statements, cfgOverride = null) {
-        const cfg = cfgOverride || loadTursoConfig();
-        if (!cfg.token) throw new Error("Turso token not configured");
-        const res = await fetch(`${normalizeTursoUrl(cfg.url)}/v2/pipeline`, {
-            method: "POST",
-            headers: { "Authorization": `Bearer ${cfg.token}`, "Content-Type": "application/json" },
-            body: JSON.stringify({
-                requests: [
-                    ...statements.map(s => ({
-                        type: "execute",
-                        stmt: s.args && s.args.length ? { sql: s.sql, args: s.args.map(tursoArg) } : { sql: s.sql }
-                    })),
-                    { type: "close" }
-                ]
-            })
-        });
-        if (res.status === 401 || res.status === 403) throw new Error("Turso token dik lo emaw a expire (401)");
-        if (!res.ok) throw new Error(`Turso HTTP ${res.status}`);
-        const json = await res.json();
-        const out = [];
-        for (let i = 0; i < statements.length; i++) {
-            const r = json.results && json.results[i];
-            if (!r) throw new Error("Incomplete Turso response");
-            if (r.type === "error") {
-                const msg = (r.error && r.error.message) || "Turso SQL error";
-                const err = new Error(/UNIQUE constraint/i.test(msg) ? "He Account Code hi a awm tawh." : msg);
-                throw err;
-            }
-            out.push(decodeRows((r.response && r.response.result) || {}));
-        }
-        return out;
-    }
-
-    function syncDbPill() {
-        const cfg = loadTursoConfig();
-        const isLive = dbState === "live";
-        const isWarn = dbState === "missing_env" || dbState === "error";
-        dbStatusBtn.classList.toggle("live", isLive);
-        dbStatusBtn.classList.toggle("warn", isWarn);
-        if (dbState === "syncing") dbStatusText.textContent = "Syncing...";
-        else if (dbMode === "cloudflare" && isLive) dbStatusText.textContent = "CF · Turso";
-        else if (dbState === "missing_env") dbStatusText.textContent = "Set CF Secret";
-        else if (dbState === "error") dbStatusText.textContent = "DB Error";
-        else if (isLive && cfg.token) dbStatusText.textContent = "Turso Live";
-        else dbStatusText.textContent = "Default List";
     }
 
     function displayData(data) {
@@ -610,93 +478,25 @@
         return data;
     }
 
-    const CREATE_ACCOUNTS_SQL = "CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))";
-    const SELECT_ACCOUNTS_SQL = "SELECT id, code, name, created_at FROM accounts ORDER BY code ASC, id ASC";
-
-    async function syncAccounts(cfgOverride = null) {
-        const cfg = cfgOverride || loadTursoConfig();
-        if (!cfgOverride && typeof window.location === "object" && /^https?:$/i.test(window.location.protocol || "")) {
-            dbState = "syncing";
-            syncDbPill();
-            try {
-                const data = await cfApiRequest("GET");
-                dbMode = "cloudflare";
-                accounts = data.accounts || DEFAULT_ACCOUNTS.slice();
-                saveCachedAccounts(accounts);
-                dbState = "live";
-                syncDbPill();
-                searchAccounts();
-                return;
-            } catch (cfErr) {
-                if (cfErr.code === "MISSING_ENV" && !cfg.token) {
-                    dbMode = "cloudflare";
-                    dbState = "missing_env";
-                    syncDbPill();
-                    searchAccounts();
-                    return;
-                }
-            }
-        }
-
-        if (!cfg.token) {
-            dbMode = "direct";
-            dbState = "local";
-            syncDbPill();
-            searchAccounts();
-            return;
-        }
-
-        dbMode = "direct";
-        dbState = "syncing";
-        syncDbPill();
+    async function syncAccounts() {
         try {
-            const init = await tursoPipeline([{ sql: CREATE_ACCOUNTS_SQL }, { sql: SELECT_ACCOUNTS_SQL }], cfg);
-            let rows = init[1] || [];
-            if (rows.length === 0) {
-                const placeholders = DEFAULT_ACCOUNTS.map(() => "(?, ?)").join(", ");
-                const args = DEFAULT_ACCOUNTS.flatMap(a => [a.code, a.name]);
-                const seeded = await tursoPipeline([
-                    { sql: `INSERT OR IGNORE INTO accounts (code, name) VALUES ${placeholders}`, args },
-                    { sql: SELECT_ACCOUNTS_SQL }
-                ], cfg);
-                rows = seeded[1] || [];
-            }
-            accounts = rows;
+            const data = await cfApiRequest("GET");
+            accounts = data.accounts || DEFAULT_ACCOUNTS.slice();
             saveCachedAccounts(accounts);
-            dbState = "live";
-            syncDbPill();
             searchAccounts();
-        } catch (err) {
-            dbState = "error";
-            syncDbPill();
+        } catch (_) {
             searchAccounts();
-            throw err;
         }
     }
 
-    async function mutateAccount(method, payload, directStatements) {
-        if (dbMode === "cloudflare") {
-            const data = await cfApiRequest(method, payload);
-            accounts = data.accounts || [];
-            saveCachedAccounts(accounts);
-            dbState = "live";
-            syncDbPill();
-            searchAccounts();
-            return;
-        }
-        await tursoPipeline(directStatements);
-        await syncAccounts();
+    async function mutateAccount(method, payload) {
+        const data = await cfApiRequest(method, payload);
+        accounts = data.accounts || [];
+        saveCachedAccounts(accounts);
+        searchAccounts();
     }
 
     function openAccountModal(existing = null) {
-        const cfg = loadTursoConfig();
-        if (!(dbMode === "cloudflare" && dbState === "live") && !cfg.token) {
-            openTursoModal();
-            tursoModalError.textContent = dbState === "missing_env"
-                ? "Cloudflare Variables & Secrets-ah TURSO_TOKEN dah phawt rawh (or hetah token paste rawh)."
-                : "Database-a add turin Turso token connect phawt rawh.";
-            return;
-        }
         editingAccountId = existing ? existing.id : null;
         accModalTitle.textContent = existing ? "Edit Head of Account" : "Add Head of Account";
         accCodeInput.value = existing ? existing.code : "";
@@ -713,23 +513,6 @@
         accModalError.textContent = "";
     }
 
-    function openTursoModal() {
-        const cfg = loadTursoConfig();
-        tursoUrlInput.value = cfg.url || DEFAULT_TURSO_URL;
-        tursoTokenInput.value = cfg.token || "";
-        tursoModalError.textContent = (dbMode === "cloudflare" && dbState === "live")
-            ? "Connected automatically via Cloudflare Variables & Secrets (/api/accounts)."
-            : "";
-        tursoSaveBtn.disabled = false;
-        tursoSaveBtn.textContent = "Connect & Sync";
-        tursoModal.hidden = false;
-        setTimeout(() => tursoTokenInput.focus(), 30);
-    }
-    function closeTursoModal() {
-        tursoModal.hidden = true;
-        tursoModalError.textContent = "";
-    }
-
     async function submitAccountForm() {
         const code = accCodeInput.value.trim().toUpperCase();
         const name = accNameInput.value.trim();
@@ -743,17 +526,9 @@
         const wasEdit = editingAccountId !== null;
         try {
             if (wasEdit) {
-                await mutateAccount(
-                    "PATCH",
-                    { id: editingAccountId, code, name },
-                    [{ sql: "UPDATE accounts SET code = ?, name = ? WHERE id = ?", args: [code, name, editingAccountId] }]
-                );
+                await mutateAccount("PATCH", { id: editingAccountId, code, name });
             } else {
-                await mutateAccount(
-                    "POST",
-                    { code, name },
-                    [{ sql: "INSERT INTO accounts (code, name) VALUES (?, ?)", args: [code, name] }]
-                );
+                await mutateAccount("POST", { code, name });
             }
             closeAccountModal();
             showToast(wasEdit ? "Account updated" : "Account added to Turso");
@@ -774,27 +549,11 @@
         const item = accounts.find(a => (rowId ? a.id === rowId : a.code === rowCode));
         if (!item) return;
         if (act === "edit") {
-            requireUnlock("Enter PIN to edit account", () => {
-                if (!(dbMode === "cloudflare" && dbState === "live") && !loadTursoConfig().token) {
-                    openTursoModal();
-                    tursoModalError.textContent = "Edit turin Turso DB connect phawt rawh.";
-                    return;
-                }
-                openAccountModal(item);
-            });
+            requireUnlock("Enter PIN to edit account", () => openAccountModal(item));
         } else if (act === "delete") {
             requireUnlock("Enter PIN to delete account", async () => {
-                if (!(dbMode === "cloudflare" && dbState === "live") && !loadTursoConfig().token) {
-                    openTursoModal();
-                    tursoModalError.textContent = "Delete turin Turso DB connect phawt rawh.";
-                    return;
-                }
                 try {
-                    await mutateAccount(
-                        "DELETE",
-                        { id: item.id },
-                        [{ sql: "DELETE FROM accounts WHERE id = ?", args: [item.id] }]
-                    );
+                    await mutateAccount("DELETE", { id: item.id });
                     showToast("Account deleted");
                 } catch (err) {
                     if (err.code === "UNAUTHORIZED") {
@@ -827,9 +586,6 @@
     document.getElementById("addAccountBtn").addEventListener("click", () => {
         requireUnlock("Enter PIN to add Head of Account", () => openAccountModal(null));
     });
-    dbStatusBtn.addEventListener("click", () => {
-        requireUnlock("Enter PIN to inspect/configure Turso DB", openTursoModal);
-    });
 
     document.getElementById("accCancelBtn").addEventListener("click", closeAccountModal);
     accountModal.addEventListener("click", (e) => { if (e.target === accountModal) closeAccountModal(); });
@@ -855,33 +611,10 @@
         }
     });
 
-    document.getElementById("tursoCancelBtn").addEventListener("click", closeTursoModal);
-    tursoModal.addEventListener("click", (e) => { if (e.target === tursoModal) closeTursoModal(); });
-    tursoForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const url = normalizeTursoUrl(tursoUrlInput.value);
-        const token = tursoTokenInput.value.trim();
-        if (!token) { tursoModalError.textContent = "Turso Auth Token paste rawh."; return; }
-        tursoSaveBtn.disabled = true;
-        tursoSaveBtn.textContent = "Connecting...";
-        tursoModalError.textContent = "";
-        try {
-            await syncAccounts({ url, token });
-            saveTursoConfig({ url, token });
-            closeTursoModal();
-            showToast("Turso DB connected & synced");
-        } catch (err) {
-            tursoModalError.textContent = err.message || "Connection failed";
-            tursoSaveBtn.disabled = false;
-            tursoSaveBtn.textContent = "Connect & Sync";
-        }
-    });
-
     window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             if (!pinModal.hidden) closePinModal();
             else if (!accountModal.hidden) closeAccountModal();
-            else if (!tursoModal.hidden) closeTursoModal();
         }
     });
 
