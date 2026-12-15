@@ -17,7 +17,7 @@
 
         body {
             font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0A0E1A; /* Matched to main theme */
+            background-color: #0A0E1A;
             color: var(--text-main);
             margin: 0;
             padding: 0;
@@ -48,7 +48,7 @@
         }
         .nav-logo .logo-text { color: #f5f1e6; font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.2rem; display: flex; flex-direction: column; line-height: 1; }
         .nav-logo .sub { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.6rem; letter-spacing: 2px; color: #93a0b8; text-transform: uppercase; margin-top: 2px; }
-        .nav-links { display: flex; gap: 0.3rem; }
+        .nav-links { display: flex; gap: 0.3rem; flex-wrap: wrap; }
         .nav-links a { text-decoration: none; color: #93a0b8; font-size: 0.9rem; font-weight: 500; padding: 0.55rem 1rem; border-radius: 10px; transition: all 0.3s; }
         .nav-links a:hover, .nav-links a.active { background: rgba(245, 241, 230, 0.09); color: #f5f1e6; }
 
@@ -61,44 +61,148 @@
             background: rgba(245, 241, 230, 0.03);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            width: 90%;
-            max-width: 800px;
-            padding: 35px;
+            width: 92%;
+            max-width: 880px;
+            padding: 32px;
             border-radius: 20px;
             border: 1px solid var(--glass-border);
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-            margin-top: 40px;
+            margin-top: 36px;
             margin-bottom: 40px;
             box-sizing: border-box;
         }
 
-        h2 { margin-top: 0; color: #ffffff; font-size: 28px; font-weight: 400; letter-spacing: 1px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; margin-bottom: 30px; text-shadow: 0 0 15px rgba(255, 255, 255, 0.3); display: flex; align-items: center; gap: 10px; }
-        .search-box { position: relative; margin-bottom: 30px; }
-        #searchInput { width: 100%; padding: 18px 18px 18px 50px; font-size: 16px; background: rgba(0, 0, 0, 0.2); color: #ffffff; border: 1px solid var(--glass-border); border-radius: 12px; box-sizing: border-box; transition: all 0.3s ease; }
+        .head-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 20px; margin-bottom: 24px;
+        }
+        h2 {
+            margin: 0; color: #ffffff; font-size: 26px; font-weight: 500; letter-spacing: 0.5px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.28);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pill-badge {
+            font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+        }
+        .db-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+            color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.2s ease;
+        }
+        .db-pill:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+        .db-pill.live { border-color: rgba(74, 222, 128, 0.45); color: #86efac; background: rgba(74, 222, 128, 0.08); }
+        .db-pill.warn { border-color: rgba(250, 204, 21, 0.45); color: #fde047; background: rgba(250, 204, 21, 0.08); }
+        .add-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--glow-color);
+            font-family: inherit; font-size: 13px; font-weight: 600;
+            padding: 8px 15px; border-radius: 10px; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .add-btn:hover { background: var(--glow-color); color: #08111a; box-shadow: 0 0 16px rgba(56, 189, 248, 0.35); }
+
+        .search-box { position: relative; margin-bottom: 24px; }
+        #searchInput { width: 100%; padding: 16px 18px 16px 48px; font-size: 15.5px; background: rgba(0, 0, 0, 0.22); color: #ffffff; border: 1px solid var(--glass-border); border-radius: 12px; box-sizing: border-box; transition: all 0.3s ease; }
         #searchInput::placeholder { color: var(--text-muted); }
         #searchInput:focus { outline: none; border-color: var(--glow-color); background: rgba(0, 0, 0, 0.4); box-shadow: 0 0 20px rgba(56, 189, 248, 0.2), inset 0 0 10px rgba(56, 189, 248, 0.1); }
-        .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-muted); transition: all 0.3s ease; }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); transition: all 0.3s ease; }
         #searchInput:focus + .search-icon, #searchInput:focus ~ .search-icon { color: var(--glow-color); filter: drop-shadow(0 0 5px var(--glow-color)); }
 
-        .table-container { max-height: 500px; overflow-y: auto; border-radius: 10px; border: 1px solid var(--glass-border); }
+        .table-container { max-height: 520px; overflow-y: auto; border-radius: 12px; border: 1px solid var(--glass-border); }
         .table-container::-webkit-scrollbar { width: 8px; }
         .table-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
         .table-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
         .table-container::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
 
         table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 16px 20px; border-bottom: 1px solid var(--glass-border); }
-        th { background: rgba(255, 255, 255, 0.05); font-weight: 500; color: var(--text-muted); letter-spacing: 0.5px; position: sticky; top: 0; backdrop-filter: blur(10px); }
+        th, td { padding: 14px 18px; border-bottom: 1px solid var(--glass-border); }
+        th { background: rgba(15, 22, 38, 0.9); font-weight: 600; font-size: 13px; color: var(--text-muted); letter-spacing: 0.4px; position: sticky; top: 0; backdrop-filter: blur(10px); z-index: 2; }
         tr { transition: background 0.2s ease; }
-        tr:hover { background: rgba(255, 255, 255, 0.08); }
+        tr:hover { background: rgba(255, 255, 255, 0.065); }
         tr:last-child td { border-bottom: none; }
-        td.code-col { font-family: 'Courier New', Courier, monospace; font-size: 16px; color: var(--glow-color); text-shadow: 0 0 8px rgba(56, 189, 248, 0.4); letter-spacing: 1px; }
+        td.code-col {
+            font-family: 'Courier New', Courier, monospace; font-size: 15px;
+            color: var(--glow-color); text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+            letter-spacing: 0.8px; cursor: pointer; white-space: nowrap;
+        }
+        td.code-col:hover { text-decoration: underline; }
+        td.act-col { text-align: right; white-space: nowrap; }
+        .row-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+            color: var(--text-muted); border-radius: 8px; padding: 5px 9px;
+            font-size: 12px; cursor: pointer; margin-left: 4px; font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .row-btn:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
+        .row-btn.del:hover { color: #fda4af; border-color: rgba(251, 113, 133, 0.55); }
         .no-results { text-align: center; padding: 30px; color: var(--text-muted); font-style: italic; display: none; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(5, 8, 16, 0.75);
+            backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; box-sizing: border-box;
+        }
+        .modal-overlay[hidden] { display: none !important; }
+        .modal-box {
+            width: 100%; max-width: 430px;
+            background: rgba(14, 20, 36, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px; padding: 26px;
+            box-shadow: 0 24px 65px rgba(0,0,0,0.65);
+            box-sizing: border-box;
+        }
+        .modal-box.shake { animation: shake 0.32s ease; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+        .modal-box h3 { margin: 0 0 6px 0; font-size: 1.15rem; font-weight: 600; color: #fff; }
+        .modal-sub { margin: 0 0 18px 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
+        .field-label { display: block; font-size: 0.74rem; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 6px; margin-top: 14px; text-transform: uppercase; }
+        .field-label:first-of-type { margin-top: 0; }
+        .modal-input {
+            width: 100%; padding: 11px 13px; font-size: 14.5px; background: rgba(0,0,0,0.35);
+            color: #fff; border: 1px solid var(--glass-border); border-radius: 10px; box-sizing: border-box;
+            font-family: inherit; outline: none;
+        }
+        .modal-input:focus { border-color: var(--glow-color); box-shadow: 0 0 12px rgba(56,189,248,0.2); }
+        .modal-input.mono { font-family: 'Courier New', Courier, monospace; letter-spacing: 0.6px; }
+        .modal-input.pin { font-family: 'Courier New', Courier, monospace; letter-spacing: 0.3em; text-align: center; font-size: 1.15rem; }
+        .modal-error { color: #fda4af; font-size: 0.78rem; margin-top: 10px; min-height: 1.1em; text-align: center; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+        .modal-btn { flex: 1; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: all 0.2s ease; }
+        .modal-btn.cancel { background: rgba(255,255,255,0.04); border-color: var(--glass-border); color: var(--text-muted); }
+        .modal-btn.cancel:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+        .modal-btn.save { background: linear-gradient(135deg, #38bdf8, #4fd1c5); color: #08111a; }
+        .modal-btn.save:hover { box-shadow: 0 0 16px rgba(56,189,248,0.4); }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+            z-index: 2100; opacity: 0; pointer-events: none;
+            padding: 9px 18px; border-radius: 999px;
+            background: rgba(12, 18, 34, 0.95); border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #f1f5f9; font-size: 13px; font-weight: 500;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 640px) {
+            .search-container { padding: 20px; }
+            th, td { padding: 11px 10px; font-size: 13.5px; }
+            td.code-col { font-size: 13px; }
+        }
     </style>
 </head>
 <body>
 
-<!-- Navbar Added -->
 <nav class="top-nav">
     <a href="index.html" class="nav-logo">
         <span class="mark">X</span>
@@ -109,7 +213,7 @@
         <a href="broken.html">Broken Salary</a>
         <a href="gpf.html">GPF</a>
         <a href="head.html" class="active">Accounts</a>
-        <a href="qr.html">QR Maker</a>
+        <a href="QR.html">QR Maker</a>
     </div>
 </nav>
 
@@ -117,29 +221,39 @@
 <div class="bg-shape shape-2"></div>
 
 <div class="search-container">
-    <h2>
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--glow-color); filter: drop-shadow(0 0 8px rgba(56,189,248,0.5));">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
-        </svg>
-        Head of Account Tracker
-    </h2>
-    
+    <div class="head-bar">
+        <h2>
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--glow-color); filter: drop-shadow(0 0 8px rgba(56,189,248,0.5));">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            Head of Account Tracker
+        </h2>
+        <div class="head-actions">
+            <span class="pill-badge" id="accCount">27 ACCOUNTS</span>
+            <button type="button" class="db-pill" id="dbStatusBtn" title="Turso Database Status">
+                <span id="dbStatusText">Syncing...</span>
+            </button>
+            <button type="button" class="add-btn" id="addAccountBtn">+ Add Account</button>
+        </div>
+    </div>
+
     <div class="search-box">
-        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="searchInput" onkeyup="searchAccounts()" placeholder="Code emaw Hming (Entirnan: Salary, ORE, ADM) chhut rawh...">
+        <input type="text" id="searchInput" onkeyup="searchAccounts()" placeholder="Code emaw Hming (Entirnan: Salary, ORE, ADM, MSD) chhut rawh...">
     </div>
 
     <div class="table-container">
-        <table>
+        <table id="accountsTable">
             <thead>
                 <tr>
-                    <th width="45%">Account Code</th>
-                    <th width="55%">Account Name / Object Head</th>
+                    <th width="36%">Account Code (Click to copy)</th>
+                    <th width="46%">Account Name / Object Head</th>
+                    <th width="18%" style="text-align:right;">Actions</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -151,64 +265,630 @@
     </div>
 </div>
 
+<!-- Add / Edit Account Modal -->
+<div class="modal-overlay" id="accountModal" role="dialog" aria-modal="true" hidden>
+    <form class="modal-box" id="accountForm" autocomplete="off">
+        <h3 id="accModalTitle">Add Head of Account</h3>
+        <p class="modal-sub">Saved directly to your Turso database (xoffice-xauz).</p>
+
+        <label class="field-label" for="accCodeInput">Account Code</label>
+        <input type="text" id="accCodeInput" class="modal-input mono" maxlength="64" placeholder="e.g. 024S221001104010029" required>
+
+        <label class="field-label" for="accNameInput">Account Name / Object Head</label>
+        <input type="text" id="accNameInput" class="modal-input" maxlength="180" placeholder="e.g. MSD|R&amp;M|029" required>
+
+        <div class="modal-error" id="accModalError" role="alert"></div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn cancel" id="accCancelBtn">Cancel</button>
+            <button type="submit" class="modal-btn save" id="accSaveBtn">Save Account</button>
+        </div>
+    </form>
+</div>
+
+<!-- PIN Verification Modal (Shared with Home) -->
+<div class="modal-overlay" id="pinModal" role="dialog" aria-modal="true" hidden>
+    <form class="modal-box" id="pinForm" autocomplete="off">
+        <h3>Office Access PIN</h3>
+        <p class="modal-sub" id="pinSubtitle">Enter PIN to modify accounts</p>
+        <input type="password" id="pinInput" class="modal-input pin" inputmode="numeric" maxlength="16" placeholder="••••" required>
+        <div class="modal-error" id="pinError" role="alert"></div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn cancel" id="pinCancelBtn">Cancel</button>
+            <button type="submit" class="modal-btn save">Unlock</button>
+        </div>
+    </form>
+</div>
+
+<!-- Fallback Local Turso Setup Modal (for file:// or GitHub Pages) -->
+<div class="modal-overlay" id="tursoModal" role="dialog" aria-modal="true" hidden>
+    <form class="modal-box" id="tursoForm" autocomplete="off">
+        <h3>Turso DB Connection</h3>
+        <p class="modal-sub" id="tursoSub">Automatic on Cloudflare Pages via Secrets; optional local fallback token below.</p>
+        <label class="field-label" for="tursoUrlInput">Database URL</label>
+        <input type="text" id="tursoUrlInput" class="modal-input mono" placeholder="https://xoffice-xauz.aws-ap-south-1.turso.io" required>
+        <label class="field-label" for="tursoTokenInput">Turso Auth Token (localStorage only)</label>
+        <input type="password" id="tursoTokenInput" class="modal-input" placeholder="Paste token (optional on Cloudflare)">
+        <div class="modal-error" id="tursoModalError" role="alert"></div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn cancel" id="tursoCancelBtn">Close</button>
+            <button type="submit" class="modal-btn save" id="tursoSaveBtn">Connect &amp; Sync</button>
+        </div>
+    </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-    const accounts = [
-        { code: "024S221001001010001", name: "Direction|Salary|01" },
-        { code: "024S221001001010024", name: "DIR|ORE|24" },
-        { code: "024S221001001020001", name: "ADM|Salary|01" },
-        { code: "024S221001001020024", name: "ADM|F&L|24" },
-        { code: "024S221001001020149", name: "ADM|ORE|149" },
-        { code: "024S221001104010029", name: "MSD|R&M|029" },
-        { code: "024S221001110010001", name: "HOSP|Salary|01" },
-        { code: "024S221001110010029", name: "HOSP|R&M|29" },
-        { code: "024S221001110010049", name: "HOSP|ORE|049" },
-        { code: "024S221001110010149", name: "HOSP|ORE DIET|149" },
-        { code: "024S221003102010001", name: "SHC|Salary|01" },
-        { code: "024S221003102010006", name: "SHC|MT/MTE|06" },
-        { code: "024S221003102010049", name: "SHC|ORE|49" },
-        { code: "024S221003103010001", name: "PHC|Salary|01" },
-        { code: "024S221003103010006", name: "PHC|MT/MTE|06" },
-        { code: "024S221003103010011", name: "PHC|TE|11" },
-        { code: "024S221003103010049", name: "PHC|ORE|049" },
-        { code: "024S221006101010001", name: "NLCP|Salary|01" },
-        { code: "024S221006101030001", name: "TB|Salary|01" },
-        { code: "024S221006101040001", name: "Control of Epidemic|Salary|01" },
-        { code: "024S221006101080001", name: "NMEP|Salary|01" },
-        { code: "024S221006104010001", name: "Drugs|Salary|01" },
-        { code: "024S221006104010002", name: "Drugs|Wages|02" },
-        { code: "024S221006104040002", name: "Drugs|Wages|02" },
-        { code: "024S221100001020001", name: "ADM CSS|Salary|01" },
-        { code: "024S221100101010001", name: "RFW|Salary|01" },
-        { code: "024S221100103010001", name: "MCH|Salary|01" }
+    const DEFAULT_ACCOUNTS = [
+        { id: -1, code: "024S221001001010001", name: "Direction|Salary|01" },
+        { id: -2, code: "024S221001001010024", name: "DIR|ORE|24" },
+        { id: -3, code: "024S221001001020001", name: "ADM|Salary|01" },
+        { id: -4, code: "024S221001001020024", name: "ADM|F&L|24" },
+        { id: -5, code: "024S221001001020149", name: "ADM|ORE|149" },
+        { id: -6, code: "024S221001104010029", name: "MSD|R&M|029" },
+        { id: -7, code: "024S221001110010001", name: "HOSP|Salary|01" },
+        { id: -8, code: "024S221001110010029", name: "HOSP|R&M|29" },
+        { id: -9, code: "024S221001110010049", name: "HOSP|ORE|049" },
+        { id: -10, code: "024S221001110010149", name: "HOSP|ORE DIET|149" },
+        { id: -11, code: "024S221003102010001", name: "SHC|Salary|01" },
+        { id: -12, code: "024S221003102010006", name: "SHC|MT/MTE|06" },
+        { id: -13, code: "024S221003102010049", name: "SHC|ORE|49" },
+        { id: -14, code: "024S221003103010001", name: "PHC|Salary|01" },
+        { id: -15, code: "024S221003103010006", name: "PHC|MT/MTE|06" },
+        { id: -16, code: "024S221003103010011", name: "PHC|TE|11" },
+        { id: -17, code: "024S221003103010049", name: "PHC|ORE|049" },
+        { id: -18, code: "024S221006101010001", name: "NLCP|Salary|01" },
+        { id: -19, code: "024S221006101030001", name: "TB|Salary|01" },
+        { id: -20, code: "024S221006101040001", name: "Control of Epidemic|Salary|01" },
+        { id: -21, code: "024S221006101080001", name: "NMEP|Salary|01" },
+        { id: -22, code: "024S221006104010001", name: "Drugs|Salary|01" },
+        { id: -23, code: "024S221006104010002", name: "Drugs|Wages|02" },
+        { id: -24, code: "024S221006104040002", name: "Drugs|Wages|02" },
+        { id: -25, code: "024S221100001020001", name: "ADM CSS|Salary|01" },
+        { id: -26, code: "024S221100101010001", name: "RFW|Salary|01" },
+        { id: -27, code: "024S221100103010001", name: "MCH|Salary|01" }
     ];
+
+    const DEFAULT_TURSO_URL = "https://xoffice-xauz.aws-ap-south-1.turso.io";
+    const TURSO_CFG_KEY = "xauz_turso_config";
+    const ACC_CACHE_KEY = "xauz_accounts_cache";
+    const PIN_SALT = "xauz-office-pin-v1:";
+    const EXPECTED_PIN_HASH = "23f7decf6d0f68e1";
+    const UNLOCK_KEY = "xauz_index_unlocked";
+    const SESSION_PIN_KEY = "xauz_session_pin";
+
+    let accounts = DEFAULT_ACCOUNTS.slice();
+    let dbMode = "auto"; // 'auto' | 'cloudflare' | 'direct'
+    let dbState = "local"; // 'local' | 'syncing' | 'live' | 'missing_env' | 'error'
+    let editingAccountId = null;
+    let pendingAction = null;
 
     const tableBody = document.getElementById("tableBody");
     const noResults = document.getElementById("noResults");
+    const accountsTable = document.getElementById("accountsTable");
+    const searchInput = document.getElementById("searchInput");
+    const accCount = document.getElementById("accCount");
+    const dbStatusBtn = document.getElementById("dbStatusBtn");
+    const dbStatusText = document.getElementById("dbStatusText");
+    const toastEl = document.getElementById("toast");
+
+    const accountModal = document.getElementById("accountModal");
+    const accountForm = document.getElementById("accountForm");
+    const accModalTitle = document.getElementById("accModalTitle");
+    const accCodeInput = document.getElementById("accCodeInput");
+    const accNameInput = document.getElementById("accNameInput");
+    const accModalError = document.getElementById("accModalError");
+    const accSaveBtn = document.getElementById("accSaveBtn");
+
+    const pinModal = document.getElementById("pinModal");
+    const pinForm = document.getElementById("pinForm");
+    const pinSubtitle = document.getElementById("pinSubtitle");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+
+    const tursoModal = document.getElementById("tursoModal");
+    const tursoForm = document.getElementById("tursoForm");
+    const tursoUrlInput = document.getElementById("tursoUrlInput");
+    const tursoTokenInput = document.getElementById("tursoTokenInput");
+    const tursoModalError = document.getElementById("tursoModalError");
+    const tursoSaveBtn = document.getElementById("tursoSaveBtn");
+
+    let toastTimer = null;
+    function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function hashPin(value) {
+        let h1 = 0xdeadbeef ^ PIN_SALT.length;
+        let h2 = 0x41c6ce57 ^ value.length;
+        const full = PIN_SALT + value;
+        for (let i = 0; i < full.length; i++) {
+            const ch = full.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    function isUnlocked() {
+        try { return sessionStorage.getItem(UNLOCK_KEY) === "1"; } catch (_) { return false; }
+    }
+    function getSessionPin() {
+        try { return sessionStorage.getItem(SESSION_PIN_KEY) || ""; } catch (_) { return ""; }
+    }
+    function setSessionUnlock(pin) {
+        try {
+            sessionStorage.setItem(UNLOCK_KEY, "1");
+            if (pin) sessionStorage.setItem(SESSION_PIN_KEY, pin);
+        } catch (_) {}
+    }
+
+    function openPinModal(subtitle, onSuccess) {
+        pendingAction = onSuccess || null;
+        pinSubtitle.textContent = subtitle || "Enter PIN to modify accounts";
+        pinInput.value = "";
+        pinError.textContent = "";
+        pinForm.classList.remove("shake");
+        pinModal.hidden = false;
+        setTimeout(() => pinInput.focus(), 30);
+    }
+    function closePinModal() {
+        pinModal.hidden = true;
+        pinInput.value = "";
+        pinError.textContent = "";
+        pendingAction = null;
+    }
+    function requireUnlock(subtitle, fn) {
+        if (isUnlocked() && (dbMode !== "cloudflare" || getSessionPin())) {
+            fn();
+            return;
+        }
+        openPinModal(subtitle, fn);
+    }
+
+    function normalizeTursoUrl(raw) {
+        let u = String(raw || "").trim();
+        if (!u) return DEFAULT_TURSO_URL;
+        if (u.startsWith("libsql://")) u = "https://" + u.slice(9);
+        else if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+        return u.replace(/\/+$/, "");
+    }
+    function loadTursoConfig() {
+        try {
+            const p = JSON.parse(localStorage.getItem(TURSO_CFG_KEY) || "{}");
+            return { url: normalizeTursoUrl(p.url || DEFAULT_TURSO_URL), token: String(p.token || "").trim() };
+        } catch (_) {
+            return { url: DEFAULT_TURSO_URL, token: "" };
+        }
+    }
+    function saveTursoConfig(cfg) {
+        try {
+            localStorage.setItem(TURSO_CFG_KEY, JSON.stringify({ url: normalizeTursoUrl(cfg.url), token: String(cfg.token || "").trim() }));
+        } catch (_) {}
+    }
+    function loadCachedAccounts() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(ACC_CACHE_KEY) || "null");
+            return Array.isArray(parsed) && parsed.length ? parsed : null;
+        } catch (_) { return null; }
+    }
+    function saveCachedAccounts(list) {
+        try { localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function tursoArg(val) {
+        if (val === null || val === undefined) return { type: "null" };
+        if (typeof val === "number") return Number.isInteger(val) ? { type: "integer", value: String(val) } : { type: "float", value: val };
+        return { type: "text", value: String(val) };
+    }
+    function decodeRows(resultObj) {
+        const cols = resultObj.cols || [];
+        return (resultObj.rows || []).map(cells => {
+            const obj = {};
+            cols.forEach((c, i) => {
+                const cell = cells[i];
+                if (!cell || cell.type === "null") obj[c.name] = null;
+                else if (cell.type === "integer") obj[c.name] = Number(cell.value);
+                else obj[c.name] = cell.value;
+            });
+            return obj;
+        });
+    }
+    async function tursoPipeline(statements, cfgOverride = null) {
+        const cfg = cfgOverride || loadTursoConfig();
+        if (!cfg.token) throw new Error("Turso token not configured");
+        const res = await fetch(`${normalizeTursoUrl(cfg.url)}/v2/pipeline`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${cfg.token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+                requests: [
+                    ...statements.map(s => ({
+                        type: "execute",
+                        stmt: s.args && s.args.length ? { sql: s.sql, args: s.args.map(tursoArg) } : { sql: s.sql }
+                    })),
+                    { type: "close" }
+                ]
+            })
+        });
+        if (res.status === 401 || res.status === 403) throw new Error("Turso token dik lo emaw a expire (401)");
+        if (!res.ok) throw new Error(`Turso HTTP ${res.status}`);
+        const json = await res.json();
+        const out = [];
+        for (let i = 0; i < statements.length; i++) {
+            const r = json.results && json.results[i];
+            if (!r) throw new Error("Incomplete Turso response");
+            if (r.type === "error") {
+                const msg = (r.error && r.error.message) || "Turso SQL error";
+                const err = new Error(/UNIQUE constraint/i.test(msg) ? "He Account Code hi a awm tawh." : msg);
+                throw err;
+            }
+            out.push(decodeRows((r.response && r.response.result) || {}));
+        }
+        return out;
+    }
+
+    function syncDbPill() {
+        const cfg = loadTursoConfig();
+        const isLive = dbState === "live";
+        const isWarn = dbState === "missing_env" || dbState === "error";
+        dbStatusBtn.classList.toggle("live", isLive);
+        dbStatusBtn.classList.toggle("warn", isWarn);
+        if (dbState === "syncing") dbStatusText.textContent = "Syncing...";
+        else if (dbMode === "cloudflare" && isLive) dbStatusText.textContent = "CF · Turso";
+        else if (dbState === "missing_env") dbStatusText.textContent = "Set CF Secret";
+        else if (dbState === "error") dbStatusText.textContent = "DB Error";
+        else if (isLive && cfg.token) dbStatusText.textContent = "Turso Live";
+        else dbStatusText.textContent = "Default List";
+    }
 
     function displayData(data) {
         tableBody.innerHTML = "";
+        accCount.textContent = `${accounts.length} ACCOUNTS`;
         if (data.length === 0) {
             noResults.style.display = "block";
-            document.querySelector("table").style.display = "none";
-        } else {
-            noResults.style.display = "none";
-            document.querySelector("table").style.display = "table";
-            data.forEach(item => {
-                let row = `<tr>
-                    <td class="code-col">${item.code}</td>
-                    <td>${item.name}</td>
-                </tr>`;
-                tableBody.innerHTML += row;
+            accountsTable.style.display = "none";
+            return;
+        }
+        noResults.style.display = "none";
+        accountsTable.style.display = "table";
+        tableBody.innerHTML = data.map(item => `
+            <tr data-acc-id="${item.id ?? ""}" data-acc-code="${escapeHtml(item.code)}">
+                <td class="code-col" title="Click to copy code">${escapeHtml(item.code)}</td>
+                <td>${escapeHtml(item.name)}</td>
+                <td class="act-col">
+                    <button type="button" class="row-btn" data-act="edit" title="Edit account">Edit</button>
+                    <button type="button" class="row-btn del" data-act="delete" title="Delete account">Del</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    function searchAccounts() {
+        const input = (searchInput.value || "").toUpperCase();
+        const filteredData = accounts.filter(item =>
+            String(item.code || "").toUpperCase().includes(input) ||
+            String(item.name || "").toUpperCase().includes(input)
+        );
+        displayData(filteredData);
+    }
+
+    async function cfApiRequest(method, payload = null) {
+        const headers = { "Content-Type": "application/json" };
+        if (method !== "GET") headers["X-Office-Pin"] = getSessionPin();
+        const res = await fetch("/api/accounts", {
+            method,
+            cache: "no-store",
+            headers,
+            body: payload ? JSON.stringify(payload) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+            try { sessionStorage.removeItem(SESSION_PIN_KEY); } catch (_) {}
+            const err = new Error(data.error || "PIN confirmation required");
+            err.code = "UNAUTHORIZED";
+            throw err;
+        }
+        if (!res.ok) {
+            const err = new Error(data.error || `API HTTP ${res.status}`);
+            err.code = data.code || "API_ERROR";
+            throw err;
+        }
+        return data;
+    }
+
+    const CREATE_ACCOUNTS_SQL = "CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))";
+    const SELECT_ACCOUNTS_SQL = "SELECT id, code, name, created_at FROM accounts ORDER BY code ASC, id ASC";
+
+    async function syncAccounts(cfgOverride = null) {
+        const cfg = cfgOverride || loadTursoConfig();
+        if (!cfgOverride && typeof window.location === "object" && /^https?:$/i.test(window.location.protocol || "")) {
+            dbState = "syncing";
+            syncDbPill();
+            try {
+                const data = await cfApiRequest("GET");
+                dbMode = "cloudflare";
+                accounts = data.accounts || DEFAULT_ACCOUNTS.slice();
+                saveCachedAccounts(accounts);
+                dbState = "live";
+                syncDbPill();
+                searchAccounts();
+                return;
+            } catch (cfErr) {
+                if (cfErr.code === "MISSING_ENV" && !cfg.token) {
+                    dbMode = "cloudflare";
+                    dbState = "missing_env";
+                    syncDbPill();
+                    searchAccounts();
+                    return;
+                }
+            }
+        }
+
+        if (!cfg.token) {
+            dbMode = "direct";
+            dbState = "local";
+            syncDbPill();
+            searchAccounts();
+            return;
+        }
+
+        dbMode = "direct";
+        dbState = "syncing";
+        syncDbPill();
+        try {
+            const init = await tursoPipeline([{ sql: CREATE_ACCOUNTS_SQL }, { sql: SELECT_ACCOUNTS_SQL }], cfg);
+            let rows = init[1] || [];
+            if (rows.length === 0) {
+                const placeholders = DEFAULT_ACCOUNTS.map(() => "(?, ?)").join(", ");
+                const args = DEFAULT_ACCOUNTS.flatMap(a => [a.code, a.name]);
+                const seeded = await tursoPipeline([
+                    { sql: `INSERT OR IGNORE INTO accounts (code, name) VALUES ${placeholders}`, args },
+                    { sql: SELECT_ACCOUNTS_SQL }
+                ], cfg);
+                rows = seeded[1] || [];
+            }
+            accounts = rows;
+            saveCachedAccounts(accounts);
+            dbState = "live";
+            syncDbPill();
+            searchAccounts();
+        } catch (err) {
+            dbState = "error";
+            syncDbPill();
+            searchAccounts();
+            throw err;
+        }
+    }
+
+    async function mutateAccount(method, payload, directStatements) {
+        if (dbMode === "cloudflare") {
+            const data = await cfApiRequest(method, payload);
+            accounts = data.accounts || [];
+            saveCachedAccounts(accounts);
+            dbState = "live";
+            syncDbPill();
+            searchAccounts();
+            return;
+        }
+        await tursoPipeline(directStatements);
+        await syncAccounts();
+    }
+
+    function openAccountModal(existing = null) {
+        const cfg = loadTursoConfig();
+        if (!(dbMode === "cloudflare" && dbState === "live") && !cfg.token) {
+            openTursoModal();
+            tursoModalError.textContent = dbState === "missing_env"
+                ? "Cloudflare Variables & Secrets-ah TURSO_TOKEN dah phawt rawh (or hetah token paste rawh)."
+                : "Database-a add turin Turso token connect phawt rawh.";
+            return;
+        }
+        editingAccountId = existing ? existing.id : null;
+        accModalTitle.textContent = existing ? "Edit Head of Account" : "Add Head of Account";
+        accCodeInput.value = existing ? existing.code : "";
+        accNameInput.value = existing ? existing.name : "";
+        accModalError.textContent = "";
+        accSaveBtn.disabled = false;
+        accSaveBtn.textContent = existing ? "Update Account" : "Save Account";
+        accountModal.hidden = false;
+        setTimeout(() => accCodeInput.focus(), 30);
+    }
+    function closeAccountModal() {
+        accountModal.hidden = true;
+        editingAccountId = null;
+        accModalError.textContent = "";
+    }
+
+    function openTursoModal() {
+        const cfg = loadTursoConfig();
+        tursoUrlInput.value = cfg.url || DEFAULT_TURSO_URL;
+        tursoTokenInput.value = cfg.token || "";
+        tursoModalError.textContent = (dbMode === "cloudflare" && dbState === "live")
+            ? "Connected automatically via Cloudflare Variables & Secrets (/api/accounts)."
+            : "";
+        tursoSaveBtn.disabled = false;
+        tursoSaveBtn.textContent = "Connect & Sync";
+        tursoModal.hidden = false;
+        setTimeout(() => tursoTokenInput.focus(), 30);
+    }
+    function closeTursoModal() {
+        tursoModal.hidden = true;
+        tursoModalError.textContent = "";
+    }
+
+    async function submitAccountForm() {
+        const code = accCodeInput.value.trim().toUpperCase();
+        const name = accNameInput.value.trim();
+        if (!code || !name) {
+            accModalError.textContent = "Account Code leh Account Name chhut vek rawh.";
+            return;
+        }
+        accSaveBtn.disabled = true;
+        accSaveBtn.textContent = "Saving...";
+        accModalError.textContent = "";
+        const wasEdit = editingAccountId !== null;
+        try {
+            if (wasEdit) {
+                await mutateAccount(
+                    "PATCH",
+                    { id: editingAccountId, code, name },
+                    [{ sql: "UPDATE accounts SET code = ?, name = ? WHERE id = ?", args: [code, name, editingAccountId] }]
+                );
+            } else {
+                await mutateAccount(
+                    "POST",
+                    { code, name },
+                    [{ sql: "INSERT INTO accounts (code, name) VALUES (?, ?)", args: [code, name] }]
+                );
+            }
+            closeAccountModal();
+            showToast(wasEdit ? "Account updated" : "Account added to Turso");
+        } catch (err) {
+            if (err.code === "UNAUTHORIZED") {
+                accSaveBtn.disabled = false;
+                accSaveBtn.textContent = wasEdit ? "Update Account" : "Save Account";
+                openPinModal("Confirm PIN to save account", submitAccountForm);
+                return;
+            }
+            accModalError.textContent = err.message || "Save failed";
+            accSaveBtn.disabled = false;
+            accSaveBtn.textContent = wasEdit ? "Update Account" : "Save Account";
+        }
+    }
+
+    function handleRowAction(rowId, rowCode, act) {
+        const item = accounts.find(a => (rowId ? a.id === rowId : a.code === rowCode));
+        if (!item) return;
+        if (act === "edit") {
+            requireUnlock("Enter PIN to edit account", () => {
+                if (!(dbMode === "cloudflare" && dbState === "live") && !loadTursoConfig().token) {
+                    openTursoModal();
+                    tursoModalError.textContent = "Edit turin Turso DB connect phawt rawh.";
+                    return;
+                }
+                openAccountModal(item);
+            });
+        } else if (act === "delete") {
+            requireUnlock("Enter PIN to delete account", async () => {
+                if (!(dbMode === "cloudflare" && dbState === "live") && !loadTursoConfig().token) {
+                    openTursoModal();
+                    tursoModalError.textContent = "Delete turin Turso DB connect phawt rawh.";
+                    return;
+                }
+                try {
+                    await mutateAccount(
+                        "DELETE",
+                        { id: item.id },
+                        [{ sql: "DELETE FROM accounts WHERE id = ?", args: [item.id] }]
+                    );
+                    showToast("Account deleted");
+                } catch (err) {
+                    if (err.code === "UNAUTHORIZED") {
+                        openPinModal("Confirm PIN to delete account", () => handleRowAction(rowId, rowCode, act));
+                        return;
+                    }
+                    showToast(err.message || "Delete failed");
+                }
             });
         }
     }
 
-    function searchAccounts() {
-        let input = document.getElementById("searchInput").value.toUpperCase();
-        let filteredData = accounts.filter(item => item.code.toUpperCase().includes(input) || item.name.toUpperCase().includes(input));
-        displayData(filteredData);
-    }
+    tableBody.addEventListener("click", (e) => {
+        const codeCell = e.target.closest("td.code-col");
+        if (codeCell) {
+            const tr = codeCell.closest("tr");
+            const code = tr ? tr.dataset.accCode : codeCell.textContent.trim();
+            if (code && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => showToast(`Copied ${code}`)).catch(() => {});
+            }
+            return;
+        }
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const tr = btn.closest("tr");
+        if (!tr) return;
+        handleRowAction(Number(tr.dataset.accId), tr.dataset.accCode, btn.dataset.act);
+    });
+
+    document.getElementById("addAccountBtn").addEventListener("click", () => {
+        requireUnlock("Enter PIN to add Head of Account", () => openAccountModal(null));
+    });
+    dbStatusBtn.addEventListener("click", () => {
+        requireUnlock("Enter PIN to inspect/configure Turso DB", openTursoModal);
+    });
+
+    document.getElementById("accCancelBtn").addEventListener("click", closeAccountModal);
+    accountModal.addEventListener("click", (e) => { if (e.target === accountModal) closeAccountModal(); });
+    accountForm.addEventListener("submit", (e) => { e.preventDefault(); submitAccountForm(); });
+
+    document.getElementById("pinCancelBtn").addEventListener("click", closePinModal);
+    pinModal.addEventListener("click", (e) => { if (e.target === pinModal) closePinModal(); });
+    pinForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = pinInput.value.trim();
+        if (hashPin(entered) === EXPECTED_PIN_HASH) {
+            setSessionUnlock(entered);
+            const act = pendingAction;
+            closePinModal();
+            if (act) act();
+        } else {
+            pinError.textContent = "Incorrect PIN. Please try again.";
+            pinForm.classList.remove("shake");
+            void pinForm.offsetWidth;
+            pinForm.classList.add("shake");
+            pinInput.focus();
+            pinInput.select();
+        }
+    });
+
+    document.getElementById("tursoCancelBtn").addEventListener("click", closeTursoModal);
+    tursoModal.addEventListener("click", (e) => { if (e.target === tursoModal) closeTursoModal(); });
+    tursoForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = normalizeTursoUrl(tursoUrlInput.value);
+        const token = tursoTokenInput.value.trim();
+        if (!token) { tursoModalError.textContent = "Turso Auth Token paste rawh."; return; }
+        tursoSaveBtn.disabled = true;
+        tursoSaveBtn.textContent = "Connecting...";
+        tursoModalError.textContent = "";
+        try {
+            await syncAccounts({ url, token });
+            saveTursoConfig({ url, token });
+            closeTursoModal();
+            showToast("Turso DB connected & synced");
+        } catch (err) {
+            tursoModalError.textContent = err.message || "Connection failed";
+            tursoSaveBtn.disabled = false;
+            tursoSaveBtn.textContent = "Connect & Sync";
+        }
+    });
+
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (!pinModal.hidden) closePinModal();
+            else if (!accountModal.hidden) closeAccountModal();
+            else if (!tursoModal.hidden) closeTursoModal();
+        }
+    });
+
+    const cached = loadCachedAccounts();
+    if (cached) accounts = cached;
     displayData(accounts);
+    syncAccounts().catch(() => {});
 </script>
 </body>
 </html>

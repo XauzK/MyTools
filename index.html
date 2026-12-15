@@ -109,18 +109,57 @@
   #theme-noir .v-clock { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--noir-muted); padding-left: 0.5rem; }
 
   #theme-noir .ticker {
-    position: relative; z-index: 15; overflow: hidden;
+    position: relative; z-index: 15;
     border-bottom: 1px solid var(--noir-line);
-    background: rgba(16, 17, 21, 0.72);
-    padding: 0.48rem 0;
+    background: rgba(13, 14, 18, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 0.44rem 4vw;
+    display: flex; align-items: center; gap: 0.85rem;
+  }
+  #theme-noir .ticker-lead {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.5rem;
+    padding-right: 0.85rem; border-right: 1px solid var(--noir-line);
+    font-family: 'Unbounded', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+  }
+  #theme-noir .ticker-viewport {
+    flex: 1; min-width: 0; overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
   #theme-noir .ticker-track {
-    display: flex; gap: 2.2rem; width: max-content;
-    animation: scrollMarquee 26s linear infinite;
-    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.14em; color: var(--noir-muted);
+    display: flex; align-items: center; gap: 1.35rem; width: max-content;
+    animation: scrollMarquee var(--ticker-dur, 28s) linear infinite;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--noir-ink);
   }
-  #theme-noir .ticker:hover .ticker-track { animation-play-state: paused; }
-  #theme-noir .ticker-item b { color: var(--noir-volt); font-weight: 600; }
+  #theme-noir .ticker-viewport:hover .ticker-track { animation-play-state: paused; }
+  #theme-noir .ticker-rem {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.24rem 0.72rem; border-radius: 999px;
+    border: 1px solid var(--noir-line); background: rgba(255, 255, 255, 0.04);
+    color: var(--noir-ink); font-family: inherit; font-size: inherit; cursor: pointer;
+    white-space: nowrap; transition: border-color 0.2s, background 0.2s;
+  }
+  #theme-noir .ticker-rem:hover { border-color: var(--rc, var(--noir-volt)); background: rgba(255,255,255,0.09); }
+  #theme-noir .ticker-rem.is-overdue { --rc: #FB7185; border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.1); }
+  #theme-noir .ticker-rem.is-today { --rc: #FACC15; border-color: rgba(250, 204, 21, 0.48); background: rgba(250, 204, 21, 0.1); }
+  #theme-noir .ticker-rem.is-soon { --rc: #38BDF8; border-color: rgba(56, 189, 248, 0.42); }
+  #theme-noir .ticker-rem .t-badge {
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em;
+    padding: 0.12rem 0.42rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--rc, var(--noir-volt)) 22%, transparent);
+    color: var(--rc, var(--noir-volt));
+  }
+  #theme-noir .ticker-rem .t-date { color: var(--noir-volt); font-weight: 600; }
+  #theme-noir .ticker-rem.is-overdue .t-date { color: #FDA4AF; }
+  #theme-noir .ticker-rem.is-today .t-date { color: #FDE047; }
+  #theme-noir .ticker-rem.is-soon .t-date { color: #7DD3FC; }
+  #theme-noir .ticker-rem .t-text { font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500; color: var(--noir-ink); }
+  #theme-noir .ticker-msg { color: var(--noir-muted); letter-spacing: 0.08em; white-space: nowrap; font-size: 0.72rem; }
+  #theme-noir .ticker-controls {
+    flex-shrink: 0; display: flex; align-items: center; gap: 0.45rem;
+    padding-left: 0.75rem; border-left: 1px solid var(--noir-line);
+  }
   @keyframes scrollMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
   #theme-noir main.theater {
@@ -543,13 +582,14 @@
   #theme-noir .rem-board {
     border-radius: 18px;
     padding: 0.95rem 1.15rem;
-    background: rgba(16, 17, 21, 0.88);
-    border: 1px solid var(--noir-line);
+    background: rgba(16, 17, 21, 0.92);
+    border: 1px solid rgba(200, 255, 87, 0.28);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
     display: flex; flex-direction: column; gap: 0.8rem;
   }
+  #theme-noir .rem-board[hidden] { display: none !important; }
   #theme-noir .rem-head {
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
   }
@@ -774,6 +814,9 @@
   body.mode-classic .pin-btn.primary { background: linear-gradient(135deg, var(--teal), #38BDF8); color: #060A13; }
 
   @media (max-width: 960px) {
+    #theme-noir .ticker { flex-wrap: wrap; gap: 0.55rem; padding: 0.55rem 4vw; }
+    #theme-noir .ticker-viewport { order: 3; flex-basis: 100%; }
+    #theme-noir .ticker-controls { margin-left: auto; border-left: none; padding-left: 0; }
     #theme-noir .blade-stage { flex-direction: column; min-height: auto; }
     #theme-noir .k-blade { flex: none; padding: 1.1rem 1.2rem; }
     #theme-noir .k-blade.is-open { flex: none; }
@@ -835,8 +878,29 @@
       </div>
     </header>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track" id="tickerTrack"></div>
+    <div class="ticker" aria-label="Scrolling Reminders Bar">
+      <div class="ticker-lead">
+        <span class="rem-pulse"></span>
+        <span>REMINDERS</span>
+        <span class="rem-summary" id="noirRemCount">0 ACTIVE</span>
+      </div>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+      <div class="ticker-controls">
+        <button type="button" class="rem-db-btn" id="noirManageRemBtn" title="Show or hide full reminder manager">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Manage</span>
+        </button>
+        <button type="button" class="rem-db-btn needs-setup" id="noirDbBtn" title="Configure Turso Database Token">
+          <i class="fa-solid fa-database"></i>
+          <span id="noirDbLabel">Connect Turso</span>
+        </button>
+        <button type="button" class="rem-add-btn" id="noirAddRemBtn" title="Add Reminder">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add</span>
+        </button>
+      </div>
     </div>
 
     <main class="theater">
@@ -853,25 +917,20 @@
         </div>
       </div>
 
-      <section class="rem-board" id="noirReminders" aria-label="Office Reminders">
+      <section class="rem-board" id="noirReminders" aria-label="Office Reminders Manager" hidden>
         <div class="rem-head">
           <div class="rem-title-group">
             <span class="rem-pulse"></span>
-            <span class="rem-label">REMINDERS</span>
-            <span class="rem-summary" id="noirRemCount">0 ACTIVE</span>
+            <span class="rem-label">REMINDER MANAGER</span>
             <div class="rem-tabs" role="tablist">
               <button type="button" class="rem-tab active" data-rem-filter="active">Active</button>
               <button type="button" class="rem-tab" data-rem-filter="all">All</button>
             </div>
           </div>
           <div class="rem-actions">
-            <button type="button" class="rem-db-btn needs-setup" id="noirDbBtn" title="Configure Turso Database Token">
-              <i class="fa-solid fa-database"></i>
-              <span id="noirDbLabel">Connect Turso</span>
-            </button>
-            <button type="button" class="rem-add-btn" id="noirAddRemBtn">
-              <i class="fa-solid fa-plus"></i>
-              <span>Add Reminder</span>
+            <button type="button" class="rem-db-btn" id="noirCloseRemBtn">
+              <i class="fa-solid fa-xmark"></i>
+              <span>Hide</span>
             </button>
           </div>
         </div>
@@ -1374,8 +1433,6 @@
 
   // ---------- 5. THEME 1: NOIR VAULT LOGIC ----------
   const tickerTrack = document.getElementById('tickerTrack');
-  const tickerHtml = TOOLS.map(t => `<span class="ticker-item"><b>${t.num}</b> ${t.title.toUpperCase()} // ${t.tag}</span>`).join('');
-  tickerTrack.innerHTML = tickerHtml + tickerHtml;
 
   const bladeStage = document.getElementById('bladeStage');
   const cmdInput = document.getElementById('cmdInput');
@@ -2224,6 +2281,54 @@
     classicDbLabel.textContent = dbState === 'syncing' ? '...' : isCfLive ? 'CF·DB' : dbState === 'missing_env' ? 'Set Env' : dbState === 'error' ? 'DB Err' : !cfg.token ? 'Setup DB' : 'Turso';
   }
 
+  const noirRemindersBoard = document.getElementById('noirReminders');
+  const noirManageRemBtn = document.getElementById('noirManageRemBtn');
+  const noirCloseRemBtn = document.getElementById('noirCloseRemBtn');
+
+  function setNoirManagerOpen(open) {
+    noirRemindersBoard.hidden = !open;
+    noirManageRemBtn.classList.toggle('connected', open);
+    noirManageRemBtn.querySelector('span').textContent = open ? 'Hide' : 'Manage';
+  }
+  noirManageRemBtn.addEventListener('click', () => setNoirManagerOpen(noirRemindersBoard.hidden));
+  noirCloseRemBtn.addEventListener('click', () => setNoirManagerOpen(false));
+
+  function renderScrollingTicker(activeList, hasBackend) {
+    let baseItemsHtml = '';
+    let speedFactor = 26;
+    if (dbState === 'missing_env' && !loadTursoConfig().token && activeList.length === 0) {
+      const msg = `<span class="ticker-msg">CLOUDFLARE: ADD TURSO_TOKEN IN VARIABLES &amp; SECRETS TO LOAD REMINDERS</span>`;
+      baseItemsHtml = msg + msg + msg;
+    } else if (!hasBackend && activeList.length === 0) {
+      const msg = `<span class="ticker-msg">NO DATABASE CONNECTED · CLICK CONNECT TURSO OR + ADD TO START REMINDERS</span>`;
+      baseItemsHtml = msg + msg + msg;
+    } else if (activeList.length === 0) {
+      const msg = `<span class="ticker-msg">ALL CLEAR — NO PENDING REMINDERS · CLICK + ADD TO SCHEDULE ONE</span>`;
+      baseItemsHtml = msg + msg + msg;
+    } else {
+      const itemChunks = activeList.map(r => {
+        const meta = getDateMeta(r.due_date, false);
+        return `<button type="button" class="ticker-rem ${meta.cls}" data-rem-id="${r.id}" title="Click to manage reminder">
+          <span class="t-badge">${escapeHtml(meta.badge)}</span>
+          <span class="t-date">${escapeHtml(meta.label)}</span>
+          <span class="t-text">${escapeHtml(r.title)}</span>
+        </button>`;
+      });
+      const repeats = Math.max(1, Math.ceil(5 / itemChunks.length));
+      baseItemsHtml = Array.from({ length: repeats }, () => itemChunks.join('')).join('');
+      speedFactor = Math.max(22, activeList.length * repeats * 6.5);
+    }
+    tickerTrack.style.setProperty('--ticker-dur', `${speedFactor}s`);
+    tickerTrack.innerHTML = baseItemsHtml + baseItemsHtml;
+  }
+
+  tickerTrack.addEventListener('click', (e) => {
+    const item = e.target.closest('.ticker-rem[data-rem-id]');
+    if (!item) return;
+    setNoirManagerOpen(true);
+    noirRemindersBoard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
   function renderReminders() {
     syncDbButtons();
     const cfg = loadTursoConfig();
@@ -2240,6 +2345,8 @@
     noirRemCount.textContent = urgentCount > 0
       ? `${activeList.length} ACTIVE · ${urgentCount} DUE`
       : `${activeList.length} ACTIVE`;
+
+    renderScrollingTicker(activeList, hasBackend);
 
     const visible = remFilter === 'all' ? sorted : activeList;
 
