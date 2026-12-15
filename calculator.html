@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office Calculator — Xauz</title>
+
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230A0E1A'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%234FD1C5' font-family='Georgia'%3EX%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Unbounded:wght@500;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c8ff57;--line:#ffffff1c;--gray:#a5a9b4;--mono:'JetBrains Mono',Consolas,monospace;--title:Unbounded,'Arial Black',sans-serif}
+body{margin:0;background:#070709;color:#f2efe9;font:14px Inter,system-ui,sans-serif}
+header,.row,h2,a,.pair{display:flex;align-items:center;gap:12px}
+header,.row,h2{justify-content:space-between}
+header{padding:14px 4%;border-bottom:1px solid var(--line)}
+a{color:inherit;text-decoration:none;font:700 15px var(--title)}
+a b{background:var(--lime);color:black;border-radius:8px;width:34px;line-height:34px;text-align:center}
+time,small,button,.back{font:12px var(--mono)}
+time{color:var(--lime)}
+button,.back{cursor:pointer;background:#ffffff06;border:1px solid var(--line);border-radius:24px;padding:8px 14px;color:inherit}
+button:hover,.back:hover,input:focus,select:focus{border-color:var(--lime)}
+button:active{transform:scale(.96)}
+main{width:min(92%,1420px);margin:auto}
+.hero{margin:28px 0 24px;align-items:end;flex-wrap:wrap}
+small{color:var(--lime);letter-spacing:.18em;font-size:11px}
+h1{font:800 clamp(26px,3.1vw,45px)/1.15 var(--title);letter-spacing:-.035em;margin:7px 0 0}
+em{font-style:normal;color:var(--lime)}
+.grid,.fields,#keys{display:grid;gap:16px}
+.grid{grid-template-columns:.91fr 1.16fr 1fr}
+section{min-width:0;border:1px solid var(--line);border-radius:18px;background:#101115;padding:20px;display:flex;flex-direction:column;gap:16px}
+h2{margin:0;font:700 16px var(--title);letter-spacing:-.02em;justify-content:start}
+svg{width:23px;height:23px;fill:none;stroke:var(--lime);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h2 button{margin-left:auto;padding:5px 8px;color:var(--gray);font-size:11px}
+.fields{grid-template-columns:1fr 1fr;gap:14px}
+label,summary,.lines,.caption,footer{color:var(--gray);font-size:13px}
+label,.fields{min-width:0}
+input,select,#display{display:block;width:100%;border:1px solid var(--line);background:#090a0d;color:white;padding:10px 12px;border-radius:9px;font:500 15px var(--mono);margin-top:7px;outline:none;height:43px}
+input::-webkit-inner-spin-button{appearance:none}
+#display{height:65px;text-align:right;font-size:30px;color:var(--lime);margin:0;white-space:nowrap;overflow:auto}
+#keys{grid-template-columns:repeat(4,1fr);gap:7px;flex:1}
+#keys button{font:500 17px var(--mono);padding:7px;border-radius:9px;background:#1d1e24;min-height:39px}
+#keys button:nth-child(4n),#keys button:nth-child(-n+3){color:var(--lime);background:#22271b}
+#keys button:last-child{grid-column:span 2;color:black;background:var(--lime)}
+summary{cursor:pointer}summary:hover{color:white}
+#log{white-space:pre-wrap;max-height:120px;overflow:auto;font:14px/1.7 var(--mono)}
+.caption{display:flex;gap:20px;margin-bottom:-10px}
+.caption span{flex:1}
+.lines .row:not(.total){padding:8px 0}
+strong{font:500 14px var(--mono);color:#f2efe9;overflow-wrap:anywhere}
+.total{margin-top:auto;color:var(--lime);padding:15px;background:#c8ff570b;border:1px solid #c8ff572c;border-radius:11px;font-size:13px}
+.total strong{color:inherit;font-size:clamp(18px,1.55vw,25px)}
+footer{padding:18px 0 28px;font:11px var(--mono)}
+@media(max-width:1160px){section{padding:15px}h2{font-size:14px}.grid{gap:10px}}
+@media(max-width:720px){.grid{grid-template-columns:1fr}time{display:none}a{font-size:12px;gap:7px}.hero{margin:20px 0}.back{padding:7px 10px}.hero button{font-size:11px}.fields{gap:10px}section{gap:14px}#keys button{min-height:44px}}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+section{gap:13px;padding:18px}
+.grid section:focus-within{border-color:#c8ff5766}
+textarea{display:block;margin-top:7px;border:1px solid var(--line);background:#090a0d;color:white;width:100%;resize:vertical;border-radius:9px;padding:9px 12px;font:14px/1.55 var(--mono)}
+textarea:focus{outline:1px solid var(--lime)}
+.total{padding:12px;flex-wrap:wrap}
+.total strong{margin-left:auto;font-size:19px}
+.copy{border:0;padding:4px;background:transparent;color:inherit;display:grid;place-items:center}
+.copy svg{width:16px;height:16px;stroke:currentColor}
+#words{font:600 19px/1.5 Inter,system-ui;color:#f2efe9;flex:1}
+#broken{grid-column:1/-1}
+.wide{display:grid;grid-template-columns:2fr 1fr;gap:24px}
+#reasons{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+#reasons button{font-size:13px;padding:9px 14px}
+#reasons .active{background:#c8ff5714;color:var(--lime);border-color:#c8ff5799}
+#period{font-size:16px}
+#wordbox{display:flex;flex-direction:column;gap:9px;flex:1;padding:14px;border-left:2px solid var(--lime);background:#ffffff04}
+#wordbox button{color:var(--lime);align-self:start}
+#display{padding-right:42px}
+.screen{position:relative}
+.screen button{position:absolute;right:8px;top:20px;color:var(--lime)}
+#keys button{min-height:36px}
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--lime);color:black;border-radius:20px;padding:10px 18px}
+#notice:empty{display:none}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-template-columns:1fr}}
+@media(max-width:740px){.grid{grid-template-columns:1fr}section{padding:14px}#keys button{min-height:44px}}
+@media(max-width:420px){#dates .fields,.wide .fields{grid-template-columns:1fr}.total strong{font-size:16px}}
+input:invalid{border-color:#ff918d}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#broken .total{margin-top:6px}
+</style></head>
+<body>
+<header><a href="index.html"><b>X</b>XAUZ // NOIR VAULT</a><div class="pair"><time></time><a class="back" href="index.html">← Tools</a></div></header>
+<main>
+<div class="row hero"><div><small>OFFICE TOOLS &nbsp; / &nbsp; 07 CALCULATORS</small><h1>Office Calculator<em>.</em></h1></div>
+<div class="pair"><button id="sample">Load examples</button><button id="clear">↺ Reset all</button></div></div>
+<div class="grid">
+<section><h2><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2m4 0h.2m4 0h.2M8 17h.2m4 0h.2m4 0h.2"/></svg>Standard</h2>
+<div class="screen"><output id="display">0</output></div><div id="keys"></div>
+<details><summary>History (<span id="count">0</span>)</summary><div id="log">No calculations yet</div><button id="erase">Clear history</button></details>
+</section>
+<section id="tax"><h2><svg viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M4 20 20 4"/></svg>GST + TDS<button>Reset</button></h2>
+<div class="fields"><label>Invoice (₹)<input id="invoice" step=".01"></label><label>GST treatment<select id="mode"><option>Inclusive</option><option>Exclusive</option></select></label></div>
+<div class="fields"><label>GST (%)<input id="gst" max="100" value="18"></label><label>TDS on base (%)<input id="tds" value="2" max="100"></label></div>
+<div class="lines" id="taxlines"></div><div class="row total">Net payable<strong id="due"></strong></div></section>
+<section id="percent"><h2><svg viewBox="0 0 24 24"><path d="M3 17l7-7 4 4 7-9M14 5h7v7"/></svg>Percentage<button>Reset</button></h2>
+<label>Calculation<select id="operation"><option>Increase by percentage</option><option>Decrease by percentage</option><option>Percentage change</option><option>Percentage difference</option><option>Percentage of a value</option></select></label>
+<div class="fields"><label>Original value<input id="first"></label><label><span id="secondLabel">Rate (%)</span><input id="second"></label></div>
+<div class="lines" id="metrics"></div><div class="row total"><span id="pctTitle">New value</span><strong id="pct"></strong></div></section>
+<section><h2><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h4"/></svg>Amount to words<button>Reset</button></h2>
+<label>Amount (₹)<input id="amount" max="99999999999.99" step=".01"></label>
+<div id="wordbox"><small>INDIAN RUPEES</small><div id="words"></div><button data-copy="words">Copy words</button></div></section>
+<section id="dates"><h2><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 15h3"/></svg>Date difference<button>Reset</button></h2>
+<div class="fields"><label>Start date<input type="date" id="start"></label><label>End date<input type="date" id="end"></label></div>
+<label>Counting method<select id="inclusive"><option>Elapsed time</option><option>Include both dates</option></select></label>
+<div class="row caption" style="margin:0">Calendar interval<strong id="period"></strong></div>
+<div class="row total">Total days<strong id="duration"></strong></div></section>
+<section><h2><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>Multiple amounts<button>Reset</button></h2>
+<label>Paste one amount per line<textarea id="list" rows="4" placeholder="Paste a column from Excel"></textarea></label>
+<div class="row caption" style="margin:0"><span id="items"></span>Average<strong id="avg"></strong></div>
+<div class="row total">Total<strong id="sum"></strong></div></section>
+<section id="broken"><h2><svg viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8M21 12h-6v4h6z"/></svg>Broken salary<button>Reset</button></h2>
+<div class="wide"><div><div id="reasons"><button>Transfer In</button><button>Transfer Out</button><button>Resignation</button><button>New Hire</button><button>Termination</button></div>
+<div class="fields"><label>Full monthly salary (₹)<input id="salary" min=".01" step=".01"></label><label><span id="when"></span><input type="date" id="day"></label></div></div>
+<div class="lines"><div class="row">Days worked<strong id="days"></strong></div><div class="row">Daily rate<strong id="daily"></strong></div><div class="row total">Payable<strong id="payable"></strong></div></div></div></section>
+</div><footer class="row"><span>Office Calculator</span>rlh.pachuau</footer><div id="notice" role="status"></div></main><script>
+const $=id=>document.getElementById(id), val=id=>Number($(id).value)
+const tick=()=>document.querySelector('time').textContent=new Date().toTimeString().slice(0,8)
+tick(); setInterval(tick,1000)
+document.querySelectorAll('input:not([type=date])').forEach(el=>{
+ el.type='number';el.min=el.min||'0';el.step=el.step||'any';el.placeholder='0';el.inputMode='decimal'
+})
+const money=(v,ok,places=0)=>ok&&Number.isFinite(v)?'₹'+v.toLocaleString('en-IN',{minimumFractionDigits:places,maximumFractionDigits:places}):'—'
+function lines(id,items,ok,digits=0){
+ $(id).innerHTML=Object.entries(items).map(([k,v])=>'<div class="row">'+k+'<strong>'+money(v,ok,digits)+'</strong></div>').join('')
+}
+const valid=id=>[...$(id).querySelectorAll('input:not([type=date])')].every(el=>el.value!==''&&el.validity.valid)
+const show=(id,v)=>$(id).textContent=v??'—'
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:2}):'—'
+const units='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
+function words(n){
+ if(n<20)return units[n]
+ if(n<100)return 'a b twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')[Math.floor(n/10)]+(n%10?' '+units[n%10]:'')
+ for(const [size,name] of [[1e7,'crore'],[1e5,'lakh'],[1000,'thousand'],[100,'hundred']]){
+ if(n>=size)return words(Math.floor(n/size))+' '+name+(n%size?' '+words(n%size):'')
+ }
+}
+let reason=0
+const buttons=[...document.querySelectorAll('#reasons button')]
+buttons.forEach((b,i)=>b.onclick=()=>{reason=i;update()})
+function updateTax(){
+ const inclusive=$('mode').selectedIndex===0,rate=val('gst')/100
+ const base=val('invoice')/(inclusive?1+rate:1),gst=base*rate,tds=base*val('tds')/100
+ lines('taxlines',{'Base amount':base,'GST':gst,'TDS deduction':tds},valid('tax'),2)
+ show('due',money(base+gst-tds,valid('tax'),2))
+}
+function updatePercentage(){
+ const mode=$('operation').selectedIndex,a=val('first'),b=val('second'),diff=b-a
+ const compare=mode===2||mode===3
+ show('secondLabel',compare?'New value':'Rate (%)')
+ show('pctTitle',['New value','New value','Change','Difference','Result'][mode])
+ const answer=[a*(1+b/100),a*(1-b/100),diff*100/a,Math.abs(diff)*200/(a+b),a*b/100][mode]
+ show('pct',valid('percent')&&Number.isFinite(answer)?fmt(answer)+(compare?'%':''):'—')
+ $('metrics').innerHTML='<div class="row">Original value<strong>'+($('first').value?fmt(a):'—')+'</strong></div><div class="row">'+(compare?'Absolute difference':mode===1?'Decrease':mode===0?'Increase':'Remaining value')+'<strong>'+(valid('percent')?fmt(compare?Math.abs(diff):mode===4?a-answer:a*b/100):'—')+'</strong></div>'
+}
+function updateWords(){
+ const cents=Math.round(val('amount')*100),rs=Math.floor(cents/100),ps=cents%100
+ const spelling=$('amount').value&&$('amount').validity.valid?words(rs)+(rs===1?' rupee':' rupees')+(ps?' and '+words(ps)+(ps===1?' paisa':' paise'):'')+' only':'—'
+ show('words',spelling[0].toUpperCase()+spelling.slice(1))
+}
+function updateList(){
+ const values=$('list').value.trim().split(/[\n\t]+/).filter(s=>s.trim()).map(entry=>{
+   const s=entry.trim().replace(/^₹\s*/,'')
+   // Accept plain amounts and both Indian and international grouping.
+   if(!/^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{0,2})?|\.\d{1,2})$/.test(s))return NaN
+   const paise=Math.round(Number(s.replaceAll(',',''))*100)
+   return Number.isSafeInteger(paise)?paise:NaN
+ })
+ const totalPaise=values.reduce((a,b)=>a+b,0)
+ const sum=Number.isSafeInteger(totalPaise)?totalPaise/100:NaN
+ show('items',Number.isFinite(sum)?values.length+(values.length===1?' item':' items'):'Check amounts')
+ show('avg',money(sum/values.length,values.length,2));show('sum',money(sum,values.length,2))
+}
+function updateDates(){
+ const start=$('start').valueAsDate,end=$('end').valueAsDate
+ show('duration',null);show('period',null)
+ if(start&&end){
+ if(start>end)show('period','Check dates')
+ else{
+ end.setUTCDate(end.getUTCDate()+$('inclusive').selectedIndex)
+ const shifted=m=>{const d=new Date(start);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m+1);d.setUTCDate(0);d.setUTCDate(Math.min(start.getUTCDate(),d.getUTCDate()));return d}
+ let m=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth()
+ if(shifted(m)>end)m--
+ show('period',Math.floor(m/12)+'y '+m%12+'m '+(end-shifted(m))/86400000+'d')
+ show('duration',fmt((end-start)/86400000))
+ }}
+}
+function updateSalary(){
+ buttons.forEach((b,i)=>{b.classList.toggle('active',i===reason);b.setAttribute('aria-pressed',i===reason)})
+ const join=reason===0||reason===3
+ show('when',join?'Date joined / transferred in':'Last working day')
+ const date=$('day').valueAsDate,days=date&&new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate()
+ const worked=date&&(join?days-date.getUTCDate()+1:date.getUTCDate()),daily=val('salary')/days
+ show('days',date?worked+' of '+days:null)
+ show('daily',money(daily,date&&valid('broken'),2));show('payable',money(daily*worked,date&&valid('broken'),2))
+}
+const calculators={invoice:updateTax,first:updatePercentage,amount:updateWords,start:updateDates,list:updateList,salary:updateSalary}
+function refresh(id){
+ calculators[id]()
+ $(id).closest('section').querySelectorAll('[data-copy]').forEach(btn=>{
+  btn.disabled=$(btn.dataset.copy).textContent==='—'
+ })
+}
+function update(){
+ Object.keys(calculators).forEach(refresh)
+}
+for(const id of Object.keys(calculators)){
+ $(id).closest('section').addEventListener('input',()=>refresh(id))
+}
+function reset(scope){
+ if(scope===document||scope.id==='broken')reason=0
+ scope.querySelectorAll('input,textarea,select').forEach(el=>el.tagName==='SELECT'?el.selectedIndex=0:el.value=el.defaultValue)
+ update()
+}
+document.querySelectorAll('h2 button').forEach(btn=>btn.onclick=()=>reset(btn.closest('section')))
+$('sample').onclick=()=>{
+ reset(document)
+ for(const [key,v] of Object.entries({invoice:118000,first:45000,second:12,amount:125750,start:'2025-04-01',end:'2026-12-15',list:'12,500\n8,750\n15,000\n6,250',salary:62000,day:'2026-12-10'}))$(key).value=v
+ update()
+}
+for(const el of document.querySelectorAll('.total strong,#display')){
+ el.insertAdjacentHTML('afterend','<button class="copy" data-copy="'+el.id+'" aria-label="Copy result" title="Copy result"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button>')
+}
+let timer
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
+ try{await navigator.clipboard.writeText($(btn.dataset.copy).textContent);show('notice','Copied')}
+ catch{show('notice','Clipboard unavailable')}
+ clearTimeout(timer);timer=setTimeout(()=>show('notice',''),1500)
+})
+let expr='',done=false
+function calculate(s){
+ let i=0
+ function number(){
+ const m=s.slice(i).match(/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/)
+ if(!m)throw Error()
+ i+=m[0].length
+ if(s[i]==='%'){i++;return Number(m[0])/100}
+ return Number(m[0])
+ }
+ function product(){
+ let n=number()
+ while(s[i]==='×'||s[i]==='÷') n=s[i++]==='×'?n*number():n/number()
+ return n
+ }
+ let n=product()
+ while(s[i]==='+'||s[i]==='-')n=s[i++]==='+'?n+product():n-product()
+ if(i!==s.length||!Number.isFinite(n))throw Error()
+ return String(+n.toPrecision(14))
+}
+function press(key){
+ if(key==='C') expr=''
+ else if(key==='⌫')expr=expr.slice(0,-1)
+ else if(key==='='){
+ if(!expr||done)return
+ try{
+ const result=calculate(expr)
+ if(!$('count').textContentAsNumber && $('count').textContent==='0')$('log').textContent=''
+ $('log').prepend(expr+' = '+result+'\n');$('count').textContent=Number($('count').textContent)+1;expr=result
+ }catch{expr='';$('display').textContent='Error';return}
+ }else{
+ if(done&&/[0-9.]/.test(key))expr=''
+ expr+=key
+ }
+ done=key==='='
+ $('display').textContent=expr||'0';$('display').scrollLeft=$('display').scrollWidth
+}
+for(const key of 'C⌫%÷789×456-123+0.='){
+ const btn=document.createElement('button');btn.textContent=key;btn.onclick=e=>{press(key);if(e.detail)btn.blur()};$('keys').append(btn)
+}
+document.addEventListener('keydown',e=>{
+ if(e.isComposing||e.target.matches('input,select,textarea')||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key==='Enter'&&e.target.matches('button,a,summary'))return
+ const key=({Enter:'=',Escape:'C',Backspace:'⌫','*':'×','/':'÷'})[e.key]||e.key
+ if(key.length===1&&'C⌫%÷789×456-123+0.='.includes(key)){e.preventDefault();press(key)}
+})
+$('erase').onclick=()=>{$('log').textContent='No calculations yet';$('count').textContent='0'}
+$('clear').onclick=()=>{reset(document);press('C');$('erase').click()}
+update()
+</script></body></html>

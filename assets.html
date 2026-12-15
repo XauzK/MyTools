@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset Register — Xauz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&family=Unbounded:wght@700;800&display=swap">
+<link rel="stylesheet" href="asset-lib/register.css">
+<script defer src="asset-lib/exceljs.min.js"></script><script defer src="asset-lib/qrcode.js"></script>
+<script defer src="asset-lib/register.js"></script>
+</head><body>
+<header><a href="index.html"><b>X</b> XAUZ // NOIR VAULT</a><a href="index.html">← Tools</a></header>
+<main>
+<div class="row hero"><div><small>CMOE &nbsp; / &nbsp; INVENTORY</small><h1>Asset Register<span>.</span></h1></div>
+<div class="row"><button id="refresh">↻ Refresh</button><button id="import">↑ Import Excel</button><button class="primary" id="add">＋ New asset</button></div></div>
+<div id="stats"></div>
+<div class="panel">
+<div class="row bar"><nav><button data-view="all" class="active">All assets</button><button data-view="location">Locations</button><button data-view="sanction">Sanctions</button></nav>
+<div class="row"><button id="labels">QR labels</button><button id="print">Print</button><button id="excel">Export Excel ↓</button></div></div>
+<div class="row filters"><input id="search" type="search" placeholder="Search ID, asset, serial or sanction…" aria-label="Search assets">
+<select id="type" aria-label="Asset type"></select><select id="location" aria-label="Location"></select><select id="status" aria-label="Condition"></select><button id="reset">Clear</button></div>
+<div id="summary" class="row"></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div id="empty" hidden></div></div>
+<footer class="row"><div id="info" role="status"></div><button id="lock">Lock register</button></footer>
+</main>
+<dialog id="modal"></dialog><div id="paper"></div>
+<datalist id="places"></datalist><datalist id="types"></datalist>
+<input type="file" id="file" accept=".xlsx" hidden>
+</body></html>

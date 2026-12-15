@@ -2733,7 +2733,7 @@
         </div>
         <div class="cmd-box">
           <i class="fa-solid fa-terminal"></i>
-          <input id="cmdInput" type="text" placeholder="Type module or press 1–9..." autocomplete="off">
+          <input id="cmdInput" type="text" placeholder="Type module or press 1–9, 0..." autocomplete="off">
           <span class="cmd-kbd">/</span>
         </div>
       </div>
@@ -2942,10 +2942,11 @@
         { num: '03', title: 'LPC 2.0', desc: 'Excel file upload a hming search atanga LPC auto-fill na.', href: 'lpc2.html', icon: 'fa-solid fa-file-excel', color: '#38BDF8', tag: 'EXCEL LPC' },
         { num: '04', title: 'GPF', desc: 'GPF Advance Sanction Order siamna ani hei chu.', href: 'gpf.html', icon: 'fa-solid fa-sack-dollar', color: '#FB7185', classicColor: '#E2725B', tag: 'SANCTION ORDER' },
         { num: '05', title: 'Head of Account', desc: 'Account Head leh a code vel zawnawlna.', href: 'head.html', icon: 'fa-solid fa-sitemap', color: '#C8FF57', classicColor: '#7FB77E', tag: 'LEDGER CODE' },
-        { num: '06', title: 'Broken Calculator', desc: 'Hlawh a broken a chhut a ngaih huna hman tur.', href: 'broken.html', icon: 'fa-solid fa-calculator', color: '#60A5FA', classicColor: '#6C8EBF', tag: 'PRO-RATA PAY' },
+        { num: '06', title: 'Office Calculator', desc: 'Standard, GST + TDS, percentage, amount to words, date difference, multiple amounts and broken salary.', href: 'calculator.html', icon: 'fa-solid fa-calculator', color: '#60A5FA', classicColor: '#6C8EBF', tag: '7 CALCULATORS' },
         { num: '07', title: 'Attendance', desc: 'Attendance summarize na, Kai app atanga excel upload angai.', href: 'attendance.html', icon: 'fa-solid fa-user-clock', color: '#C084FC', classicColor: '#9B7EDE', tag: 'EXCEL PARSER' },
         { num: '08', title: 'QR Siamna', desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href: 'QR.html', icon: 'fa-solid fa-qrcode', color: '#FB923C', classicColor: '#C97B4A', tag: 'MATRIX GEN' },
-        { num: '09', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' }
+        { num: '09', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' },
+        { num: '10', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' }
       ];
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3277,7 +3278,7 @@
         </div>
         <div class="kb-vertical">${t.title}</div>
         <div class="kb-detail">
-          <span class="kb-tag">${t.tag} · KEY [${i + 1}]</span>
+          <span class="kb-tag">${t.tag} · KEY [${(i + 1) % 10}]</span>
           <h2>${t.title}</h2>
           <p lang="lus">${t.desc}</p>
           <span class="kb-cta">Open Module <i class="fa-solid fa-arrow-right"></i></span>
@@ -4306,7 +4307,7 @@
             }
             return;
           }
-          const n = Number(e.key) - 1;
+          const n = e.key === '0' ? 9 : Number(e.key) - 1;
           if (n >= 0 && n < TOOLS.length) { setOpen(n, true); launchHref(TOOLS[n].href, null); }
           else if (e.key === 'ArrowRight') setOpen((openIdx + 1) % TOOLS.length, true);
           else if (e.key === 'ArrowLeft') setOpen((openIdx - 1 + TOOLS.length) % TOOLS.length, true);
@@ -4314,7 +4315,7 @@
         } else {
           unlockVoiceOnFirstGesture(e);
           if (inTextField) return;
-          const numIdx = Number(e.key) - 1;
+          const numIdx = e.key === '0' ? 9 : Number(e.key) - 1;
           if (numIdx >= 0 && numIdx < TOOLS.length) {
             if (isGridMode) launchHref(TOOLS[numIdx].href, null);
             else goToIndex(numIdx);

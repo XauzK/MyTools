@@ -48,7 +48,7 @@ function decodeRows(resultObj) {
   });
 }
 
-async function runTurso(env, statements) {
+export async function runTurso(env, statements) {
   const token = String(env.TURSO_TOKEN || "").trim();
   if (!token) {
     const err = new Error("TURSO_TOKEN is not set in Cloudflare Variables and Secrets.");
@@ -108,7 +108,7 @@ function jsonResp(data, status = 200) {
   });
 }
 
-function isPinAuthorized(request, env) {
+export function isPinAuthorized(request, env) {
   const supplied = String(request.headers.get("X-Office-Pin") || "").trim();
   if (!supplied) return false;
   if (env.OFFICE_PIN) return supplied === String(env.OFFICE_PIN).trim();
