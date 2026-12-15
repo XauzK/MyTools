@@ -93,7 +93,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var
 #broken .total{margin-top:6px}
 </style></head>
 <body>
-<header><a href="index.html"><b>X</b>XAUZ // NOIR VAULT</a><div class="pair"><time></time><a class="back" href="index.html">← Tools</a></div></header>
+<header><a href="index.html"><b>X</b>Ka Hmanruate:</a><div class="pair"><time></time><a class="back" href="index.html">← Tools</a></div></header>
 <main>
 <div class="row hero"><div><small>OFFICE TOOLS &nbsp; / &nbsp; 07 CALCULATORS</small><h1>Office Calculator<em>.</em></h1></div>
 <div class="pair"><button id="sample">Load examples</button><button id="clear">↺ Reset all</button></div></div>
@@ -174,7 +174,6 @@ function updateWords(){
 function updateList(){
  const values=$('list').value.trim().split(/[\n\t]+/).filter(s=>s.trim()).map(entry=>{
    const s=entry.trim().replace(/^₹\s*/,'')
-   // Accept plain amounts and both Indian and international grouping.
    if(!/^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{0,2})?|\.\d{1,2})$/.test(s))return NaN
    const paise=Math.round(Number(s.replaceAll(',',''))*100)
    return Number.isSafeInteger(paise)?paise:NaN

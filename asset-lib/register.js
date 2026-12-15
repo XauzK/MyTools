@@ -157,7 +157,6 @@ function entry(r){
 $('add').onclick=()=>entry()
 function importDate(v,format=''){
  if(v instanceof Date){
-  // Sheets interpreted some D/M entries as M/D. Recover the displayed day first.
   const iso=v.toISOString().slice(0,10)
   if(/^m{1,2}\/d{1,2}\//i.test(format)&&v.getUTCDate()<=12){
    return iso.slice(0,5)+iso.slice(8)+'-'+iso.slice(5,7)

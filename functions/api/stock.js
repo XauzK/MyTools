@@ -2,8 +2,6 @@ import { runTurso, isPinAuthorized } from './reminders.js'
 
 const schema = {sql: 'CREATE TABLE IF NOT EXISTS cmoe_stock_events (revision INTEGER PRIMARY KEY, payload TEXT NOT NULL)'}
 const read = {sql:'SELECT revision,payload FROM cmoe_stock_events ORDER BY revision'}
-// CMOE Sheet2 lists requirements. Seed only catalogue entries, never receipts.
-// A single statement initializes a new ledger once, even with concurrent opens.
 const starter = [
   ['HP P1108',1500],['Canon LBP60308',1500],['Canon IR 2224',5600],
   ['Canon LBP 2900B',1500],['Ricoh M2701',5800],['Epson L 130',2200],['Epson L 3250',2200]
@@ -38,8 +36,6 @@ function balance(item){
   item.value=item.lots.reduce((n,l)=>n+l.value,0)
   integer(item.value,0,Number.MAX_SAFE_INTEGER)
 }
-// Quantities are thousandths of a unit and money is in paise.
-// Consume the final paise with the last part of a batch to avoid rounding drift.
 function consume(lots,quantity){
   const portions=[]
   for(const lot of lots){
@@ -62,8 +58,6 @@ function replay(events){
       const previous=find(items,e.id)
       if(previous) Object.assign(previous,e.item)
       else {
-        // Items entered through the original form have no estimated rate.
-        // Match only the exact Sheet2 entries. An explicitly cleared rate stays null.
         const seed=starter.find(({item})=>item.name===e.item.name &&
           item.model===e.item.model && item.category===e.item.category && item.unit===e.item.unit)
         items.push({id:e.id,estimateRate:seed?.item.estimateRate,...e.item,lots:[],qty:0,value:0})
@@ -184,7 +178,6 @@ export async function onRequest({env,request}){
       assets=list.map(r=>({id:r.id,...JSON.parse(r.record)}))
     }
     const event=prepare(body,state,assets)
-    // The unique next revision serializes complete multi-line vouchers across devices.
     const next=replay([...records.map(r=>JSON.parse(r.payload)),event])
     const [written]=await runTurso(env,[{sql:'INSERT INTO cmoe_stock_events(revision,payload) VALUES (?,?) ON CONFLICT(revision) DO NOTHING RETURNING revision',args:[next.revision,JSON.stringify(event)]}])
     return written.length?reply(next):conflict()

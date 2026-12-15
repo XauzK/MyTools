@@ -174,12 +174,10 @@ aside{
 }
 .icon-btn:hover{ border-color:var(--gold); color:var(--text); }
 
-/* Main Area & Views Container */
 main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:relative; }
 .view-container { display: flex; flex-direction: column; height: 100%; width: 100%; }
 .view-hidden { display: none !important; }
 
-/* Grid View Styles */
 .grid-header {
   display: flex; align-items: center; gap: 16px; padding: 24px 32px;
   border-bottom: 1px solid var(--border);
@@ -210,7 +208,6 @@ main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:rel
 }
 .grid-card-mood { margin-top: 12px; font-size: 20px; text-align: right; }
 
-/* New Entry Tile */
 .grid-card-new {
   border: 2px dashed var(--border-2); background: transparent; align-items: center;
   justify-content: center; text-align: center; color: var(--text-dim); box-shadow: none;
@@ -218,7 +215,6 @@ main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:rel
 .grid-card-new:hover { border-color: var(--gold); color: var(--gold); background: var(--panel-2); }
 .grid-card-new .plus-icon { font-size: 32px; margin-bottom: 8px; font-weight: 300; }
 
-/* Editor View Styles */
 .topbar{ display:flex; align-items:center; gap:12px; padding:16px 32px; border-bottom:1px solid var(--border); }
 .hamburger{ display:none; background:none; border:none; color:var(--text); font-size:18px; padding:4px; }
 .back-btn {
@@ -325,7 +321,6 @@ main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:rel
 .otd-year{ font-family:var(--mono); font-size:11px; color:var(--gold); margin-bottom:3px; }
 .otd-snip{ font-size:13px; color:var(--text-dim); line-height:1.5; }
 
-/* Sticky Notes UI */
 .floating-btn {
     position: fixed; bottom: 30px; right: 30px; z-index: 50; width: 56px; height: 56px;
     border-radius: 50%; background: var(--gold); color: #1a1508; font-size: 24px;
@@ -418,7 +413,6 @@ main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:rel
   </aside>
 
   <main>
-    <!-- GRID VIEW (Home Screen) -->
     <div id="gridView" class="view-container">
        <div class="grid-header">
           <button class="hamburger" id="hamburgerGrid">☰</button>
@@ -426,12 +420,10 @@ main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:rel
        </div>
        <div class="entries-grid-scroll">
           <div class="entries-grid" id="entriesGrid">
-             <!-- Javascript in heng ah hian tiles a rawn dah ang -->
           </div>
        </div>
     </div>
 
-    <!-- EDITOR VIEW (Paper/Ziahna) -->
     <div id="editorView" class="view-container view-hidden">
       <div class="topbar">
         <button class="hamburger" id="hamburgerEditor">☰</button>
@@ -471,7 +463,6 @@ main{ flex:1; display:flex; flex-direction:column; overflow:hidden; position:rel
       </div>
     </div>
     
-    <!-- Sticky Notes -->
     <button id="stickyToggle" class="floating-btn" title="To-Do Sticky Note">📝</button>
     <div id="stickyNote" class="sticky-note hidden">
        <div class="sticky-header">To-Do List 📌</div>
@@ -543,7 +534,6 @@ const wordCount = (html) => {
 $("todayLabel").textContent = fmtWeekday(todayISO());
 $("dateInput").value = todayISO();
 
-// View Toggling
 function showGrid() {
   $("gridView").classList.remove("view-hidden");
   $("editorView").classList.add("view-hidden");
@@ -592,19 +582,16 @@ function startListening(){
     }
   });
 
-  // Sticky Note Listener (Firebase)
   if(stickyUnsub) return;
   stickyUnsub = onValue(ref(db, "sticky_note"), (snap) => {
       const data = snap.val() || { text: "", visible: false };
       
-      // Update in-hawng nge in-khup (Visibility)
       if (data.visible) {
           stickyNoteEl.classList.remove("hidden");
       } else {
           stickyNoteEl.classList.add("hidden");
       }
       
-      // Ziah lai a nih loh chuan Text update rawh
       if(document.activeElement !== stickyTextEl) {
           stickyTextEl.value = data.text || "";
       }
@@ -620,7 +607,6 @@ function groupByMonth(list){
   return groups;
 }
 
-// Sidebar list render na
 function renderSidebar(){
   const list = $("entryList");
   let arr = getFilteredEntries();
@@ -670,7 +656,6 @@ function getFilteredEntries() {
   return arr;
 }
 
-// Home Screen (Tiles/Grid) render na
 function renderGrid() {
     const grid = $("entriesGrid");
     grid.innerHTML = `
@@ -831,7 +816,6 @@ $("deleteBtn").addEventListener("click", async () => {
   showGrid();
 });
 
-// Search Functions
 $("searchInput").addEventListener("input", (ev) => {
   searchQuery = ev.target.value.trim(); renderSidebar(); renderGrid();
 });
@@ -839,27 +823,22 @@ $("searchDateFilter").addEventListener("change", (ev) => {
   searchDateQuery = ev.target.value; renderSidebar(); renderGrid();
 });
 
-// STICKY NOTE LOGIC (Firebase Realtime Database)
 $("stickyToggle").addEventListener("click", () => {
-    // Current state check
     const isHidden = stickyNoteEl.classList.contains("hidden");
     const newState = isHidden ? true : false;
     
-    // UI update nghal
     if(newState) {
         stickyNoteEl.classList.remove("hidden");
     } else {
         stickyNoteEl.classList.add("hidden");
     }
     
-    // Firebase ah State (Visible/Hidden) save
     update(ref(db), { "sticky_note/visible": newState });
 });
 
 stickyTextEl.addEventListener("input", () => {
     clearTimeout(stickyTimer);
     stickyTimer = setTimeout(() => {
-        // Firebase ah Text save
         update(ref(db), { "sticky_note/text": stickyTextEl.value });
     }, 800);
 });
@@ -901,7 +880,6 @@ $("otdToggle").addEventListener("click", () => {
   const l = $("otdList"); l.style.display = l.style.display === "none" ? "flex" : "none";
 });
 
-// JSON Export 
 $("exportBtn").addEventListener("click", () => {
   const list = Object.values(entries).sort((a,b) => (a.date||"").localeCompare(b.date||""));
   const jsonExport = JSON.stringify(list, null, 2);

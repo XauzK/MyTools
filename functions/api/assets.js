@@ -44,7 +44,6 @@ export async function onRequest({request,env}){
         const rows=body.rows.map(row=>({
           id:importing?identifier(row.id):null, data:record(row)
         }));
-        // One atomic statement. Duplicate imported IDs abort the whole batch.
         stmt={sql:`INSERT INTO cmoe_assets(id,record,history)
           SELECT json_extract(value,'$.id'),json_extract(value,'$.data'),?
           FROM json_each(?) ORDER BY key RETURNING *`,
