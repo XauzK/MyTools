@@ -108,7 +108,7 @@ function setup(){
   ['item','All items',items.map(i=>[i.id,i.name])],['kind','All movements',kinds]
  ])$(id).innerHTML=options([['',label],...list])
  $('stats').innerHTML=[['Item types',items.length],['Stock value',money(sum(items,'value'))],['Low stock',items.filter(i=>status(i)==='Low').length],['Out of stock',items.filter(i=>status(i)==='Empty').length]].map(([k,v])=>'<div class="card"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')
- $('guide').hidden=!!items.length
+ $('guide').hidden=items.some(i=>i.last)
  $('tabs').innerHTML=nav.map(n=>button('tab',n,n)).join('')
 }
 function switchView(name){
@@ -129,7 +129,18 @@ function render(){
   html.push('<tr>'+cells.map((c,i)=>'<td>'+(pretty[i]??esc(c))+'</td>').join('')+'</tr>')
  }
  if(inv){
-  titles=view==='Inventory'?['Item','Category','Unit','On hand','Minimum','Stock value','Level','Actions']:view==='Verification'?['Item','Storage','Unit','Recorded','Counted','Difference','Remarks']:['Item','On hand','Target','Order','Unit','Last rate','Estimate']
+  titles=view==='Inventory'?['Item','Category','Unit','On hand','Minimum','Stock value','Level','Issued to','Actions']:view==='Verification'?['Item','Storage','Unit','Recorded','Counted','Difference','Remarks']:['Item','On hand','Target','Order','Unit','Planning rate','Estimate']
+  const destinations=new Map()
+  if(view==='Inventory')for(const d of state.docs){
+   if(d.voided||d.kind!=='Issue')continue
+   for(const line of d.lines){
+    const issued=sum(line.available,'qty')
+    if(!issued)continue
+    if(!destinations.has(line.id))destinations.set(line.id,new Map())
+    const places=destinations.get(line.id)
+    places.set(d.location,(places.get(d.location)||0)+issued)
+   }
+  }
   let cost=0,unknown=0
   for(const i of state.items){
    const level=status(i)
@@ -137,12 +148,13 @@ function render(){
    const link=button('detail',i.name,i.id,'id')
    if(view==='Inventory'){
     cost+=i.value
-    add([i.name,i.category,i.unit,qty(i.qty),qty(i.min),money(i.value),level,''],{0:link,6:'<span class="tag '+(level==='In stock'?'good':level==='Empty'?'bad':'')+'">'+level+'</span>',7:button('receive','Receive',i.id)+(i.qty?' '+button('issue','Issue',i.id):'')})
+    const issuedTo=Array.from(destinations.get(i.id)||[],([place,n])=>place+' × '+qty(n)).join(', ')||'—'
+    add([i.name,i.category,i.unit,qty(i.qty),qty(i.min),money(i.value),level,issuedTo,''],{0:link,6:'<span class="tag '+(level==='In stock'?'good':level==='Empty'?'bad':'')+'">'+level+'</span>',8:button('receive','Receive',i.id)+(i.qty?' '+button('issue','Issue',i.id):'')})
    }else if(view==='Verification')add([i.name,i.bin,i.unit,qty(i.qty),'','',''],{0:link})
    else if(i.qty<=i.min&&i.target>i.qty){
-    const need=i.target-i.qty,estimate=Math.round(need*i.rate/1000)
-    if(i.rate==null)unknown++;else cost+=estimate
-    add([i.name,qty(i.qty),qty(i.target),qty(need),i.unit,i.rate==null?'—':money(i.rate),i.rate==null?'—':money(estimate)],{0:link})
+    const rate=i.rate??i.estimateRate,need=i.target-i.qty,estimate=Math.round(need*rate/1000)
+    if(rate==null)unknown++;else cost+=estimate
+    add([i.name,qty(i.qty),qty(i.target),qty(need),i.unit,rate==null?'—':money(rate),rate==null?'—':money(estimate)],{0:link})
    }
   }
   summary=view==='Verification'?'Print for physical counting · Record differences from each item profile':view==='Inventory'?'On hand · '+money(cost):'Estimated cost '+money(cost)+' · '+unknown+' missing rates'
@@ -211,17 +223,17 @@ const milli=v=>Math.round(Number(v)*1000)
 const paise=v=>Math.round(Number(v)*100)
 const quantity='type="number" required min="0" step="0.001" max="1000000"'
 function choose(){
- panel('Choose a starter item','<p>Choose a template, then confirm the name and unit. No quantities or prices are assumed.</p>'+Object.keys(catalog).map(group=>catalog[group].length?'<small>'+esc(group)+'</small><div class="pick">'+templates.map((t,n)=>t.category===group?button('template',t.name,n):'').join('')+'</div>':'').join('')+button('custom','＋ Custom item'))
+ panel('Choose a starter item','<p>Choose a template, then confirm the name and unit. Set the quantity and rate when you record stock.</p>'+Object.keys(catalog).map(group=>catalog[group].length?'<small>'+esc(group)+'</small><div class="pick">'+templates.map((t,n)=>t.category===group?button('template',t.name,n):'').join('')+'</div>':'').join('')+button('custom','＋ Custom item'))
 }
 function edit(i={}){
- panel(i.id?'Edit item':'New stock item','<div class="fields">'+field('Item name','name',i.name,'required')+field('Category','category',i.category,'required list="categories"')+field('Unit','unit',i.unit||'Nos.',i.id?'readonly':'list="units" required')+field('Store / shelf','bin',i.bin)+field('Minimum stock','min',qty(i.min||0),quantity)+field('Target stock','target',qty(i.target||0),quantity)+field('Compatible model (optional)','model',i.model)+'</div><p>Use a distinct name for each model or pack size. Set the target at or above the minimum. Leave both at zero to skip purchase suggestions.</p>','Save item',async data=>{
-  await post({...data,id:i.id,kind:'Item',min:milli(data.min),target:milli(data.target)})
+ panel(i.id?'Edit item':'New stock item','<div class="fields">'+field('Item name','name',i.name,'required')+field('Category','category',i.category,'required list="categories"')+field('Unit','unit',i.unit||'Nos.',i.id?'readonly':'list="units" required')+field('Store / shelf','bin',i.bin)+field('Minimum stock','min',qty(i.min||0),quantity)+field('Target stock','target',qty(i.target||0),quantity)+field('Compatible model (optional)','model',i.model)+field('Estimated unit rate (₹)','estimateRate',i.estimateRate==null?'':i.estimateRate/100,'type="number" min="0" step="0.01"')+'</div><p>Use a distinct name for each model or pack size. Set the target at or above the minimum. Leave both at zero to skip purchase suggestions.</p>','Save item',async data=>{
+  await post({...data,id:i.id,kind:'Item',min:milli(data.min),target:milli(data.target),estimateRate:data.estimateRate===''?null:paise(data.estimateRate)})
   profile(item(i.id||state.revision))
  })
 }
 function profile(i){
  const moves=['Receipt',...(i.last?[]:['Opening']),'Issue','Increase','Decrease','Damage']
- panel(i.name,'<p>'+esc([i.category,i.bin,i.model].filter(Boolean).join(' · '))+'</p><h3>'+qty(i.qty)+' '+esc(i.unit)+' on hand · '+money(i.value)+'</h3><div class="row">'+moves.filter(k=>i.qty||!['Issue','Damage','Decrease'].includes(k)).map(k=>button('move',k==='Opening'?'Enter opening balance':k,k,k==='Opening'?'primary':'')).join('')+'</div><p>Use Increase or Decrease for count differences. Record returns from the original issue voucher.</p><div class="row">'+button('edit','Edit item',i.id)+button('ledger','View ledger',i.id)+'</div><h3>Remaining batches</h3>'+i.lots.map(l=>'<p>'+date(l.date)+' · '+l.source+' · '+qty(l.qty)+' '+esc(i.unit)+' · '+money(l.value)+'</p>').join(''))
+ panel(i.name,'<p>'+esc([i.category,i.bin,i.model].filter(Boolean).join(' · '))+'</p><h3>'+qty(i.qty)+' '+esc(i.unit)+' on hand · '+money(i.value)+'</h3><p>Target '+qty(i.target)+' '+esc(i.unit)+' · Planning rate '+((i.rate??i.estimateRate)==null?'—':money(i.rate??i.estimateRate))+'</p><div class="row">'+moves.filter(k=>i.qty||!['Issue','Damage','Decrease'].includes(k)).map(k=>button('move',k==='Opening'?'Enter opening balance':k,k,k==='Opening'?'primary':'')).join('')+'</div><p>Use Increase or Decrease for count differences. Record returns from the original issue voucher.</p><div class="row">'+button('edit','Edit item',i.id)+button('ledger','View ledger',i.id)+'</div><h3>Remaining batches</h3>'+i.lots.map(l=>'<p>'+date(l.date)+' · '+l.source+' · '+qty(l.qty)+' '+esc(i.unit)+' · '+money(l.value)+'</p>').join(''))
  modal.dataset.item=i.id
 }
 function movement(kind,initial,linked,original){
@@ -279,7 +291,8 @@ function table(titles,rows){
  return '<table><thead><tr>'+titles.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
 function voucher(d){
- return '<h3>'+esc(d.number)+' · '+date(d.date)+'</h3><p>'+[d.supplier,d.invoice,d.sanction,d.location,d.recipient,d.designation,d.asset&&code(d.asset),d.reference,d.notes].filter(Boolean).map(esc).join(' · ')+'</p>'+table(['Item','Quantity','Unit','Rate (₹)','Value'],d.lines.map(l=>[l.name,qty(l.qty),l.unit,l.rate==null?'FIFO':money(l.rate),money(l.value)]))+'<p>Total '+money(sum(d.lines,'value'))+'</p>'
+ const destination=d.location?'<p><b>'+(d.kind==='Return'?'Returned by':'Issued to')+'</b> '+esc(d.location)+'</p>':''
+ return '<h3>'+esc(d.number)+' · '+date(d.date)+'</h3>'+destination+'<p>'+[d.supplier,d.invoice,d.sanction,d.recipient&&'Received by '+d.recipient,d.designation,d.asset&&code(d.asset),d.reference,d.notes].filter(Boolean).map(esc).join(' · ')+'</p>'+table(['Item','Quantity','Unit','Rate (₹)','Value'],d.lines.map(l=>[l.name,qty(l.qty),l.unit,l.rate==null?'FIFO':money(l.rate),money(l.value)]))+'<p>Total '+money(sum(d.lines,'value'))+'</p>'
 }
 function showDoc(d){
  const active=!d.voided&&d.kind!=='Reversal'
@@ -308,14 +321,30 @@ $('excel').onclick=async()=>{
  const [head,...rows]=reportData()
  sheet.addRow(head)
  for(const row of rows)sheet.addRow(row.map((c,i)=>{
-  if(['Value','Stock value','Last rate','Estimate','Net value issued'].includes(head[i])&&String(c).startsWith('₹'))return Number(c.slice(1).replaceAll(',',''))
+  if(['Value','Stock value','Planning rate','Estimate','Net value issued'].includes(head[i])&&String(c).startsWith('₹'))return Number(c.slice(1).replaceAll(',',''))
   if(['On hand','Minimum','Balance','Change','Order','Target','Recorded','Opening','Receipts','Issued','Returns','Adjustments','Damage','Closing'].includes(head[i])&&c!=='—')return Number(String(c).replace('−','-'))
   return c
  }))
- sheet.columns.forEach(c=>c.width=24)
+ sheet.columns.forEach((c,i)=>c.width=i===0?35:21)
+ if(report.view==='Purchase plan'){
+  rows.forEach((row,i)=>{
+   const r=i+2
+   sheet.getCell('D'+r).value={formula:'MAX(0,C'+r+'-B'+r+')',result:Number(row[3])}
+   if(row[5]!=='—')sheet.getCell('G'+r).value={formula:'ROUND(D'+r+'*F'+r+',2)',result:Math.round(Number(row[3])*sheet.getCell('F'+r).value*100)/100}
+  })
+  const last=rows.length+1
+  const totals=sheet.addRow(['Total'])
+  for(const col of ['D','G']){
+   if(col==='D'&&new Set(rows.map(row=>row[4])).size>1)continue
+   totals.getCell(col).value={formula:'SUM('+col+'2:'+col+last+')',result:rows.reduce((s,_,i)=>s+(sheet.getCell(col+(i+2)).value.result||0),0)}
+  }
+  totals.font={bold:true}
+  for(const col of ['F','G'])sheet.getColumn(col).numFmt='"₹"#,##0.00'
+  sheet.getRow(1).eachCell(c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC6E0B4'}})
+ }
  sheet.getRow(1).font={bold:true}
  sheet.addRow([])
- sheet.addRow([report.summary])
+ if(report.view!=='Purchase plan')sheet.addRow([report.summary])
  const a=document.createElement('a')
  a.download='CMOE-'+report.view+'-'+today()+'.xlsx'
  a.href=URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()]))

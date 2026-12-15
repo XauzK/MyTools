@@ -2,6 +2,23 @@ import { runTurso, isPinAuthorized } from './reminders.js'
 
 const schema = {sql: 'CREATE TABLE IF NOT EXISTS cmoe_stock_events (revision INTEGER PRIMARY KEY, payload TEXT NOT NULL)'}
 const read = {sql:'SELECT revision,payload FROM cmoe_stock_events ORDER BY revision'}
+// CMOE Sheet2 lists requirements. Seed only catalogue entries, never receipts.
+// A single statement initializes a new ledger once, even with concurrent opens.
+const starter = [
+  ['HP P1108',1500],['Canon LBP60308',1500],['Canon IR 2224',5600],
+  ['Canon LBP 2900B',1500],['Ricoh M2701',5800],['Epson L 130',2200],['Epson L 3250',2200]
+].map(([model,rate],index)=>({
+  kind:'Item',id:index+1,item:{
+    name:model+' supplies',model,category:'Printer supplies',unit:'Nos.',bin:'',
+    min:0,target:2000,estimateRate:rate*100
+  }
+}))
+const initialize={
+  sql:`INSERT INTO cmoe_stock_events(revision,payload)
+       SELECT key+1,value FROM json_each(?)
+       WHERE NOT EXISTS (SELECT 1 FROM cmoe_stock_events)`,
+  args:[JSON.stringify(starter)]
+}
 const reply = (data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
 class Invalid extends Error {}
 function requireValue(ok,message){ if(!ok) throw new Invalid(message) }
@@ -44,7 +61,13 @@ function replay(events){
     if(e.kind==='Item'){
       const previous=find(items,e.id)
       if(previous) Object.assign(previous,e.item)
-      else items.push({id:e.id,...e.item,lots:[],qty:0,value:0})
+      else {
+        // Items entered through the original form have no estimated rate.
+        // Match only the exact Sheet2 entries. An explicitly cleared rate stays null.
+        const seed=starter.find(({item})=>item.name===e.item.name &&
+          item.model===e.item.model && item.category===e.item.category && item.unit===e.item.unit)
+        items.push({id:e.id,estimateRate:seed?.item.estimateRate,...e.item,lots:[],qty:0,value:0})
+      }
     }
     if(e.kind==='Reversal') cancelled.add(e.original)
   }
@@ -81,7 +104,8 @@ function prepare(body,state,assets){
     requireValue(!old||old.unit===unit,'The unit cannot change. Create a separate item.')
     requireValue(!items.some(x=>x!==old&&x.name.toLowerCase()===name.toLowerCase()),'That item already exists.')
     const min=integer(body.min),target=integer(body.target,min)
-    return {kind,at,id:old?.id||id,item:{name,unit,category,min,target,model:text(body.model),bin:text(body.bin)}}
+    const estimateRate=body.estimateRate===null?null:body.estimateRate===undefined?old?.estimateRate:integer(body.estimateRate,0,1e10)
+    return {kind,at,id:old?.id||id,item:{name,unit,category,min,target,estimateRate,model:text(body.model),bin:text(body.bin)}}
   }
   const date=text(body.date,true)
   const today=new Date(Date.now()+19800000).toISOString().slice(0,10)
@@ -147,7 +171,7 @@ export async function onRequest({env,request}){
   if(!isPinAuthorized(request,env))return reply({error:'Check your Office PIN.'},401)
   if(!['GET','POST'].includes(request.method))return reply({error:'Unsupported method.'},405)
   try{
-    const [,records]=await runTurso(env,[schema,read])
+    const [,,records]=await runTurso(env,[schema,initialize,read])
     const events=records.map(r=>JSON.parse(r.payload))
     const state=replay(events)
     if(request.method==='GET')return reply(state)
