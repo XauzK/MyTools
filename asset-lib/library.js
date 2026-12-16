@@ -9,6 +9,15 @@ const size = bytes => bytes >= 1048576 ? (bytes/1048576).toFixed(1)+' MB' : Math
 const ext = d => d.filename.split('.').pop().toLowerCase()
 const modal = $('modal')
 const exportButton = $('exportExcel')
+let driveStatus='off'
+const driveResult=new URLSearchParams(location.search).get('drive')
+if(driveResult){
+  const message=document.createElement('p')
+  message.textContent=driveResult==='connected'?'Google Drive connected. Unlock again to continue.':
+    driveResult==='account'?'Choose the configured office Google account.': 'Drive connection incomplete. Unlock and reconnect to try again.'
+  $('gate').prepend(message)
+  history.replaceState(null,'',location.pathname)
+}
 let visibleDocs=[], exporting=false
 let token='', docs=[], filter=0, expires, objectURL='', viewer=0, limit=0, pdfTask
 
@@ -27,6 +36,9 @@ function lock(message=''){
   token=''
   clearTimeout(expires)
   docs=[]
+  driveStatus='off'
+  $('driveBar').hidden=true
+  $('driveInfo').textContent=''
   visibleDocs=[]
   exportButton.disabled=true
   exportButton.removeAttribute('title')
@@ -65,12 +77,24 @@ async function refresh(){
   do{
     const result=await api('list',{},'',after)
     if(!after) cats=result.categories || []
+    if(!after) driveStatus=result.drive || 'off'
     next.push(...result.docs)
     limit=result.limit
     after=result.docs.length===150 ? result.docs.at(-1).cursor : 0
   }while(after)
   docs=next
   render()
+}
+
+$('driveConnect').onclick=async()=>{
+  const button=$('driveConnect')
+  button.disabled=true
+  try{
+    const {url}=await api('driveConnect')
+    if(new URL(url).origin!=='https://accounts.google.com')throw new Error('Unexpected sign-in destination.')
+    location.assign(url)
+  }catch(error){$('notice').textContent=error.message}
+  finally{button.disabled=false}
 }
 
 $('gate').onsubmit=async event=>{
@@ -227,7 +251,12 @@ function render(){
   visibleDocs=items
   exportButton.disabled=exporting || !items.length
   exportButton.title='Export the current list ('+items.length+' documents)'
-  $('usage').textContent=size(docs.reduce((total,d)=>total+d.size,0))+' of '+(limit/1e9)+' GB file budget'
+  const linked=docs.filter(d=>d.driveId).length
+  $('driveBar').hidden=driveStatus==='off'
+  $('driveConnect').textContent=driveStatus==='connected'?'Reconnect Drive':'Connect Google Drive'
+  $('driveInfo').textContent=driveStatus==='connected'?'New files go to Xoffice Library on Google Drive. Open an older file to copy it.':'Use the office account to enable Drive uploads.'
+  $('usage').textContent=driveStatus==='connected'?linked+' in Drive · '+(docs.length-linked)+' in Turso only':
+    size(docs.reduce((total,d)=>total+d.size,0))+' of '+(limit/1e9)+' GB file budget'
   $('heading').innerHTML=escapeHTML(groups[filter])+'<span id="count">'+items.length+'</span>'
   const list=$('cards').classList.contains('list')
   const head=list&&items.length?'<div class="fileRow fileHead"><span>Document / File</span><span>Category</span><span>Memo / Department</span><span>Date</span><span>File type</span></div>':''
@@ -399,9 +428,31 @@ async function preview(d){
   openDialog(d.title,'<p id="details"></p><div id="preview"></div><div class="actions"><button class="primary" id="download">Download</button><button id="edit">Edit details</button><button class="danger" id="remove">Delete</button></div>',true)
   $('details').textContent=[ [d.category,d.kind,d.dept].filter(Boolean).join(' · '),[d.ref,d.issued?date(d):'',d.filename,size(d.size)].filter(Boolean).join(' · '),d.tags,d.notes ].filter(Boolean).join('\n')
   $('edit').onclick=()=>editor(d)
+  if(d.driveId){
+    $('remove').textContent='Remove from library'
+    const link=document.createElement('a')
+    link.href='https://drive.google.com/open?id='+encodeURIComponent(d.driveId)
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.textContent='Open in Drive ↗'
+    $('download').after(link)
+  }else if(driveStatus==='connected'){
+    const copy=document.createElement('button')
+    copy.textContent='Copy to Drive'
+    $('download').after(copy)
+    copy.onclick=()=>{
+      openDialog('Copy to office Drive?','<p>Save a copy of '+escapeHTML(d.filename)+' in Xoffice Library. After verification, the library will read from Drive. The original stays in Turso.</p><button id="copyNow">Copy and verify</button>')
+      $('copyNow').onclick=e=>save(e.target,()=>api('copyDrive',{},d.id))
+    }
+  }
   $('remove').onclick=()=>{
     openDialog('Delete document?','<p>Permanently delete “'+escapeHTML(d.title)+'” and the attached file? This cannot be undone.</p><div class="actions"><button id="cancel">Cancel</button><button class="danger" id="confirm">Delete permanently</button></div>')
     $('cancel').onclick=()=>preview(d)
+    if(d.driveId){
+      $('caption').textContent='Remove from library?'
+      $('detail').querySelector('p').textContent='Remove “'+d.title+'” and any Turso backup from the register? The Google Drive file will stay in place.'
+      $('confirm').textContent='Remove from library'
+    }
     $('confirm').onclick=e=>save(e.target,()=>api('delete',{},d.id))
   }
   const generation=viewer

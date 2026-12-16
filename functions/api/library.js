@@ -1,3 +1,5 @@
+import {driveSchema,officeDrive} from '../_lib/drive.js'
+
 const MB = 1024 * 1024
 const LIMIT = 3500000000
 const CHUNK = MB / 2
@@ -113,7 +115,7 @@ async function auth(request, env, db, login) {
     if (!await crypto.subtle.verify('HMAC', key, expected, encode.encode('pin/'+input.pin))) {
       fail(401, attempt.attempts===5 ? 'Incorrect PIN. Try again in ten minutes.' : 'Incorrect library PIN.')
     }
-    await db(...schema, ["DELETE FROM library_attempts WHERE client='library'"])
+    await db(...schema, ...driveSchema, ["DELETE FROM library_attempts WHERE client='library'"])
     const session = (now + 3600000) + '.' + crypto.randomUUID()
     return json({token: session + '.' + await sign('library-pin/'+session+'/'+pin)})
   }
@@ -138,7 +140,7 @@ function metadata(data) {
   return values
 }
 
-async function upload(request, db) {
+async function upload(request, db, drive) {
   const form = await request.formData()
   const fields = metadata(Object.fromEntries(form))
   const file = form.get('file')
@@ -152,6 +154,18 @@ async function upload(request, db) {
     ['SELECT title FROM library_docs WHERE digest=?',digest]
   )
   if (duplicate) fail(409,'Already saved as “'+duplicate.title+'”.')
+  if(await drive.status()==='connected'){
+    const {remote,folder}=await drive.put({id,category:fields[1],filename:file.name,digest},bytes)
+    try{
+      await db(['INSERT INTO library_drive_files VALUES (?,?,?)',id,remote,folder])
+      await db([`INSERT INTO library_docs
+        (id,title,category,dept,ref,issued,tags,kind,notes,filename,size,digest,created)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,id,...fields,file.name,file.size,digest,now])
+    }catch{
+      fail(502,'File uploaded to Drive, but its library entry could not be confirmed. Refresh and check Drive before retrying.')
+    }
+    return json({id},201)
+  }
   try {
     for (let offset=0; offset<bytes.length; offset+=CHUNK) {
       await db(['INSERT INTO library_chunks VALUES (?,?,?,?)', id, offset/CHUNK, bytes.subarray(offset,offset+CHUNK), now])
@@ -169,11 +183,12 @@ async function upload(request, db) {
   }
 }
 
-async function download(db,id) {
-  const [file] = await db(['SELECT size,digest FROM library_docs WHERE id=?',id])
+async function download(db,id,drive,copy=false) {
+  const [file] = await db(['SELECT d.id,d.filename,d.category,d.size,d.digest,f.remote FROM library_docs d LEFT JOIN library_drive_files f ON d.id=f.doc WHERE d.id=?',id])
   if (!file) fail(404,'File no longer available.')
-  const bytes = new Uint8Array(file.size)
-  for (let offset=0;offset<file.size;offset+=CHUNK) {
+  if(copy && file.remote)fail(409,'This file is already in Drive.')
+  const bytes = file.remote ? await drive.read(file.remote,file.size) : new Uint8Array(file.size)
+  for (let offset=0;!file.remote && offset<file.size;offset+=CHUNK) {
     const [part] = await db(['SELECT data FROM library_chunks WHERE doc=? AND part=?',id,offset/CHUNK])
     if (!part) fail(502,'Missing file data.')
     if (Uint8Array.fromBase64) bytes.set(Uint8Array.fromBase64(part.data),offset)
@@ -183,6 +198,12 @@ async function download(db,id) {
     }
   }
   if (await hash(bytes)!==file.digest) fail(502,'File verification failed.')
+  if(copy){
+    if(await drive.status()!=='connected')fail(409,'Connect Google Drive first.')
+    const {remote,folder}=await drive.put(file,bytes)
+    await db(['INSERT INTO library_drive_files SELECT id,?,? FROM library_docs WHERE id=?',remote,folder,id])
+    return json({id})
+  }
   return new Response(bytes,{headers:{...headers,'Content-Type':'application/octet-stream','Content-Disposition':'attachment'}})
 }
 
@@ -191,24 +212,30 @@ export async function onRequest({request,env}) {
     const url = new URL(request.url)
     const action = url.searchParams.get('action')
     const id = url.searchParams.get('id')
+    if(request.method==='GET' && url.searchParams.has('state')){
+      return await officeDrive(env,database(env)).callback(request)
+    }
     if (request.method!=='POST') fail(405,'Use POST.')
     if (request.headers.get('Origin')!==url.origin) fail(403,'Open the library from this site.')
     if (Number(request.headers.get('Content-Length')) > (action==='upload'?11*MB:16384)) fail(413,'Request too large.')
     const db = database(env)
     const login = await auth(request,env,db,action==='login')
     if (login) return login
-    if (action==='upload') return await upload(request,db)
+    const drive=officeDrive(env,db)
+    if (action==='driveConnect') return await drive.start(url.origin)
+    if (action==='upload') return await upload(request,db,drive)
     if (action==='category') return await manageCategory(request,db)
     if (action==='list') {
       const after = Number(url.searchParams.get('after')||0)
       const categories = after ? undefined : (await db(['SELECT name FROM library_categories ORDER BY rowid'])).map(row=>row.name)
-      const docs = await db([`SELECT d.rowid AS cursor,id,title,COALESCE(c.name,d.category) AS category,dept,ref,issued,tags,kind,notes,filename,size,fav,created
+      const docs = await db([`SELECT d.rowid AS cursor,id,title,COALESCE(c.name,d.category) AS category,dept,ref,issued,tags,kind,notes,filename,size,fav,created, f.remote AS driveId
         FROM library_docs d LEFT JOIN library_categories c ON c.name=d.category
+        LEFT JOIN library_drive_files f ON f.doc=d.id
         WHERE d.rowid>? ORDER BY d.rowid LIMIT 150`, after])
-      return json({docs,categories,limit:LIMIT})
+      return json({docs,categories,limit:LIMIT,drive:after?undefined:await drive.status()})
     }
     if (!/^[a-f0-9-]{36}$/.test(id||'')) fail(400,'Invalid document.')
-    if (action==='file') return await download(db,id)
+    if (action==='file' || action==='copyDrive') return await download(db,id,drive,action==='copyDrive')
     let stmt
     if (action==='edit') stmt=['UPDATE library_docs SET title=?,category=?,dept=?,ref=?,issued=?,tags=?,kind=?,notes=? WHERE id=? RETURNING id',...metadata(await request.json()),id]
     if (action==='favourite') stmt=['UPDATE library_docs SET fav=? WHERE id=? RETURNING id',(await request.json()).fav?1:0,id]
