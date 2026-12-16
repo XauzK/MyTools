@@ -147,5 +147,8 @@ export function officeDrive(env,db){
     const row=await config()
     return row?'connected':configured?'ready':'off'
   }
-  return {start,callback,put,read,status}
+  async function account(){
+    return await client() ? email : null
+  }
+  return {start,callback,put,read,status,account}
 }

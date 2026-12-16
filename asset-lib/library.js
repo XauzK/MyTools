@@ -38,6 +38,7 @@ function lock(message=''){
   docs=[]
   driveStatus='off'
   $('driveBar').hidden=true
+  $('driveLabel').textContent=''
   $('driveInfo').textContent=''
   visibleDocs=[]
   exportButton.disabled=true
@@ -77,7 +78,10 @@ async function refresh(){
   do{
     const result=await api('list',{},'',after)
     if(!after) cats=result.categories || []
-    if(!after) driveStatus=result.drive || 'off'
+    if(!after && driveStatus!==(result.drive || 'off')){
+      driveStatus=result.drive || 'off'
+      showDriveStatus()
+    }
     next.push(...result.docs)
     limit=result.limit
     after=result.docs.length===150 ? result.docs.at(-1).cursor : 0
@@ -86,14 +90,43 @@ async function refresh(){
   render()
 }
 
-$('driveConnect').onclick=async()=>{
-  const button=$('driveConnect')
+async function showDriveStatus(){
+  const session=token
+  const display=(state,label,info)=>{
+    if(!session || session!==token)return
+    $('driveBar').dataset.state=state
+    $('driveLabel').textContent=label
+    $('driveInfo').textContent=info
+  }
+  if(driveStatus!=='connected')return display('ready','Google Drive','Connect in Settings')
+  display('checking','Google Drive','Checking connection…')
+  try{
+    const {email}=await api('driveAccount')
+    if(!email)throw new Error()
+    display('connected','Google Drive connected',email)
+  }catch{
+    display('error','Google Drive needs attention','Open Settings to check the connection.')
+  }
+}
+
+$('driveSettings').onclick=()=>{
+  const linked=driveStatus==='connected'
+  const label=linked?'Reconnect Drive':'Connect Google Drive'
+  openDialog('Settings','<h3>Google Drive</h3><p id="storageDescription"></p><button id="driveConnect">'+label+'</button>')
+  $('storageDescription').textContent=$('driveBar').dataset.state==='error'?
+    'Could not verify Drive access. Check the office folder and reconnect if needed.':
+    linked?'New files go to Xoffice Library on Google Drive. Open an older file to copy it.':'Connect the office account to enable Drive uploads.'
+  $('driveConnect').onclick=connectDrive
+}
+
+async function connectDrive(event){
+  const button=event.currentTarget
   button.disabled=true
   try{
     const {url}=await api('driveConnect')
     if(new URL(url).origin!=='https://accounts.google.com')throw new Error('Unexpected sign-in destination.')
     location.assign(url)
-  }catch(error){$('notice').textContent=error.message}
+  }catch(error){if(modal.open && button.isConnected)$('problem').textContent=error.message}
   finally{button.disabled=false}
 }
 
@@ -253,8 +286,6 @@ function render(){
   exportButton.title='Export the current list ('+items.length+' documents)'
   const linked=docs.filter(d=>d.driveId).length
   $('driveBar').hidden=driveStatus==='off'
-  $('driveConnect').textContent=driveStatus==='connected'?'Reconnect Drive':'Connect Google Drive'
-  $('driveInfo').textContent=driveStatus==='connected'?'New files go to Xoffice Library on Google Drive. Open an older file to copy it.':'Use the office account to enable Drive uploads.'
   $('usage').textContent=driveStatus==='connected'?linked+' in Drive · '+(docs.length-linked)+' in Turso only':
     size(docs.reduce((total,d)=>total+d.size,0))+' of '+(limit/1e9)+' GB file budget'
   $('heading').innerHTML=escapeHTML(groups[filter])+'<span id="count">'+items.length+'</span>'

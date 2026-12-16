@@ -118,6 +118,14 @@ button:disabled{opacity:.55;cursor:wait}
 #empty p{font-size:14px}
 #empty button{margin-top:18px}
 #usage{white-space:nowrap}
+#driveBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:12px 14px;background:#111216;border:1px solid var(--line);border-radius:14px}
+#driveSummary{display:grid;gap:4px;min-width:0;padding-left:18px;position:relative;font-size:13px}
+#driveSummary:before{content:"";position:absolute;top:5px;left:0;width:8px;height:8px;border-radius:50%;background:var(--dim)}
+#driveBar[data-state="connected"] #driveSummary:before{background:var(--lime);box-shadow:0 0 0 4px #c8ff5714}
+#driveBar[data-state="error"] #driveSummary:before{background:#ffbe70}
+#driveInfo{color:var(--dim);overflow-wrap:anywhere}
+#driveSettings{display:flex;align-items:center;gap:7px;padding:9px 12px}
+#driveSettings svg{width:16px;height:16px}
 #exportExcel{color:var(--lime)}
 #exportExcel:disabled{opacity:.5;cursor:default}
 #details{white-space:pre-line;overflow-wrap:anywhere}
@@ -150,8 +158,9 @@ aside button{flex:none}
     <p id="usage"></p>
   </div>
   <div role="alert" id="notice"></div>
-  <div id="driveBar" class="actions" hidden style="margin-bottom:18px">
-    <button id="driveConnect">Connect Google Drive</button><p id="driveInfo"></p>
+  <div id="driveBar" hidden>
+    <div id="driveSummary" role="status"><strong id="driveLabel"></strong><span id="driveInfo"></span></div>
+    <button id="driveSettings" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Settings</button>
   </div>
   <div class="layout">
     <aside id="side"></aside>
@@ -172,5 +181,5 @@ aside button{flex:none}
   <div role="alert" id="problem"></div>
 </dialog>
 <script defer src="asset-lib/exceljs.min.js"></script>
-<script defer src="asset-lib/library.js"></script>
+<script defer src="asset-lib/library.js?v=drive-settings"></script>
 </body></html>

@@ -222,6 +222,7 @@ export async function onRequest({request,env}) {
     const login = await auth(request,env,db,action==='login')
     if (login) return login
     const drive=officeDrive(env,db)
+    if (action==='driveAccount') return json({email:await drive.account()})
     if (action==='driveConnect') return await drive.start(url.origin)
     if (action==='upload') return await upload(request,db,drive)
     if (action==='category') return await manageCategory(request,db)
