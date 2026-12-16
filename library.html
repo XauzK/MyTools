@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office Library · Ka Hmanruate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@700;800&display=swap">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c8ff57;--line:#ffffff1e;--dim:#aaaeb9;--mono:'JetBrains Mono',Consolas,monospace;--title:Unbounded,'Arial Black',sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 74% 0,#1b251340,transparent 42%),#070709;color:#f4f3ed;font:14px Inter,system-ui,sans-serif;min-height:100vh}
+header,.row,nav,.bar,.tools,.cardfoot,.find{display:flex;align-items:center;gap:12px}
+header,.row,.cardfoot,.bar{justify-content:space-between}
+header{padding:14px 4%;border-bottom:1px solid var(--line);background:#070709}
+a,button,select{color:inherit;text-decoration:none;cursor:pointer}
+button,select,.home{font:600 12px var(--mono);background:#141518;border:1px solid var(--line);border-radius:30px;padding:11px 16px}
+button:hover,select:hover,.home:hover,.card:hover{border-color:var(--lime)}
+.logo{font:700 15px var(--title)}
+.logo b{display:inline-block;width:34px;line-height:34px;background:var(--lime);border-radius:8px;color:black;text-align:center;margin-right:8px}
+main{width:min(92%,1320px);margin:36px auto}
+small,.label{font:11px var(--mono);text-transform:uppercase;letter-spacing:.13em;color:var(--lime)}
+h1{font:800 clamp(30px,4vw,52px)/1.14 var(--title);margin:9px 0 0;letter-spacing:-.05em}
+em{color:var(--lime);font-style:normal}
+.primary{background:var(--lime);color:#080a06;padding:14px 20px;font-size:13px}
+.primary:hover{background:#dcff99}
+.bar{margin:26px 0;gap:16px}
+.find{border-radius:13px;background:#101115;border:1px solid var(--line);padding:15px 18px;flex:1;min-width:0;color:var(--dim)}
+.find:focus-within{border-color:var(--lime)}
+input{background:none;border:0;outline:none;font:inherit;color:white;width:100%;min-width:0}
+input::placeholder{color:#9b9da7}
+svg{width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.7}
+kbd{border:1px solid #393b41;padding:2px 7px;border-radius:5px}
+.layout{display:grid;grid-template-columns:215px 1fr;gap:36px}
+aside button{display:flex;align-items:center;text-align:left;gap:11px;width:100%;background:none;border:1px solid transparent;font:500 14px Inter,system-ui,sans-serif;border-radius:10px;padding:11px;color:#c4c5cc}
+aside button span{margin-left:auto;font:12px var(--mono)}
+.active{background:#c8ff5714;color:var(--lime);border-color:#c8ff5730}
+.label{color:var(--dim);margin:23px 0 10px;border-top:1px solid var(--line);padding:22px 10px 3px}
+i{background:var(--tone);width:9px;height:9px;border-radius:3px;margin:0 4px}
+h2{font-size:19px;margin:0;letter-spacing:-.03em}
+#count{color:var(--dim);font:12px var(--mono);margin-left:8px}
+.tools{gap:5px}
+.tools button{padding:8px;border-radius:9px}
+select{border-radius:9px;padding:9px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:17px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#111216;position:relative;cursor:pointer;transition:border-color .18s}
+.cover{height:144px;overflow:hidden;position:relative;background:radial-gradient(circle,#ffffff16 1px,transparent 1px) 0 0/13px 13px,color-mix(in srgb,var(--tone) 14%,#111216)}
+.sheet{background:#f7f5ef;color:#252729;width:142px;height:190px;margin:18px auto 0;box-shadow:0 4px 20px #0005;padding:15px 13px;text-align:center;font:700 6px Georgia;line-height:1.45;border-top:4px solid var(--tone)}
+.sheet:after,.sheet:before{content:"";display:block}
+.sheet:before{border:2px double #525865;border-radius:50%;width:10px;height:10px;margin:0 auto 5px}
+.sheet:after{margin-top:8px;height:75px;background:repeating-linear-gradient(#ababab 0 1px,transparent 1px 5px);clip-path:polygon(0 0,100% 0,100% 25%,60% 25%,60% 32%,0 32%,0 40%,100% 40%,100% 100%,0 100%)}
+.sheet strong{display:block;text-decoration:underline;margin-top:9px;font-size:7px}
+.star{position:absolute;right:11px;top:11px;background:#0b0c10cb;border-radius:50%;padding:7px;color:#ddd}
+.star.on svg{fill:var(--lime);color:var(--lime)}
+.info{padding:16px}
+.info small{color:var(--tone);font-size:10px}
+h3{font-size:16px;margin:8px 0;letter-spacing:-.02em}
+p,.cardfoot{color:var(--dim);font-size:12px;margin:0;line-height:1.6}
+.cardfoot{font:11px var(--mono);margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+#cards.list{grid-template-columns:1fr;gap:9px}
+.list .cover{width:85px;height:100px;flex:none}
+.list .sheet{zoom:.5}
+.list .card{display:flex;align-items:center}
+.list .info{flex:1;padding:9px 55px 9px 16px}
+.list .cardfoot{border:none;margin:4px 0 0;padding:0}
+.list h3{margin:3px 0}
+dialog{width:min(92%,480px);border:1px solid #393c44;background:#131419;border-radius:18px;padding:24px;color:white}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+dialog p{margin:16px 0;font-size:14px}
+dialog .sheet{zoom:1.9}
+dialog .cover{height:345px;margin:16px 0}
+dialog .row button{padding:6px 11px}
+.drop{padding:38px 10px;text-align:center;border:1px dashed #c8ff5777;color:var(--lime);border-radius:12px;margin:22px 0}
+@media(max-width:1100px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{gap:20px;grid-template-columns:190px 1fr}}
+@media(max-width:800px){.layout{display:block}aside{display:flex;overflow:auto;gap:6px;padding-bottom:12px;margin-bottom:12px}aside button{white-space:nowrap;background:#141518}aside .label,aside p,kbd{display:none}.row,.bar{flex-wrap:wrap}.bar{margin:18px 0}.find{flex-basis:100%}.logo{font-size:11px}.home{font-size:11px;padding:10px}main{margin-top:22px}h2{font-size:16px}}
+@media(max-width:560px){#cards{grid-template-columns:1fr}.primary{padding:10px 14px}.list .cover{display:none}.tools select{max-width:115px}.list .cardfoot{flex-wrap:wrap}.sheet{margin-top:13px}dialog .sheet{zoom:1.5}}
+
+[hidden]{display:none!important}
+#gate{max-width:460px;margin:11vh auto;padding:30px;border:1px solid var(--line);border-radius:18px;background:#111216}
+#gate h1{font-size:clamp(24px,5vw,34px)}
+#gate p{margin:18px 0}
+#gate button{width:100%;margin-top:20px}
+form label{display:block;font-size:13px;color:#d8d9df}
+form input,textarea{display:block;width:100%;padding:12px;border-radius:9px;border:1px solid #37393f;background:#090a0d;color:white;margin-top:7px;font:14px Inter,system-ui,sans-serif;min-width:0}
+form input:focus,textarea:focus,.drop:focus-within{outline:2px solid var(--lime)}
+.drop{display:block;position:relative;cursor:pointer;padding:24px 10px;overflow-wrap:anywhere}
+.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer;margin:0}
+.drop p{margin:6px 0 0;font-size:12px}
+.drop:hover{background:#c8ff5710}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}
+.wide{grid-column:1/-1}
+dialog{width:min(94%,600px)}
+dialog.viewer{width:min(94%,900px)}
+.paper,dialog img{display:block;border:0;width:100%;height:53vh;object-fit:contain;background:#090a0d;margin:16px 0;border-radius:10px;overflow:auto}
+.paper canvas{display:block;width:100%}
+.paper canvas.large{width:180%}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.danger,[role=alert]{color:#ffaaa2}
+[role=alert]:not(:empty){margin:12px 0}
+button:disabled{opacity:.55;cursor:wait}
+.sheet,.card,.info,section,aside,.layout>*{min-width:0;overflow-wrap:anywhere}
+.sheet{overflow:hidden}
+#empty{grid-column:1/-1;border:1px dashed #ffffff30;border-radius:15px;padding:65px 15px;text-align:center;background:#111216}
+#empty svg{width:38px;height:38px;color:var(--lime)}
+#empty p{font-size:14px}
+#empty button{margin-top:18px}
+#usage{white-space:nowrap}
+#details{white-space:pre-line;overflow-wrap:anywhere}
+#lock{padding:9px 14px}
+#heading{overflow-wrap:anywhere}
+#count{letter-spacing:0}
+aside button{flex:none}
+@media(max-width:800px){aside button{width:auto}.layout section>.row{gap:8px}.bar{gap:10px}}
+@media(max-width:560px){.fields{grid-template-columns:1fr}.row{flex-wrap:wrap}.logo b{margin-right:3px;width:29px;line-height:29px}.home{padding:8px}.tools{flex-wrap:wrap}.list .info{padding-left:12px}#gate{padding:20px}dialog{padding:16px}}
+</style></head>
+<body>
+<header><a class="logo" href="index.html"><b>X</b> Ka Hmanruate:</a><a class="home" href="index.html">← Back to Home</a></header>
+<main>
+<form id="gate" method="post">
+  <small>Office tools &nbsp; / &nbsp; Private access</small>
+  <h1>Office Library<em>.</em></h1>
+  <p>Enter your library password to view your personal collection.</p>
+  <label>Library password<input required id="password" type="password" autocomplete="current-password" maxlength="512"></label>
+  <div id="loginError" role="alert"></div>
+  <button class="primary">Unlock library →</button>
+</form>
+<div id="library" hidden>
+  <div class="row">
+    <div><small>Office tools &nbsp; / &nbsp; Personal collection</small><h1>Office Library<em>.</em></h1></div>
+    <div class="actions"><button id="lock">Lock</button><button class="primary" id="upload">＋ Upload Document</button></div>
+  </div>
+  <div class="bar">
+    <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="Search documents" placeholder="Search by title, memo number, department or tag…"><kbd>/</kbd></label>
+    <p id="usage"></p>
+  </div>
+  <div role="alert" id="notice"></div>
+  <div class="layout">
+    <aside id="side"></aside>
+    <section>
+      <div class="row"><h2 id="heading"></h2><div class="tools">
+        <select id="order" aria-label="Sort"><option>Newest first</option><option>Oldest first</option><option>Title A–Z</option><option>Recently added</option></select>
+        <button id="grid" class="active" aria-label="Grid view"></button><button id="list" aria-label="List view"></button>
+      </div></div>
+      <div id="cards"></div>
+    </section>
+  </div>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="caption">
+  <div class="row"><h2 id="caption"></h2><button id="close" aria-label="Close">✕</button></div>
+  <div id="detail"></div>
+  <div role="alert" id="problem"></div>
+</dialog>
+<script src="asset-lib/library.js"></script>
+</body></html>

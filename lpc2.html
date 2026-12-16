@@ -6,88 +6,102 @@
     <title>LPC 2.0 — Smart Excel Generator</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Unbounded:wght@700;800&amp;display=swap">
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #e9ecef; display: flex; height: 100vh; }
-
-        .left-panel { width: 50%; padding: 20px 24px; overflow-y: auto; background: #fff; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 10; }
-        .right-panel { width: 50%; padding: 20px; overflow-y: auto; background: #525659; }
-
-        .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-        .top-bar h2 { margin: 0; color: #2c3e50; font-size: 21px; font-weight: bold; }
-        .badge-v2 { display: inline-block; background: #0f766e; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 99px; vertical-align: middle; margin-left: 4px; }
-        .top-links { display: flex; gap: 6px; }
-        .nav-pill { text-decoration: none; font-size: 12px; font-weight: bold; padding: 6px 10px; border-radius: 5px; border: 1px solid #cbd5e1; color: #334155; background: #f8fafc; transition: 0.15s; }
-        .nav-pill:hover { background: #e2e8f0; }
-
-        .excel-hub { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 18px; }
-        .dropzone {
-            border: 2px dashed #38bdf8; background: #f0f9ff; border-radius: 8px;
-            padding: 14px 12px; text-align: center; cursor: pointer; transition: 0.2s;
+        body { margin: 0; font-family: Arial, sans-serif; }
+        @media screen {
+            :root {
+                --lime: #c8ff57;
+                --line: #ffffff20;
+                --mono: 'JetBrains Mono', Consolas, monospace;
+                --title: Unbounded, 'Arial Black', sans-serif;
+            }
+            body {
+                background: radial-gradient(ellipse at 75% 0%, #17201066, transparent 40%), #070709;
+                display: grid;
+                grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+                grid-template-rows: auto auto minmax(0, 1fr);
+                height: 100dvh;
+                gap: 20px;
+                padding: 0 4% 22px;
+            }
+            header, .controls, .left-panel, .summary {
+                color-scheme: dark;
+                color: #f2efe9;
+                font: 14px Inter, system-ui, sans-serif;
+            }
+            header, .controls, .button-group, a, .emp-row, h3 {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            header, .controls { grid-column: 1 / -1; }
+            header { padding: 14px 4vw; margin: 0 -4vw; border-bottom: 1px solid var(--line); background: #070709; }
+            a { text-decoration: none; color: inherit; font: 700 15px var(--title); }
+            a b { background: var(--lime); color: black; border-radius: 8px; width: 34px; text-align: center; line-height: 34px; }
+            .controls, .button-group { flex-wrap: wrap; }
+            small { font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+            .controls h1 { font: 800 clamp(26px, 3vw, 42px)/1.2 var(--title); margin: 6px 0 0; letter-spacing: -.04em; }
+            .controls span, #sumNet, .emp-pay, .dropzone-title { color: var(--lime); }
+            button, .home, .jump {
+                border: 1px solid var(--line); background: #ffffff06; color: inherit;
+                font: 600 12px var(--mono); border-radius: 24px; padding: 11px 16px; cursor: pointer;
+            }
+            .btn-mini, .recalc-btn { padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+            button:hover, .home:hover, .jump:hover { border-color: var(--lime); color: var(--lime); }
+            .btn-pdf { background: var(--lime); color: #070709; }
+            .btn-pdf:hover { background: #dcff92; color: black; }
+            .jump { display: none; }
+            .left-panel, .right-panel {
+                overflow: auto; scrollbar-color: #46494f transparent; scrollbar-width: thin;
+                border: 1px solid var(--line); border-radius: 18px; background: #101115;
+                padding: clamp(14px, 1.6vw, 26px);
+            }
+            .right-panel { background: #191b20; }
+            .summary { display: flex; margin-bottom: 20px; }
+            .summary div { flex: 1; color: #bfc3cb; font-size: 12px; min-width: 0; }
+            .summary div + div { border-left: 1px solid var(--line); padding-left: 4%; }
+            .summary strong { display: block; font: 600 clamp(15px, 1.45vw, 23px) var(--mono); color: white; margin-top: 5px; overflow-wrap: anywhere; }
+            .dropzone { width: 100%; padding: 20px 8px; border: 1px dashed #c8ff5780; background: #c8ff5708; border-radius: 12px; }
+            .dropzone:hover, .dropzone.dragover { background: #c8ff5715; border-color: var(--lime); }
+            .dropzone-title { font: 700 14px Inter, sans-serif; }
+            .dropzone-sub, .emp-sub { display: block; font: 12px Inter, sans-serif; color: #aeb4c0; margin-top: 6px; }
+            .excel-meta, .excel-check-bar, .search-results { display: none; margin-top: 12px; font-size: 12px; overflow-wrap: anywhere; }
+            .excel-meta.visible, .excel-check-bar.visible { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--lime); }
+            .search-results.visible { display: block; max-height: 195px; overflow: auto; }
+            .emp-row { padding: 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+            .emp-row:hover, .emp-row.selected { background: #c8ff5712; }
+            .emp-pay { text-align: right; white-space: nowrap; }
+            .emp-name, .emp-pay { font-weight: 600; }
+            h3 { margin: 24px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 16px; }
+            h3 b { color: var(--lime); font: 12px var(--mono); margin-right: 8px; }
+            .grid, .search-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+            .search-controls { grid-template-columns: 1.5fr 1fr; margin-top: 14px; }
+            label { display: block; margin-bottom: 6px; font-size: 12px; color: #bfc3cb; }
+            input, select { min-width: 0; width: 100%; background: #090a0d; color: white; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 14px Inter, sans-serif; }
+            input::placeholder { color: #9296a2; }
+            :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+            @media (max-width: 1100px) {
+                body { display: block; height: auto; }
+                header { margin: 0 -4.35%; padding: 14px 4%; }
+                .controls, .right-panel { margin-top: 18px; }
+                .controls { margin-bottom: 18px; }
+                .jump { display: inline-block; }
+                .left-panel .jump { margin-top: 18px; }
+                .right-panel #preview-container { min-width: 620px; }
+            }
+            @media (max-width: 600px) {
+                a { font-size: 11px; gap: 5px; }
+                .home, .btn, .jump { font-size: 11px; padding: 10px; }
+                .button-group { gap: 6px; }
+                .grid, .search-controls { grid-template-columns: 1fr; }
+                input, select { font-size: 16px; }
+                .summary strong { font-size: 13px; }
+                h3 { flex-wrap: wrap; }
+            }
         }
-        .dropzone.dragover { background: #e0f2fe; border-color: #0284c7; }
-        .dropzone-title { font-weight: bold; font-size: 13px; color: #0369a1; }
-        .dropzone-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
-        .excel-meta { display: none; margin-top: 10px; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #0f172a; background: #dcfce7; border: 1px solid #86efac; padding: 7px 10px; border-radius: 6px; flex-wrap: wrap; }
-        .excel-meta.visible { display: flex; }
-        .btn-mini { padding: 4px 8px; font-size: 11px; font-weight: bold; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; color: #334155; cursor: pointer; }
-        .btn-mini:hover { background: #f1f5f9; }
-
-        .search-controls { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; margin-top: 12px; }
-        .search-results {
-            margin-top: 10px; max-height: 195px; overflow-y: auto;
-            border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;
-            display: none;
-        }
-        .search-results.visible { display: block; }
-        .emp-row {
-            padding: 8px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            transition: background 0.15s;
-        }
-        .emp-row:last-child { border-bottom: none; }
-        .emp-row:hover { background: #eff6ff; }
-        .emp-row.selected { background: #dbeafe; border-left: 3px solid #2563eb; }
-        .emp-name { font-weight: bold; font-size: 13px; color: #1e293b; }
-        .emp-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
-        .emp-pay { text-align: right; font-size: 11px; color: #0f766e; font-weight: bold; white-space: nowrap; }
-
-        .excel-check-bar {
-            display: none; margin-top: 10px; padding: 7px 10px; border-radius: 6px;
-            background: #fefce8; border: 1px solid #fde047; font-size: 11px; color: #713f12;
-            justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-        }
-        .excel-check-bar.visible { display: flex; }
-
-        h3 {
-            padding: 9px 14px; font-size: 14px; margin-top: 20px; margin-bottom: 12px;
-            border-radius: 5px; color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        .cat-1 { background-color: #3498db; }
-        .cat-2 { background-color: #2ecc71; }
-        .cat-3 { background-color: #e74c3c; }
-        .cat-4 { background-color: #9b59b6; }
-        .recalc-btn {
-            background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5);
-            color: #fff; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; cursor: pointer;
-        }
-        .recalc-btn:hover { background: rgba(255,255,255,0.34); }
-
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 12px; padding: 0 4px; }
-        .form-group { display: flex; flex-direction: column; }
-        label { font-weight: bold; margin-bottom: 4px; font-size: 12px; color: #333; }
-        input, select { padding: 7px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; outline: none; }
-        input:focus, select:focus { border-color: #007bff; }
-
-        .button-group { display: flex; gap: 10px; margin-top: 24px; margin-bottom: 20px; padding: 0 4px; }
-        .btn { flex: 1; padding: 12px 5px; border: none; font-size: 13px; font-weight: bold; cursor: pointer; border-radius: 4px; color: white; transition: 0.2s; text-align: center; }
-        .btn-print { background: #28a745; }
-        .btn-print:hover { background: #218838; }
-        .btn-print-back { background: #17a2b8; }
-        .btn-print-back:hover { background: #138496; }
-        .btn-pdf { background: #d9534f; }
-        .btn-pdf:hover { background: #c9302c; }
 
         #preview-container {
             background: white; padding: 25px 30px; width: 100%; max-width: 750px; margin: 0 auto;
@@ -124,14 +138,9 @@
 
         #backside-container { display: none; }
 
-        @media (max-width: 980px) {
-            body { display: block; height: auto; }
-            .left-panel, .right-panel { width: 100%; height: auto; }
-        }
-
         @media print {
             body { display: block; overflow: auto; background: white; height: auto; }
-            .left-panel { display: none !important; }
+            header, .controls, .summary, .left-panel { display: none !important; }
             .right-panel { width: 100%; padding: 0; background: white; display: block; overflow: visible; }
             @page { size: A4; margin: 10mm; }
 
@@ -146,21 +155,26 @@
 </head>
 <body>
 
-    <div class="left-panel">
-        <div class="top-bar">
-            <h2>LPC Generator <span class="badge-v2">2.0 EXCEL</span></h2>
-            <div class="top-links">
-                <a href="index.html" class="nav-pill">Home</a>
-                <a href="LPC.html" class="nav-pill">LPC 1.0</a>
-            </div>
+    <header>
+        <a href="index.html"><b>X</b> Ka Hmanruate:</a>
+        <a class="home" href="index.html">← Back to Home</a>
+    </header>
+    <div class="controls" id="actions">
+        <div><small>Office tools &nbsp; / &nbsp; 02</small><h1>LPC 2.0<span>.</span></h1></div>
+        <div class="button-group">
+            <a class="jump" href="#preview">Preview ↓</a>
+            <button class="btn" onclick="printFront()">Print Front</button>
+            <button class="btn" onclick="printBack()">Print Back</button>
+            <button class="btn btn-pdf" onclick="generatePDF()">Save as PDF</button>
         </div>
-
+    </div>
+    <div class="left-panel">
         <div class="excel-hub">
             <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none;">
-            <div class="dropzone" id="dropzone" onclick="document.getElementById('excelInput').click()">
-                <div class="dropzone-title">📂 Pay Bill Excel / CSV File Upload Rawh</div>
-                <div class="dropzone-sub">Click or drag &amp; drop (.xlsx, .xls, .csv) — Multi-section &amp; multi-sheet support</div>
-            </div>
+            <button type="button" class="dropzone" id="dropzone" onclick="document.getElementById('excelInput').click()">
+                <span class="dropzone-title">↑ &nbsp; Pay Bill Excel / CSV File Upload Rawh</span>
+                <span class="dropzone-sub">Click or drop a file here · XLSX, XLS or CSV</span>
+            </button>
 
             <div class="excel-meta" id="excelMeta">
                 <span id="excelSummaryText"></span>
@@ -168,7 +182,7 @@
             </div>
 
             <div class="search-controls">
-                <input type="text" id="empSearch" placeholder="🔍 Hming search rawh (e.g. Lucy, Sang...)" oninput="filterEmployees()">
+                <input type="text" id="empSearch" placeholder="Hming search rawh…" oninput="filterEmployees()">
                 <select id="sectionFilter" onchange="filterEmployees()">
                     <option value="">All Sections</option>
                 </select>
@@ -182,13 +196,13 @@
             </div>
         </div>
 
-        <h3 class="cat-1">1. Employee Details</h3>
+        <h3 class="cat-1"><span><b>01</b>Employee Details</span></h3>
         <div class="grid">
-            <div class="form-group"><label>Name</label><input type="text" id="name" oninput="calculate()"></div>
-            <div class="form-group"><label>Designation</label><input type="text" id="designation" oninput="calculate()"></div>
-            <div class="form-group"><label>Audit No</label><input type="text" id="auditNo" placeholder="Enter Audit No (if any)" oninput="calculate()"></div>
+            <div class="form-group"><label for="name">Name</label><input type="text" id="name" oninput="calculate()"></div>
+            <div class="form-group"><label for="designation">Designation</label><input type="text" id="designation" oninput="calculate()"></div>
+            <div class="form-group"><label for="auditNo">Audit No</label><input type="text" id="auditNo" placeholder="Enter Audit No (if any)" oninput="calculate()"></div>
             <div class="form-group">
-                <label>Paid Upto (Month)</label>
+                <label for="month">Paid Upto (Month)</label>
                 <select id="month" onchange="calculate()">
                     <option value="January">January</option><option value="February">February</option>
                     <option value="March">March</option><option value="April">April</option>
@@ -198,11 +212,11 @@
                     <option value="November">November</option><option value="December">December</option>
                 </select>
             </div>
-            <div class="form-group"><label>Paid Upto (Year)</label><input type="number" id="year" value="2026" oninput="calculate()"></div>
-            <div class="form-group"><label>Level</label><input type="text" id="level" placeholder="e.g. 6" oninput="calculate()"></div>
-            <div class="form-group"><label>Basic Pay</label><input type="number" id="basicPay" value="0" oninput="onDriverChange()"></div>
+            <div class="form-group"><label for="year">Paid Upto (Year)</label><input type="number" id="year" value="2026" oninput="calculate()"></div>
+            <div class="form-group"><label for="level">Level</label><input type="text" id="level" placeholder="e.g. 6" oninput="calculate()"></div>
+            <div class="form-group"><label for="basicPay">Basic Pay</label><input type="number" id="basicPay" value="0" oninput="onDriverChange()"></div>
             <div class="form-group">
-                <label>Pay Head</label>
+                <label for="payHeadInput">Pay Head</label>
                 <select id="payHeadInput" onchange="calculate()">
                     <option value="" selected>-- Select Pay Head --</option>
                     <option value="DIR (S)">DIR (S)</option>
@@ -224,78 +238,79 @@
         </div>
 
         <h3 class="cat-2">
-            <span>2. Settings &amp; Allowances</span>
+            <span><b>02</b>Settings &amp; Allowances</span>
             <button type="button" class="recalc-btn" onclick="onDriverChange()" title="Recalculate DA, NPA, HRA, NPS from Basic &amp; %">Auto-Calc %</button>
         </h3>
         <div class="grid">
             <div class="form-group">
-                <label>Is a Doctor? (For NPA)</label>
+                <label for="isDoc">Is a Doctor? (For NPA)</label>
                 <select id="isDoc" onchange="onDriverChange()">
                     <option value="No">Normal (No NPA)</option>
                     <option value="Yes">Doctor (20% NPA)</option>
                 </select>
             </div>
-            <div class="form-group"><label>DA Percentage (%)</label><input type="number" id="daPerc" value="46" oninput="onDriverChange()"></div>
+            <div class="form-group"><label for="daPerc">DA Percentage (%)</label><input type="number" id="daPerc" value="46" oninput="onDriverChange()"></div>
             <div class="form-group">
-                <label>HRA Eligible?</label>
+                <label for="hraEligible">HRA Eligible?</label>
                 <select id="hraEligible" onchange="onDriverChange()">
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
                 </select>
             </div>
-            <div class="form-group"><label>HRA Percentage (%)</label><input type="number" id="hraPerc" value="9" oninput="onDriverChange()"></div>
-            <div class="form-group"><label>NPA Amount</label><input type="number" id="npaAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>DA Amount</label><input type="number" id="daAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>SCA</label><input type="number" id="sca" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>HRA Amount</label><input type="number" id="hraAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>Washing Allowance (WA)</label><input type="number" id="washAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>PP</label><input type="number" id="pp" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>Uniform Allowance (UA)</label><input type="number" id="uniformAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>Nursing Allowance (NA)</label><input type="number" id="nursingAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>FA / FPA</label><input type="number" id="faFpa" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>CHA</label><input type="number" id="cha" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>Pay Arrear</label><input type="number" id="payArrear" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="hraPerc">HRA Percentage (%)</label><input type="number" id="hraPerc" value="9" oninput="onDriverChange()"></div>
+            <div class="form-group"><label for="npaAmt">NPA Amount</label><input type="number" id="npaAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="daAmt">DA Amount</label><input type="number" id="daAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="sca">SCA</label><input type="number" id="sca" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="hraAmt">HRA Amount</label><input type="number" id="hraAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="washAmt">Washing Allowance (WA)</label><input type="number" id="washAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="pp">PP</label><input type="number" id="pp" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="uniformAmt">Uniform Allowance (UA)</label><input type="number" id="uniformAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="nursingAmt">Nursing Allowance (NA)</label><input type="number" id="nursingAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="faFpa">FA / FPA</label><input type="number" id="faFpa" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="cha">CHA</label><input type="number" id="cha" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="payArrear">Pay Arrear</label><input type="number" id="payArrear" value="0" oninput="calculate()"></div>
         </div>
 
-        <h3 class="cat-3">3. Deductions</h3>
+        <h3 class="cat-3"><span><b>03</b>Deductions</span></h3>
         <div class="grid">
             <div class="form-group">
-                <label>Pension Type</label>
+                <label for="pensionType">Pension Type</label>
                 <select id="pensionType" onchange="onDriverChange()">
                     <option value="NPS">NPS</option>
                     <option value="GPF">GPF</option>
                 </select>
             </div>
-            <div class="form-group"><label>GPF Subscription</label><input type="number" id="gpfSub" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>Impound DA (GPF Imp.)</label><input type="number" id="impoundDa" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>GPF Advance / Rec</label><input type="number" id="gpfAdv" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>HBA</label><input type="number" id="hba" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>LIC</label><input type="number" id="lic" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>License Fee</label><input type="number" id="licFee" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>SGEGIS Cont. (IF+SF)</label><input type="number" id="sgegis" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>MUHCS</label><input type="number" id="muhcs" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>NPS Subscription</label><input type="number" id="npsAmt" value="0" oninput="calculate()"></div>
-            <div class="form-group"><label>Pro Tax</label><input type="number" id="proTax" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="gpfSub">GPF Subscription</label><input type="number" id="gpfSub" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="impoundDa">Impound DA (GPF Imp.)</label><input type="number" id="impoundDa" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="gpfAdv">GPF Advance / Rec</label><input type="number" id="gpfAdv" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="hba">HBA</label><input type="number" id="hba" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="lic">LIC</label><input type="number" id="lic" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="licFee">License Fee</label><input type="number" id="licFee" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="sgegis">SGEGIS Cont. (IF+SF)</label><input type="number" id="sgegis" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="muhcs">MUHCS</label><input type="number" id="muhcs" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="npsAmt">NPS Subscription</label><input type="number" id="npsAmt" value="0" oninput="calculate()"></div>
+            <div class="form-group"><label for="proTax">Pro Tax</label><input type="number" id="proTax" value="0" oninput="calculate()"></div>
         </div>
 
-        <h3 class="cat-4">4. Bank &amp; Additional Details</h3>
+        <h3 class="cat-4"><span><b>04</b>Bank &amp; Additional Details</span></h3>
         <div class="grid">
-            <div class="form-group"><label>GPF/NPS Account No</label><input type="text" id="gpfNpsAcc" oninput="calculate()"></div>
-            <div class="form-group"><label>Bank Account Number</label><input type="text" id="bankAcc" oninput="calculate()"></div>
-            <div class="form-group"><label>Name of Bank</label><input type="text" id="bankName" oninput="calculate()"></div>
-            <div class="form-group"><label>IFSC Code</label><input type="text" id="ifsc" oninput="calculate()"></div>
-            <div class="form-group"><label>Contact No.</label><input type="text" id="contact" oninput="calculate()"></div>
-            <div class="form-group"><label>Date of Increment</label><input type="text" id="incrementDate" oninput="calculate()"></div>
+            <div class="form-group"><label for="gpfNpsAcc">GPF/NPS Account No</label><input type="text" id="gpfNpsAcc" oninput="calculate()"></div>
+            <div class="form-group"><label for="bankAcc">Bank Account Number</label><input type="text" id="bankAcc" oninput="calculate()"></div>
+            <div class="form-group"><label for="bankName">Name of Bank</label><input type="text" id="bankName" oninput="calculate()"></div>
+            <div class="form-group"><label for="ifsc">IFSC Code</label><input type="text" id="ifsc" oninput="calculate()"></div>
+            <div class="form-group"><label for="contact">Contact No.</label><input type="text" id="contact" oninput="calculate()"></div>
+            <div class="form-group"><label for="incrementDate">Date of Increment</label><input type="text" id="incrementDate" oninput="calculate()"></div>
         </div>
 
-        <div class="button-group">
-            <button class="btn btn-print" onclick="printFront()">🖨️ Print Front</button>
-            <button class="btn btn-print-back" onclick="printBack()">🖨️ Print Back</button>
-            <button class="btn btn-pdf" onclick="generatePDF()">💾 Save as PDF</button>
-        </div>
+        <a class="jump" href="#preview">View certificate ↓</a>
     </div>
 
-    <div class="right-panel">
+    <div class="right-panel" id="preview">
+        <div class="summary">
+            <div>Gross pay<strong id="sumGross"></strong></div>
+            <div>Deductions<strong id="sumDed"></strong></div>
+            <div>Net pay<strong id="sumNet"></strong></div>
+        </div>
         <div id="preview-container">
             <div class="lpc-header">
                 <h1><span class="title-underline">LAST PAY CERTIFICATE</span></h1>
@@ -755,7 +770,7 @@
 
             listEl.classList.add('visible');
             if (!matches.length) {
-                listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:#64748b;text-align:center;">Hming hmuh a awm lo.</div>';
+                listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:#bfc3cb;text-align:center;">Hming hmuh a awm lo.</div>';
                 return;
             }
 
@@ -767,7 +782,7 @@
                     </div>
                     <div class="emp-pay">
                         <div>Basic: ₹${e.basic.toLocaleString('en-IN')}</div>
-                        <div style="color:#475569;font-weight:normal;">Net: ₹${e.excelNet.toLocaleString('en-IN')}</div>
+                        <div style="color:#bfc3cb;font-weight:normal;">Net: ₹${e.excelNet.toLocaleString('en-IN')}</div>
                     </div>
                 </div>
             `).join('');
@@ -914,6 +929,9 @@
 
             const totDed = gpfSub + impoundDa + gpfAdv + hba + lic + licFee + sgegis + muhcs + nps + proTax;
             const netPay = grossPay - totDed;
+            document.getElementById('sumGross').textContent = '₹' + grossPay.toLocaleString('en-IN');
+            document.getElementById('sumDed').textContent = '₹' + totDed.toLocaleString('en-IN');
+            document.getElementById('sumNet').textContent = '₹' + netPay.toLocaleString('en-IN');
 
             const auditNoVal = document.getElementById('auditNo').value;
             if (auditNoVal.trim() !== '') {
@@ -958,6 +976,10 @@
         }
 
         function printBack() {
+            if (!document.querySelector('#backside-container img').naturalWidth) {
+                alert('The reverse side is unavailable. Add backside.png beside lpc2.html and reload the page to print it.');
+                return;
+            }
             document.body.classList.remove('print-front');
             document.body.classList.add('print-back');
             window.print();

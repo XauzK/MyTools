@@ -2733,7 +2733,7 @@
         </div>
         <div class="cmd-box">
           <i class="fa-solid fa-terminal"></i>
-          <input id="cmdInput" type="text" placeholder="Type module or press 1–9, 0..." autocomplete="off">
+          <input id="cmdInput" type="text" placeholder="Type module or press 1–9, 0, L..." autocomplete="off">
           <span class="cmd-kbd">/</span>
         </div>
       </div>
@@ -2936,18 +2936,25 @@
 
   <script>
     (function () {
+      function toolShortcut(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return -1;
+        const key = e.key.toLowerCase();
+        if (key === 'l') return TOOLS.findIndex(tool => tool.href === 'library.html');
+        return key === 's' || key === '0' ? 9 : Number(key) - 1;
+      }
+
       const TOOLS = [
         { num: '01', title: 'Diary', desc: 'Hei hi chu ka personal Diary a ni', href: 'diary.html', icon: 'fa-solid fa-book', color: '#4FD1C5', tag: 'PERSONAL LOG' },
-        { num: '02', title: 'LPC Siamna', desc: 'LPC auto calculate na tur a nih hi', href: 'LPC.html', icon: 'fa-solid fa-file-signature', color: '#FACC15', classicColor: '#C9A227', tag: 'PAY CERT' },
-        { num: '03', title: 'LPC 2.0', desc: 'Excel file upload a hming search atanga LPC auto-fill na.', href: 'lpc2.html', icon: 'fa-solid fa-file-excel', color: '#38BDF8', tag: 'EXCEL LPC' },
-        { num: '04', title: 'GPF', desc: 'GPF Advance Sanction Order siamna ani hei chu.', href: 'gpf.html', icon: 'fa-solid fa-sack-dollar', color: '#FB7185', classicColor: '#E2725B', tag: 'SANCTION ORDER' },
-        { num: '05', title: 'Head of Account', desc: 'Account Head leh a code vel zawnawlna.', href: 'head.html', icon: 'fa-solid fa-sitemap', color: '#C8FF57', classicColor: '#7FB77E', tag: 'LEDGER CODE' },
-        { num: '06', title: 'Office Calculator', desc: 'Standard, GST + TDS, percentage, amount to words, date difference, multiple amounts and broken salary.', href: 'calculator.html', icon: 'fa-solid fa-calculator', color: '#60A5FA', classicColor: '#6C8EBF', tag: '7 CALCULATORS' },
-        { num: '07', title: 'Attendance', desc: 'Attendance summarize na, Kai app atanga excel upload angai.', href: 'attendance.html', icon: 'fa-solid fa-user-clock', color: '#C084FC', classicColor: '#9B7EDE', tag: 'EXCEL PARSER' },
-        { num: '08', title: 'QR Siamna', desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href: 'QR.html', icon: 'fa-solid fa-qrcode', color: '#FB923C', classicColor: '#C97B4A', tag: 'MATRIX GEN' },
-        { num: '09', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' },
-        { num: '10', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' },
-        { num: '11', title: 'Stock Register', desc: 'Office consumables, receipts, issue vouchers, returns and stock reports.', href: 'stock.html', icon: 'fa-solid fa-box-open', color: '#FBBF72', classicColor: '#D6AC66', tag: 'CONSUMABLES' }
+        { num: '02', title: 'LPC 2.0', desc: 'Excel file upload a hming search atanga LPC auto-fill na.', href: 'lpc2.html', icon: 'fa-solid fa-file-excel', color: '#38BDF8', tag: 'EXCEL LPC' },
+        { num: '03', title: 'GPF', desc: 'GPF Advance Sanction Order siamna ani hei chu.', href: 'gpf.html', icon: 'fa-solid fa-sack-dollar', color: '#FB7185', classicColor: '#E2725B', tag: 'SANCTION ORDER' },
+        { num: '04', title: 'Head of Account', desc: 'Account Head leh a code vel zawnawlna.', href: 'head.html', icon: 'fa-solid fa-sitemap', color: '#C8FF57', classicColor: '#7FB77E', tag: 'LEDGER CODE' },
+        { num: '05', title: 'Office Calculator', desc: 'Standard, GST + TDS, percentage, amount to words, date difference, multiple amounts and broken salary.', href: 'calculator.html', icon: 'fa-solid fa-calculator', color: '#60A5FA', classicColor: '#6C8EBF', tag: '7 CALCULATORS' },
+        { num: '06', title: 'Attendance', desc: 'Attendance summarize na, Kai app atanga excel upload angai.', href: 'attendance.html', icon: 'fa-solid fa-user-clock', color: '#C084FC', classicColor: '#9B7EDE', tag: 'EXCEL PARSER' },
+        { num: '07', title: 'QR Siamna', desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href: 'QR.html', icon: 'fa-solid fa-qrcode', color: '#FB923C', classicColor: '#C97B4A', tag: 'MATRIX GEN' },
+        { num: '08', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' },
+        { num: '09', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' },
+        { num: '10', title: 'Stock Register', desc: 'Office consumables, receipts, issue vouchers, returns and stock reports.', href: 'stock.html', icon: 'fa-solid fa-box-open', color: '#FBBF72', classicColor: '#D6AC66', tag: 'CONSUMABLES' },
+        { num: '11', title: 'Office Library', desc: 'Find, preview and organise personal office documents, circulars and orders.', href: 'library.html', icon: 'fa-solid fa-book-open', color: '#C8FF57', classicColor: '#89B864', tag: 'DOCUMENTS' }
       ];
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3279,7 +3286,7 @@
         </div>
         <div class="kb-vertical">${t.title}</div>
         <div class="kb-detail">
-          <span class="kb-tag">${t.tag} · KEY [${i===10?'S':(i + 1) % 10}]</span>
+          <span class="kb-tag">${t.tag} · KEY [${i === 10 ? 'L' : (i + 1) % 10}]</span>
           <h2>${t.title}</h2>
           <p lang="lus">${t.desc}</p>
           <span class="kb-cta">Open Module <i class="fa-solid fa-arrow-right"></i></span>
@@ -4308,7 +4315,7 @@
             }
             return;
           }
-          const n = !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's' ? 10 : e.key === '0' ? 9 : Number(e.key) - 1;
+          const n = toolShortcut(e);
           if (n >= 0 && n < TOOLS.length) { setOpen(n, true); launchHref(TOOLS[n].href, null); }
           else if (e.key === 'ArrowRight') setOpen((openIdx + 1) % TOOLS.length, true);
           else if (e.key === 'ArrowLeft') setOpen((openIdx - 1 + TOOLS.length) % TOOLS.length, true);
@@ -4316,7 +4323,7 @@
         } else {
           unlockVoiceOnFirstGesture(e);
           if (inTextField) return;
-          const numIdx = !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's' ? 10 : e.key === '0' ? 9 : Number(e.key) - 1;
+          const numIdx = toolShortcut(e);
           if (numIdx >= 0 && numIdx < TOOLS.length) {
             if (isGridMode) launchHref(TOOLS[numIdx].href, null);
             else goToIndex(numIdx);
