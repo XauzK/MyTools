@@ -113,7 +113,9 @@ dialog.viewer{width:min(94%,900px)}
 button:disabled{opacity:.55;cursor:wait}
 #upload:disabled,#syncDrive:disabled,#driveSettings:disabled{cursor:not-allowed}
 #syncReport{color:var(--lime);font:12px/1.6 var(--mono)}
-#syncReport:empty{display:none}
+#syncStatus{font:11px/1.5 var(--mono);color:var(--lime)}
+#syncStatus[data-error="true"]{color:#ffbe70}
+#syncStatus:empty,#syncReport:empty{display:none}
 .sheet,.card,.info,section,aside,.layout>*{min-width:0;overflow-wrap:anywhere}
 .sheet{overflow:hidden}
 #empty{grid-column:1/-1;border:1px dashed #ffffff30;border-radius:15px;padding:65px 15px;text-align:center;background:#111216}
@@ -162,7 +164,7 @@ aside button{flex:none}
   </div>
   <div role="alert" id="notice"></div>
   <div id="driveBar" hidden>
-    <div id="driveSummary" role="status"><strong id="driveLabel"></strong><span id="driveInfo"></span></div>
+    <div id="driveSummary" role="status"><strong id="driveLabel"></strong><span id="driveInfo"></span><span id="syncStatus"></span></div>
     <button id="driveSettings" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Settings</button>
   </div>
   <div class="layout">
@@ -184,5 +186,5 @@ aside button{flex:none}
   <div role="alert" id="problem"></div>
 </dialog>
 <script defer src="asset-lib/exceljs.min.js"></script>
-<script defer src="asset-lib/library.js?v=drive-sync"></script>
+<script defer src="asset-lib/library.js?v=auto-sync-1"></script>
 </body></html>

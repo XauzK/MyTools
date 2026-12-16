@@ -10,7 +10,7 @@ const ext = d => d.filename.split('.').pop().toLowerCase()
 const modal = $('modal')
 const exportButton = $('exportExcel')
 let driveStatus='off'
-let syncEnabled=false
+let syncEnabled=false,syncing=false,syncSummary='',revision=0
 const driveResult=new URLSearchParams(location.search).get('drive')
 if(driveResult){
   const message=document.createElement('p')
@@ -36,6 +36,10 @@ function closePreview(){
 
 function lock(message=''){
   token=''
+  revision++
+  syncing=false
+  syncSummary=''
+  $('syncStatus').textContent=''
   clearTimeout(expires)
   docs=[]
   driveStatus='off'
@@ -77,23 +81,29 @@ async function api(action, body={}, id='', after=0){
   return data
 }
 
-async function refresh(){
-  let next=[],after=0
+async function refresh(initial=false){
+  const version=++revision
+  let next=[],after=0,nextCats,nextDrive
   do{
     const result=await api('list',{},'',after)
-    if(!after) cats=result.categories || []
-    if(!after && (driveStatus!==(result.drive || 'off') || driveStatus==='off')){
-      driveStatus=result.drive || 'off'
-      showDriveStatus()
+    if(version!==revision)return
+    if(!after){
+      nextCats=result.categories || []
+      nextDrive=result.drive || 'off'
     }
     next.push(...result.docs)
     after=result.docs.length===150 ? result.docs.at(-1).cursor : 0
   }while(after)
+  cats=nextCats
   docs=next
+  if(initial || driveStatus!==nextDrive){
+    driveStatus=nextDrive
+    showDriveStatus(initial)
+  }
   render()
 }
 
-async function showDriveStatus(){
+async function showDriveStatus(initial=false){
   const session=token
   syncEnabled=false
   const display=(state,label,info)=>{
@@ -109,9 +119,12 @@ async function showDriveStatus(){
   display('checking','Google Drive','Checking connection…')
   try{
     const {email,sync}=await api('driveAccount')
+    if(session!==token)return
     if(!email)throw new Error()
     syncEnabled=!!sync
     display('connected','Google Drive connected',email)
+    if(initial && syncEnabled)syncDrive()
+    else if(!syncEnabled)showSync('Reconnect in Settings to enable automatic sync.',true)
   }catch{
     display('error','Uploads paused','Open Settings to check the Drive connection.')
   }
@@ -123,41 +136,52 @@ $('driveSettings').onclick=()=>{
   openDialog('Settings','<h3>Google Drive</h3><p id="storageDescription"></p><div class="actions"><button class="primary" id="syncDrive">Sync from Drive</button><button id="driveConnect">'+label+'</button></div><p role="status" id="syncReport"></p>')
   $('storageDescription').textContent=$('driveBar').dataset.state==='error'?
     'Could not verify Drive access. Check the office folder and reconnect if needed.':
-    syncEnabled?'Import new files from Xoffice Library and its private subfolders. Folder names become categories. Existing entries stay unchanged. Files you removed from the register can reappear if still in Drive.':
+    syncEnabled?'New files sync automatically after each unlock. You can also sync now. Folder names become categories. Existing entries stay unchanged. Files you removed from the register can reappear if still in Drive.':
     'Connect the office account and allow both Drive permissions to enable sync. Google grants read access across Drive. This app scans only Xoffice Library and its private subfolders.'
-  $('syncDrive').disabled=!syncEnabled
-  $('syncDrive').onclick=syncDrive
+  updateSyncControls()
+  $('syncDrive').onclick=()=>syncDrive()
   $('driveConnect').onclick=connectDrive
 }
 
+function updateSyncControls(){
+  if(!$('syncDrive'))return
+  $('syncDrive').disabled=syncing || !syncEnabled
+  $('driveConnect').disabled=syncing
+  $('syncReport').textContent=syncSummary
+}
+
+function showSync(message,error=false,details=message){
+  syncSummary=details
+  $('syncStatus').textContent=message
+  $('syncStatus').dataset.error=String(error)
+  updateSyncControls()
+}
+
 async function syncDrive(){
-  const session=token,report=$('syncReport'),queue=[null]
+  if(syncing || !token || !syncEnabled)return
+  const session=token,queue=[null]
+  syncing=true
   let added=0,existing=0,skipped=0,error=''
-  $('syncDrive').disabled=true
-  $('driveConnect').disabled=true
-  $('close').disabled=true
-  modal.oncancel=e=>e.preventDefault()
+  showSync('Syncing from Drive…')
   try{
     while(queue.length && session===token){
-      report.textContent='Scanning Drive… '+added+' added. Keep this tab open.'
       const page=await api('syncDrive',{cursor:queue.shift()})
+      if(session!==token)return
       added+=page.added
       existing+=page.existing
       skipped+=page.skipped
       queue.push(...page.more)
+      if(added)showSync('Syncing from Drive… '+added+' added')
     }
   }catch(e){error='Sync stopped. '+e.message}
-  finally{
-    $('close').disabled=false
-    modal.oncancel=null
-  }
   if(session!==token)return
-  try{await refresh()}catch(e){error+=' Refresh failed. Unlock again to see changes.'}
-  if(session!==token || !report.isConnected)return
-  report.textContent=added+' added · '+existing+' already registered · '+skipped+' skipped'+(skipped?' (shared, unsupported, missing checksum or over 10 MB)':'')
-  $('problem').textContent=error
-  $('driveConnect').disabled=false
-  $('syncDrive').disabled=false
+  try{await refresh()}catch(e){error+=' Unlock again to refresh the register.'}
+  if(session!==token)return
+  syncing=false
+  const totals=added+' added · '+existing+' already registered · '+skipped+' skipped'
+  const time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})
+  showSync(error || 'Synced at '+time+(added?' · '+added+' added':'')+(skipped?' · '+skipped+' skipped':''),!!error,
+    (error?error+' ':'')+totals+(skipped?' (shared, unsupported, missing checksum or over 10 MB)':''))
 }
 
 async function connectDrive(event){
@@ -181,7 +205,8 @@ $('gate').onsubmit=async event=>{
     const result=await api('login',{pin:$('pin').value})
     token=result.token
     expires=setTimeout(()=>lock('Your one-hour session ended.'),3600000)
-    await refresh()
+    await refresh(true)
+    if(!token)return
     $('gate').hidden=true
     $('library').hidden=false
     $('query').focus()
@@ -522,7 +547,7 @@ async function preview(d){
     $('cancel').onclick=()=>preview(d)
     if(d.driveId){
       $('caption').textContent='Remove from library?'
-      $('detail').querySelector('p').textContent='Remove “'+d.title+'” and any Turso backup from the register? The Google Drive file will stay in place.'
+      $('detail').querySelector('p').textContent='Remove “'+d.title+'” and any Turso backup from the register? The file stays in Drive and will return on the next sync unless you move it outside Xoffice Library.'
       $('confirm').textContent='Remove from library'
     }
     $('confirm').onclick=e=>save(e.target,()=>api('delete',{},d.id))

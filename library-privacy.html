@@ -20,8 +20,8 @@ small{font:600 .8rem monospace;letter-spacing:.09em}
 <h2>Who can open the library</h2>
 <p>Xoffice Library is an office document register. Anyone with the library PIN can view, download, upload and manage documents from any device. Keep the PIN private and lock the library when you finish. Sessions last up to one hour.</p>
 <h2>Google Drive access</h2>
-<p>Only the designated office account can connect storage. Google sign-in verifies the office email. The drive.file permission lets the app create folders and save uploads. For manual sync, Google’s drive.readonly permission grants read and download access across the account’s Drive. The library scans only the Xoffice Library folder and its private subfolders. It reads registered files for preview and download.</p>
-<p>Anyone with the library PIN can run sync. Place only documents intended for those users in the library folder. Sync adds supported files to the register and uses their containing folder names as categories.</p>
+<p>Only the designated office account can connect storage. Google sign-in verifies the office email. The drive.file permission lets the app create folders and save uploads. For Drive sync, Google’s drive.readonly permission grants read and download access across the account’s Drive. The library scans only the Xoffice Library folder and its private subfolders. It reads registered files for preview and download.</p>
+<p>Drive sync runs automatically after each PIN unlock. Anyone with the library PIN can also run it from Settings. Place only documents intended for those users in the library folder. Sync adds supported files to the register and uses their containing folder names as categories.</p>
 <h2>Where data is stored</h2>
 <p>Cloudflare hosts the app and processes requests. New files are stored exclusively in the connected office Google Drive. Uploads pause if Drive is unavailable. Turso stores the register, including titles, categories, notes, file identifiers and checksums. The account email and Google refresh token are encrypted together in Turso so the office can use Drive without signing in for each upload.</p>
 <h2>Retention and removal</h2>

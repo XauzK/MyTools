@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Xauz — Office Tools</title>
-  <meta name="description" content="Personal office workspace: diary, LPC, GPF, accounts, salary and attendance tools.">
+  <meta name="description" content="Office Library, calculators, asset and stock registers, attendance, payroll and accounts tools.">
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230A0E1A'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%234FD1C5' font-family='Georgia'%3EX%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2733,7 +2733,7 @@
         </div>
         <div class="cmd-box">
           <i class="fa-solid fa-terminal"></i>
-          <input id="cmdInput" type="text" placeholder="Type module or press 1–9, 0, L..." autocomplete="off">
+          <input id="cmdInput" type="text" placeholder="Type module or press 1–9, 0, D..." autocomplete="off">
           <span class="cmd-kbd">/</span>
         </div>
       </div>
@@ -2869,9 +2869,9 @@
           <button class="ctrl-btn" id="btnPrev" aria-label="Previous tool">
             <i class="fa-solid fa-chevron-left"></i>
           </button>
-          <a href="diary.html" class="active-readout" id="activeReadout" title="Open active module">
+          <a href="library.html" class="active-readout" id="activeReadout" title="Open active module">
             <span class="dot"></span>
-            <span id="activeTitle">01 · Diary</span>
+            <span id="activeTitle">01 · Office Library</span>
             <span class="hint">· Click to Open</span>
           </a>
           <button class="ctrl-btn" id="btnNext" aria-label="Next tool">
@@ -2940,21 +2940,23 @@
         if (e.ctrlKey || e.metaKey || e.altKey) return -1;
         const key = e.key.toLowerCase();
         if (key === 'l') return TOOLS.findIndex(tool => tool.href === 'library.html');
-        return key === 's' || key === '0' ? 9 : Number(key) - 1;
+        if (key === 's') return TOOLS.findIndex(tool => tool.href === 'stock.html');
+        if (key === 'd') return TOOLS.findIndex(tool => tool.href === 'diary.html');
+        return key === '0' ? 9 : Number(key) - 1;
       }
 
       const TOOLS = [
-        { num: '01', title: 'Diary', desc: 'Hei hi chu ka personal Diary a ni', href: 'diary.html', icon: 'fa-solid fa-book', color: '#4FD1C5', tag: 'PERSONAL LOG' },
-        { num: '02', title: 'LPC 2.0', desc: 'Excel file upload a hming search atanga LPC auto-fill na.', href: 'lpc2.html', icon: 'fa-solid fa-file-excel', color: '#38BDF8', tag: 'EXCEL LPC' },
-        { num: '03', title: 'GPF', desc: 'GPF Advance Sanction Order siamna ani hei chu.', href: 'gpf.html', icon: 'fa-solid fa-sack-dollar', color: '#FB7185', classicColor: '#E2725B', tag: 'SANCTION ORDER' },
-        { num: '04', title: 'Head of Account', desc: 'Account Head leh a code vel zawnawlna.', href: 'head.html', icon: 'fa-solid fa-sitemap', color: '#C8FF57', classicColor: '#7FB77E', tag: 'LEDGER CODE' },
-        { num: '05', title: 'Office Calculator', desc: 'Standard, GST + TDS, percentage, amount to words, date difference, multiple amounts and broken salary.', href: 'calculator.html', icon: 'fa-solid fa-calculator', color: '#60A5FA', classicColor: '#6C8EBF', tag: '7 CALCULATORS' },
-        { num: '06', title: 'Attendance', desc: 'Attendance summarize na, Kai app atanga excel upload angai.', href: 'attendance.html', icon: 'fa-solid fa-user-clock', color: '#C084FC', classicColor: '#9B7EDE', tag: 'EXCEL PARSER' },
-        { num: '07', title: 'QR Siamna', desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href: 'QR.html', icon: 'fa-solid fa-qrcode', color: '#FB923C', classicColor: '#C97B4A', tag: 'MATRIX GEN' },
-        { num: '08', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' },
-        { num: '09', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' },
-        { num: '10', title: 'Stock Register', desc: 'Office consumables, receipts, issue vouchers, returns and stock reports.', href: 'stock.html', icon: 'fa-solid fa-box-open', color: '#FBBF72', classicColor: '#D6AC66', tag: 'CONSUMABLES' },
-        { num: '11', title: 'Office Library', desc: 'Find, preview and organise personal office documents, circulars and orders.', href: 'library.html', icon: 'fa-solid fa-book-open', color: '#C8FF57', classicColor: '#89B864', tag: 'DOCUMENTS' }
+        { num: '01', title: 'Office Library', desc: 'Search circulars, orders and office documents synced from Google Drive.', href: 'library.html', icon: 'fa-solid fa-book-open', color: '#C8FF57', classicColor: '#89B864', tag: 'DOCUMENTS' },
+        { num: '02', title: 'Office Calculator', desc: 'Standard, GST + TDS, percentage, amount to words, date difference, multiple amounts and broken salary.', href: 'calculator.html', icon: 'fa-solid fa-calculator', color: '#60A5FA', classicColor: '#6C8EBF', tag: '7 CALCULATORS' },
+        { num: '03', title: 'Asset Register', desc: 'CMOE inventory, locations, sanctions, transfers and QR labels.', href: 'assets.html', icon: 'fa-solid fa-boxes-stacked', color: '#5EEAD4', classicColor: '#4FD1C5', tag: 'INVENTORY' },
+        { num: '04', title: 'Stock Register', desc: 'Office consumables, receipts, issue vouchers, returns and stock reports.', href: 'stock.html', icon: 'fa-solid fa-box-open', color: '#FBBF72', classicColor: '#D6AC66', tag: 'CONSUMABLES' },
+        { num: '05', title: 'Attendance', desc: 'Attendance summarize na, Kai app atanga excel upload angai.', href: 'attendance.html', icon: 'fa-solid fa-user-clock', color: '#C084FC', classicColor: '#9B7EDE', tag: 'EXCEL PARSER' },
+        { num: '06', title: 'LPC 2.0', desc: 'Excel file upload a hming search atanga LPC auto-fill na.', href: 'lpc2.html', icon: 'fa-solid fa-file-excel', color: '#38BDF8', tag: 'EXCEL LPC' },
+        { num: '07', title: 'GPF', desc: 'GPF Advance Sanction Order siamna ani hei chu.', href: 'gpf.html', icon: 'fa-solid fa-sack-dollar', color: '#FB7185', classicColor: '#E2725B', tag: 'SANCTION ORDER' },
+        { num: '08', title: 'Head of Account', desc: 'Account Head leh a code vel zawnawlna.', href: 'head.html', icon: 'fa-solid fa-sitemap', color: '#C8FF57', classicColor: '#7FB77E', tag: 'LEDGER CODE' },
+        { num: '09', title: 'LOC Desk', desc: 'Quarterly LOC fund requirement leh forwarding letter siamna.', href: 'https://xauz-loc-desk.onrender.com', icon: 'fa-solid fa-file-invoice-dollar', color: '#A78BFA', classicColor: '#A69BFF', tag: 'QUARTERLY LOC' },
+        { num: '10', title: 'QR Siamna', desc: 'QR Code siam zung zung na, thlalak pawh direct in a siam theih.', href: 'QR.html', icon: 'fa-solid fa-qrcode', color: '#FB923C', classicColor: '#C97B4A', tag: 'MATRIX GEN' },
+        { num: '11', title: 'Diary', desc: 'Hei hi chu ka personal Diary a ni', href: 'diary.html', icon: 'fa-solid fa-book', color: '#4FD1C5', tag: 'PERSONAL LOG' }
       ];
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3286,7 +3288,7 @@
         </div>
         <div class="kb-vertical">${t.title}</div>
         <div class="kb-detail">
-          <span class="kb-tag">${t.tag} · KEY [${i === 10 ? 'L' : (i + 1) % 10}]</span>
+          <span class="kb-tag">${t.tag} · KEY [${t.href === 'diary.html' ? 'D' : (i + 1) % 10}]</span>
           <h2>${t.title}</h2>
           <p lang="lus">${t.desc}</p>
           <span class="kb-cta">Open Module <i class="fa-solid fa-arrow-right"></i></span>
