@@ -56,29 +56,35 @@ const schema = [
 ]
 
 async function auth(request, env, db, login) {
-  const password = env.LIBRARY_PASSWORD ?? env.Library_PassWord
-  if (!password || password.length < 16) fail(503, 'Set LIBRARY_PASSWORD as a production secret with at least 16 characters, then redeploy.')
+  const pin = env.LIBRARY_PIN
+  const validPin = value => typeof value === 'string' && /^[0-9]{6,12}$/.test(value)
+  if (!validPin(pin)) fail(503, 'Set LIBRARY_PIN as a production secret with 6–12 digits, then redeploy.')
   const key = await crypto.subtle.importKey('raw', encode.encode(env.LIBRARY_TURSO_TOKEN), {name:'HMAC', hash:'SHA-256'}, false, ['sign','verify'])
   const sign = async value => hex(await crypto.subtle.sign('HMAC', key, encode.encode(value)))
   const now = Date.now()
   if (login) {
     const input = await request.json()
-    const client = await sign('ip/' + request.headers.get('CF-Connecting-IP'))
-    const [{attempts}] = await db(
+    if (!validPin(input?.pin)) fail(400, 'Enter a library PIN of 6–12 digits.')
+    const [attempt] = await db(
       ['CREATE TABLE IF NOT EXISTS library_attempts (client TEXT PRIMARY KEY, attempts INTEGER, expires INTEGER)'],
       ['DELETE FROM library_attempts WHERE expires <= ?', now],
-      ['INSERT INTO library_attempts VALUES (?,1,?) ON CONFLICT(client) DO UPDATE SET attempts=attempts+1 RETURNING attempts', client, now+600000]
+      [`INSERT INTO library_attempts VALUES ('library',1,?)
+        ON CONFLICT(client) DO UPDATE SET attempts=attempts+1, expires=excluded.expires
+        WHERE attempts<5 RETURNING attempts`, now+600000]
     )
-    if (attempts > 10) fail(429, 'Too many attempts. Try again in ten minutes.')
-    if (typeof input.password !== 'string' || await sign('login/'+input.password) !== await sign('login/'+password)) fail(401, 'Incorrect library password.')
-    await db(...schema, ['DELETE FROM library_attempts WHERE client=?', client])
+    if (!attempt) fail(429, 'Too many attempts. Try again in ten minutes.')
+    const expected = await crypto.subtle.sign('HMAC', key, encode.encode('pin/'+pin))
+    if (!await crypto.subtle.verify('HMAC', key, expected, encode.encode('pin/'+input.pin))) {
+      fail(401, attempt.attempts===5 ? 'Incorrect PIN. Try again in ten minutes.' : 'Incorrect library PIN.')
+    }
+    await db(...schema, ["DELETE FROM library_attempts WHERE client='library'"])
     const session = (now + 3600000) + '.' + crypto.randomUUID()
-    return json({token: session + '.' + await sign('session/'+session+'/'+password)})
+    return json({token: session + '.' + await sign('library-pin/'+session+'/'+pin)})
   }
   const bearer = request.headers.get('Authorization') || ''
   const match = /^Bearer (\d{13}\.[a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(bearer)
   if (!match || Number(match[1].split('.')[0]) <= now ||
-      !await crypto.subtle.verify('HMAC', key, Uint8Array.from(match[2].match(/../g), h=>parseInt(h,16)), encode.encode('session/'+match[1]+'/'+password))) {
+      !await crypto.subtle.verify('HMAC', key, Uint8Array.from(match[2].match(/../g), h=>parseInt(h,16)), encode.encode('library-pin/'+match[1]+'/'+pin))) {
     fail(401, 'Unlock your library to continue.')
   }
 }

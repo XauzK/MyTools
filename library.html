@@ -118,8 +118,8 @@ aside button{flex:none}
 <form id="gate" method="post">
   <small>Office tools &nbsp; / &nbsp; Private access</small>
   <h1>Office Library<em>.</em></h1>
-  <p>Enter your library password to view your personal collection.</p>
-  <label>Library password<input required id="password" type="password" autocomplete="current-password" maxlength="512"></label>
+  <p>Enter your PIN to view your personal collection.</p>
+  <label>Library PIN<input required id="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6,12}" minlength="6" maxlength="12" placeholder="6–12 digits" title="Enter 6–12 digits"></label>
   <div id="loginError" role="alert"></div>
   <button class="primary">Unlock library →</button>
 </form>

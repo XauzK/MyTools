@@ -30,7 +30,7 @@ function lock(message=''){
   closePreview()
   for(const id of ['side','cards','heading','notice','usage']) $(id).replaceChildren()
   $('query').value=''
-  $('password').value=''
+  $('pin').value=''
   $('loginError').textContent=message
   $('library').hidden=true
   $('gate').hidden=false
@@ -73,7 +73,7 @@ $('gate').onsubmit=async event=>{
   button.textContent='Opening library…'
   $('loginError').textContent=''
   try{
-    const result=await api('login',{password:$('password').value})
+    const result=await api('login',{pin:$('pin').value})
     token=result.token
     expires=setTimeout(()=>lock('Your one-hour session ended.'),3600000)
     await refresh()
@@ -82,14 +82,14 @@ $('gate').onsubmit=async event=>{
     $('query').focus()
   }catch(error){lock(error.message)}
   finally{
-    $('password').value=''
+    $('pin').value=''
     button.disabled=false
     button.textContent='Unlock library →'
   }
 }
 if(location.protocol==='file:'){
   $('gate').querySelector('button').disabled=true
-  $('password').disabled=true
+  $('pin').disabled=true
   $('loginError').textContent='Open Office Library on your deployed website. Local files cannot access the private database.'
 }
 
