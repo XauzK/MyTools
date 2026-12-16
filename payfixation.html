@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay Fixation · Xoffice</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f5f4;--paper:white;--ink:#142f37;--sub:#53686e;--line:#dce4e3;--green:#006d58;--mint:#dcf5ea;--blue:#2956aa;--sky:#e6efff;--warm:#fff2cf;--brown:#805300;color-scheme:light}
+.dark{--bg:#101c21;--paper:#18292f;--ink:#edf6f5;--sub:#acc2c5;--line:#32474c;--green:#77e6c3;--mint:#153e36;--blue:#a8caff;--sky:#243b5c;--warm:#463923;--brown:#ffdc98;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1140px,94%);margin:auto}
+nav,.row,header,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{height:72px;border-bottom:1px solid var(--line)}
+a{color:var(--green)}nav a{text-decoration:none;font-weight:700;color:var(--ink)}
+mark{background:#113c40;color:#92f9ca;border-radius:9px;padding:6px 10px;margin-right:7px}
+header{margin:30px 0 24px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.045em;line-height:1.25}
+h2{font-size:19px;letter-spacing:-.02em}
+small,.note,footer{font-size:13px;color:var(--sub)}
+.kicker{color:var(--green);font:bold 12px monospace;letter-spacing:.12em;text-transform:uppercase}
+button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:10px 12px;border-radius:9px;min-width:0}
+button,select,summary{cursor:pointer}button{font-size:14px;font-weight:600}button:hover,select:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:#006d58;color:white;border-color:#006d58}
+.layout{display:grid;grid-template-columns:minmax(320px,355px) 1fr;gap:20px;align-items:start}
+section,details,.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:22px;min-width:0}
+.stack{display:grid;gap:16px;min-width:0}
+label{display:block;font-size:13px;font-weight:600;margin-top:16px}
+select,input{display:block;width:100%;margin-top:5px;font-size:15px;font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{background:var(--warm);color:var(--brown);padding:12px;border-radius:9px;font-size:13px;margin-top:14px}
+.hero{background:#10373d;color:#fff;border-radius:17px;padding:22px 24px;position:relative;overflow:hidden}
+.hero small{color:#bdd7d9}.hero .kicker{color:#9ef1cf}
+.hero svg{position:absolute;right:0;bottom:0;width:34%;height:90%;opacity:.65}
+.amount{font-size:34px;font-weight:650;letter-spacing:-.04em;margin:8px 0}
+.hero .amount{color:#adfbd4}
+.tag{display:inline-block;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:700;background:var(--mint);color:var(--green)}
+.b .tag,.sky{background:var(--sky);color:var(--blue)}
+.line{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.line span{color:var(--sub)}
+summary{font-weight:650;font-size:17px}
+.scroll{overflow:auto;max-height:370px;margin-top:14px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;white-space:nowrap}
+td,th{text-align:right;padding:9px 13px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);position:sticky;top:0;z-index:1}
+tbody th{left:0;top:auto}thead th:first-child{left:0;z-index:2}
+td button{border:0;padding:3px 6px;background:transparent;color:inherit;font-weight:inherit}
+td button:hover{text-decoration:underline}
+.mint{background:var(--mint);color:var(--green)}.gold{background:var(--warm);color:var(--brown)}
+.gold,.mint,.sky{font-weight:700}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.legend span{padding:4px 9px;border-radius:6px;font-size:12px}
+footer{margin:24px 0 48px;line-height:1.8}
+#comparison select{width:auto;margin:0}
+[hidden]{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}section,details,.panel{padding:16px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.actions{gap:6px}nav button{padding:8px}header{margin:18px 0}.hero svg{opacity:.22}.row{flex-wrap:wrap}.hero{padding:16px}}
+@media print{nav,button,.hero svg,#matrix,.scroll{display:none!important}body{--ink:black;--sub:#333;--paper:white;--bg:white;color-scheme:light;font-size:12px}main{width:100%}.layout{display:block}#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#inputs h2,#inputs .notice,#inputs .note{grid-column:1/-1}label{margin-top:2px}section,.panel,.hero{padding:10px;break-inside:avoid}.hero,.hero *{color:black!important;background:white}.amount{font-size:24px}.stack{gap:7px}footer{margin:10px 0}header{margin:0 0 12px}}
+</style>
+</head>
+<body>
+<nav><a href="index.html"><mark>X</mark> Xoffice</a><div class="actions"><button id="theme">Dark mode</button><button class="primary" id="print">Print / PDF</button></div></nav>
+<main>
+<header><div><div class="kicker">Mizoram · 7th Pay</div><h1>Pay fixation</h1></div><div class="actions"><button id="example">Load example</button><button id="reset">Reset</button></div></header>
+<div class="layout">
+<section id="inputs">
+<h2>Pay details</h2>
+<label>Fixation type<select id="mode"><option value="promotion">Promotion</option><option value="macp">MACP upgradation</option><option value="annual">Annual increment</option></select></label>
+<div class="pair"><label>Current level<select id="old"></select></label><label id="newLabel">New level<select id="target"></select></label></div>
+<label>Current basic pay<select id="basic"></select></label>
+<label id="effective"><span id="eventLabel">Promotion date</span><input type="date" min="2016-01-01" max="9992-12-31" id="date"></label>
+<label><span id="dniLabel">Existing date of next increment (DNI)</span><select id="dni"></select></label>
+<label id="following">First increment after re-fixation<select id="after"></select></label>
+<p class="note" id="assumption" style="margin-top:9px">Option B assumes six months to the next increment. Confirm this date against the applicable order.</p>
+<p class="notice" id="warning" hidden></p>
+</section>
+<div class="stack">
+<div id="results" class="stack" aria-live="polite"></div>
+<section id="comparison" hidden>
+<div class="row"><h2>Basic pay comparison</h2><select id="period" aria-label="Comparison period"><option value="12">1 year</option><option value="36">3 years</option><option value="60">5 years</option></select></div>
+<p id="benefit" style="margin:12px 0 4px;font-weight:650"></p>
+<p class="note" id="range"></p>
+<details style="padding:10px 0 0;border:0"><summary style="font-size:14px">Monthly breakdown</summary><div class="scroll"><table><thead><tr><th>Month</th><th>Option A</th><th>Option B</th><th>Running A − B</th></tr></thead><tbody id="months"></tbody></table></div></details>
+</section>
+</div>
+</div>
+<details id="matrix" style="margin-top:20px" open><summary>Interactive pay matrix</summary>
+<div class="row"><div class="legend"><span class="gold">Current pay</span><span class="mint">Increment / A</span><span class="sky">Re-fixation / B</span></div><button id="expand">All 18 levels</button></div>
+<p class="note" style="margin-top:8px">Choose any amount to set the current level and basic pay.</p>
+<div class="scroll" id="grid"></div></details>
+<footer><strong>Estimate for review · Basic pay only.</strong> Assumes uninterrupted qualifying service. Excludes allowances, deductions, arrears and special cases such as NPA. Verify eligibility, option deadlines, later amendments and increment dates before issuing an order.<br>
+<a href="https://schooleducation.mizoram.gov.in/uploads/attachments/410796beb4473f4359687f14bfd1a07c/7th-pay-rules-mizoram-2018.pdf#page=10" target="_blank" rel="noopener">Mizoram 2018 rules · Rules 9–12</a> &nbsp; / &nbsp; <a href="https://schooleducation.mizoram.gov.in/uploads/attachments/410796beb4473f4359687f14bfd1a07c/7th-pay-rules-mizoram-2018.pdf#page=78" target="_blank" rel="noopener">Annexure I · Pay matrix</a> &nbsp; / &nbsp; Calculated locally</footer>
+</main>
+<script src="pay-matrix.js"></script>
+<script src="pay-fixation.js"></script>
+<script src="pay-ui.js"></script>
+</body></html>
