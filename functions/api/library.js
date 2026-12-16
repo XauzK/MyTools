@@ -39,6 +39,7 @@ function database(env) {
     for (let i = 0; i < statements.length; i++) {
       const result = results[i]?.response?.result
       if (!result) {
+        if (/UNIQUE constraint failed: library_categories/i.test(results[i]?.error?.message)) fail(409, 'This category already exists.')
         if (/UNIQUE constraint/.test(results[i]?.error?.message)) fail(409, 'This file is already in your library.')
         fail(502, 'The database could not complete this operation.')
       }
@@ -54,8 +55,41 @@ const schema = [
   ['CREATE TABLE IF NOT EXISTS library_docs (id TEXT PRIMARY KEY, title TEXT, category TEXT, dept TEXT, ref TEXT, issued TEXT, tags TEXT, kind TEXT, notes TEXT, filename TEXT, size INTEGER, digest TEXT UNIQUE, fav INTEGER DEFAULT 0, created INTEGER)'],
   ['CREATE TABLE IF NOT EXISTS library_chunks (doc TEXT, part INTEGER, data BLOB, created INTEGER, PRIMARY KEY(doc, part))'],
   ['CREATE INDEX IF NOT EXISTS library_chunk_time ON library_chunks(created,doc)'],
-  ['CREATE TRIGGER IF NOT EXISTS library_remove AFTER DELETE ON library_docs BEGIN DELETE FROM library_chunks WHERE doc=OLD.id; END']
+  ['CREATE TRIGGER IF NOT EXISTS library_remove AFTER DELETE ON library_docs BEGIN DELETE FROM library_chunks WHERE doc=OLD.id; END'],
+  ['CREATE TABLE IF NOT EXISTS library_categories (name TEXT PRIMARY KEY COLLATE NOCASE NOT NULL)'],
+  ['CREATE TABLE IF NOT EXISTS library_migrations (name TEXT PRIMARY KEY)'],
+  [`INSERT OR IGNORE INTO library_categories(name)
+    SELECT column1 FROM (VALUES ('Pay & Allowances'),('Leave Rules'),('GPF & Pension'),('Financial Rules'),('Service Rules'))
+    WHERE NOT EXISTS (SELECT 1 FROM library_migrations WHERE name='categories')`],
+  [`INSERT OR IGNORE INTO library_categories(name) SELECT DISTINCT category FROM library_docs
+    WHERE NOT EXISTS (SELECT 1 FROM library_migrations WHERE name='categories')`],
+  ["INSERT OR IGNORE INTO library_migrations VALUES ('categories')"],
+  ...['INSERT','UPDATE OF category'].map((event,i)=>[
+    `CREATE TRIGGER IF NOT EXISTS library_tag_${i} AFTER ${event} ON library_docs
+     BEGIN INSERT OR IGNORE INTO library_categories(name) VALUES (NEW.category); END`
+  ]),
+  [`CREATE TRIGGER IF NOT EXISTS library_rename AFTER UPDATE OF name ON library_categories
+    BEGIN UPDATE library_docs SET category=NEW.name WHERE category=OLD.name COLLATE NOCASE; END`],
+  [`CREATE TRIGGER IF NOT EXISTS library_unfile AFTER DELETE ON library_categories
+    BEGIN UPDATE library_docs SET category='Uncategorised' WHERE category=OLD.name COLLATE NOCASE; END`]
 ]
+
+async function manageCategory(request, db) {
+  const {operation, name, previous} = await request.json()
+  const clean = value => typeof value === 'string' ? value.trim() : ''
+  const current = clean(previous)
+  const next = clean(name)
+  if (operation !== 'delete' && (!next || next.length > 60)) fail(400,'Enter a category of 1–60 characters.')
+  let statement
+  if (operation === 'create') statement = ['INSERT INTO library_categories(name) VALUES (?) RETURNING name',next]
+  if (operation === 'rename') statement = ['UPDATE library_categories SET name=? WHERE name=? RETURNING name',next,current]
+  if (operation === 'delete') statement = [`DELETE FROM library_categories WHERE name=?
+    AND (name!='Uncategorised' OR NOT EXISTS (SELECT 1 FROM library_docs WHERE category='Uncategorised' COLLATE NOCASE))
+    RETURNING name`,current]
+  if (!statement) fail(400,'Unknown category operation.')
+  if (!(await db(statement)).length) fail(409,'Category unavailable. Move documents out of Uncategorised before deleting it.')
+  return json({ok:true})
+}
 
 async function auth(request, env, db, login) {
   const pin = env.LIBRARY_PIN
@@ -164,10 +198,14 @@ export async function onRequest({request,env}) {
     const login = await auth(request,env,db,action==='login')
     if (login) return login
     if (action==='upload') return await upload(request,db)
+    if (action==='category') return await manageCategory(request,db)
     if (action==='list') {
       const after = Number(url.searchParams.get('after')||0)
-      const docs = await db(['SELECT rowid AS cursor,id,title,category,dept,ref,issued,tags,kind,notes,filename,size,fav,created FROM library_docs WHERE rowid>? ORDER BY rowid LIMIT 150', after])
-      return json({docs,limit:LIMIT})
+      const categories = after ? undefined : (await db(['SELECT name FROM library_categories ORDER BY rowid'])).map(row=>row.name)
+      const docs = await db([`SELECT d.rowid AS cursor,id,title,COALESCE(c.name,d.category) AS category,dept,ref,issued,tags,kind,notes,filename,size,fav,created
+        FROM library_docs d LEFT JOIN library_categories c ON c.name=d.category
+        WHERE d.rowid>? ORDER BY d.rowid LIMIT 150`, after])
+      return json({docs,categories,limit:LIMIT})
     }
     if (!/^[a-f0-9-]{36}$/.test(id||'')) fail(400,'Invalid document.')
     if (action==='file') return await download(db,id)

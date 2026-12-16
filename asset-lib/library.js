@@ -1,6 +1,6 @@
 const paths={star:'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12',book:'M3 3h6v18H3zM12 4l5-1 4 17-5 1z'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path stroke-linejoin="round" d="'+paths[k]+'"/></svg>'
-const cats=['Pay & Allowances','Leave Rules','GPF & Pension','Financial Rules','Service Rules']
+let cats=[]
 const tones=['#c8ff57','#83ceff','#d2a2ff','#ffb77d','#76e4ca']
 const $ = id => document.getElementById(id)
 const escapeHTML = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -8,6 +8,8 @@ const date = d => d.issued ? d.issued.split('-').reverse().join('/') : new Date(
 const size = bytes => bytes >= 1048576 ? (bytes/1048576).toFixed(1)+' MB' : Math.ceil(bytes/1024)+' KB'
 const ext = d => d.filename.split('.').pop().toLowerCase()
 const modal = $('modal')
+const exportButton = $('exportExcel')
+let visibleDocs=[], exporting=false
 let token='', docs=[], filter=0, expires, objectURL='', viewer=0, limit=0, pdfTask
 
 function closePreview(){
@@ -25,6 +27,10 @@ function lock(message=''){
   token=''
   clearTimeout(expires)
   docs=[]
+  visibleDocs=[]
+  exportButton.disabled=true
+  exportButton.removeAttribute('title')
+  cats=[]
   filter=0
   modal.close()
   closePreview()
@@ -58,6 +64,7 @@ async function refresh(){
   let next=[],after=0
   do{
     const result=await api('list',{},'',after)
+    if(!after) cats=result.categories || []
     next.push(...result.docs)
     limit=result.limit
     after=result.docs.length===150 ? result.docs.at(-1).cursor : 0
@@ -94,8 +101,110 @@ if(location.protocol==='file:'){
 }
 
 function categories(){return [...new Set([...cats,...docs.map(d=>d.category)])]}
+
+function manageCategories(){
+  const names=categories()
+  const entries=names.map((name,i)=>{
+    const count=docs.filter(d=>d.category===name).length
+    return '<div class="categoryRow"><span>'+escapeHTML(name)+' <small>('+count+')</small></span>'+
+      '<button data-rename="'+i+'">Rename</button><button class="danger" data-delete="'+i+'">Delete</button></div>'
+  }).join('')
+  openDialog('Manage categories','<form id="addCategory" class="categoryRow"><input aria-label="New category" placeholder="New category" maxlength="60" required><button class="primary">＋ Add</button></form>'+entries)
+  $('addCategory').onsubmit=e=>{
+    e.preventDefault()
+    save(e.target.querySelector('button'),()=>api('category',{operation:'create',name:e.target.querySelector('input').value}))
+  }
+  for(const button of modal.querySelectorAll('[data-rename],[data-delete]')){
+    button.onclick=()=>{
+      const rename=button.hasAttribute('data-rename')
+      const previous=names[button.dataset.rename ?? button.dataset.delete]
+      const count=docs.filter(d=>d.category===previous).length
+      const blocked=!rename && count && previous.toLowerCase()==='uncategorised'
+      const message=blocked?'Move these documents to another category first.':
+        count?'All '+count+' document(s) will move to Uncategorised. No files will be deleted.':'This category is empty.'
+      openDialog(rename?'Rename category':'Delete category?',
+        '<form id="changeCategory">'+(rename?'<label>Category name<input maxlength="60" required value="'+escapeHTML(previous)+'"></label>':
+        '<p><b>'+escapeHTML(previous)+'</b></p><p>'+message+'</p>')+
+        '<div class="actions"><button type="button" id="backCategories">Back</button>'+
+        (blocked?'':'<button type="submit" class="'+(rename?'primary':'danger')+'">'+(rename?'Save name':'Delete category')+'</button>')+'</div></form>')
+      $('backCategories').onclick=manageCategories
+      const form=$('changeCategory')
+      if(rename)form.querySelector('input').select()
+      form.onsubmit=e=>{
+        e.preventDefault()
+        if(!blocked)save(form.querySelector('[type=submit]'),()=>api('category',{operation:rename?'rename':'delete',previous,name:form.querySelector('input')?.value}))
+      }
+    }
+  }
+}
+$('manage').onclick=manageCategories
+
+function listRow(d,star,tone){
+  return `<article class="card fileRow" tabindex="0" data-id="${d.id}" style="--tone:${tone}">
+    <div class="fileName"><h3>${escapeHTML(d.title)}</h3><p>${escapeHTML(d.filename)}</p></div>
+    <div class="fileCategory">${escapeHTML(d.category)}</div>
+    <div class="fileRef">${escapeHTML(d.ref||'—')}<p>${escapeHTML(d.dept||d.kind)}</p></div>
+    <div class="fileDate">${d.issued?'':'Added '}${date(d)}</div>
+    <div class="fileSize">${escapeHTML(ext(d).toUpperCase())}<p>${size(d.size)}</p></div>
+    ${star}</article>`
+}
 function cover(d){
   return '<div class="cover" aria-hidden="true"><div class="sheet">'+escapeHTML(d.dept || d.kind)+'<br>'+escapeHTML(d.ref || date(d))+'<strong>'+escapeHTML(d.kind.toUpperCase())+'</strong>'+escapeHTML(d.title)+'</div></div>'
+}
+
+const indiaDate = timestamp => new Date(timestamp+19800000).toISOString().slice(0,10)
+
+exportButton.onclick=async()=>{
+  if(!token || exporting || !visibleDocs.length)return
+  const session=token
+  exporting=true
+  exportButton.disabled=true
+  exportButton.textContent='Preparing Excel…'
+  $('notice').textContent=''
+  try{
+    const book=new ExcelJS.Workbook()
+    const sheet=book.addWorksheet('Office Library',{
+      views:[{state:'frozen',xSplit:1,ySplit:1}],
+      pageSetup:{orientation:'landscape',paperSize:8,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}
+    })
+    const columns=[
+      ['Document title',40],['Category',24],['Memo number',26],['Issue date',17],
+      ['Department',28],['Document type',24],['Filename',36],['File type',14],
+      ['Size (KB)',16],['Uploaded',17],['Favourite',15],['Tags',28],['Remarks',45]
+    ]
+    sheet.columns=columns.map(([header,width])=>({header,width}))
+    const header=sheet.getRow(1)
+    header.height=26
+    header.font={bold:true,color:{argb:'FFC8FF57'}}
+    header.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF16191D'}}
+    header.alignment={vertical:'middle'}
+    for(const d of visibleDocs){
+      const row=sheet.addRow([
+        d.title,d.category,d.ref,d.issued?new Date(d.issued):null,d.dept,d.kind,
+        d.filename,ext(d).toUpperCase(),d.size/1024,new Date(indiaDate(d.created)),
+        d.fav?'Yes':'No',d.tags,d.notes
+      ])
+      row.alignment={vertical:'middle',wrapText:true}
+      if(row.number%2===0)row.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF1F6EB'}}
+      row.getCell(4).numFmt=row.getCell(10).numFmt='dd/mm/yyyy'
+      row.getCell(9).numFmt='#,##0.00'
+    }
+    sheet.autoFilter={from:'A1',to:{row:sheet.rowCount,column:columns.length}}
+    const data=await book.xlsx.writeBuffer()
+    if(session!==token)return
+    const link=document.createElement('a')
+    const url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
+    link.href=url
+    link.download='Office-Library-'+indiaDate(Date.now())+'.xlsx'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }catch{
+    if(session===token)$('notice').textContent='Could not create the Excel file. Reload the library and try again.'
+  }finally{
+    exporting=false
+    exportButton.disabled=!visibleDocs.length
+    exportButton.textContent='↓ Export Excel'
+  }
 }
 
 function render(){
@@ -106,19 +215,33 @@ function render(){
   $('side').innerHTML=groups.map((g,n)=>(n===2?'<div class="label">Categories</div>':'')+
     '<button data-filter="'+n+'" class="'+(filter===n?'active':'')+'">'+(n<2?icon(n?'star':'book'):'<i style="--tone:'+tones[(n-2)%tones.length]+'"></i>')+
     escapeHTML(g)+'<span>'+docs.filter(d=>match(d,n)).length+'</span></button>').join('')
-  const q=$('query').value.toLowerCase().trim()
-  const items=docs.filter(d=>match(d,filter)&&[d.title,d.dept,d.ref,date(d),d.kind,d.category,d.filename,d.tags,d.notes].join(' ').toLowerCase().includes(q))
+  const terms=$('query').value.toLowerCase().trim().split(/\s+/)
+  const items=docs.filter(d=>{
+    const text=[d.title,d.dept,d.ref,date(d),d.kind,d.category,d.filename,d.tags,d.notes].join(' ').toLowerCase()
+    return match(d,filter)&&terms.every(term=>text.includes(term))
+  })
   const order=$('order').selectedIndex
-  const byDate=d=>d.issued || new Date(d.created+19800000).toISOString().slice(0,10)
+  const byDate=d=>d.issued || indiaDate(d.created)
   items.sort((a,b)=>order===2?a.title.localeCompare(b.title):order===3?b.created-a.created:
     (byDate(a).localeCompare(byDate(b)) || a.created-b.created)*(order===1?1:-1))
+  visibleDocs=items
+  exportButton.disabled=exporting || !items.length
+  exportButton.title='Export the current list ('+items.length+' documents)'
   $('usage').textContent=size(docs.reduce((total,d)=>total+d.size,0))+' of '+(limit/1e9)+' GB file budget'
   $('heading').innerHTML=escapeHTML(groups[filter])+'<span id="count">'+items.length+'</span>'
-  $('cards').innerHTML=items.map(d=>'<article class="card" tabindex="0" data-id="'+d.id+'" style="--tone:'+tones[categoriesNow.indexOf(d.category)%tones.length]+'">'+cover(d)+
-    '<button class="star '+(d.fav?'on':'')+'" aria-label="Favourite '+escapeHTML(d.title)+'" aria-pressed="'+Boolean(d.fav)+'">'+icon('star')+'</button>'+
+  const list=$('cards').classList.contains('list')
+  const head=list&&items.length?'<div class="fileRow fileHead"><span>Document / File</span><span>Category</span><span>Memo / Department</span><span>Date</span><span>File type</span></div>':''
+  const emptyCategory=filter>=2 && !$('query').value.trim()
+  $('cards').innerHTML=head+items.map(d=>{
+    const tone=tones[categoriesNow.indexOf(d.category)%tones.length]
+    const star='<button class="star '+(d.fav?'on':'')+'" aria-label="Favourite '+escapeHTML(d.title)+'" aria-pressed="'+Boolean(d.fav)+'">'+icon('star')+'</button>'
+    if(list)return listRow(d,star,tone)
+    return '<article class="card" tabindex="0" data-id="'+d.id+'" style="--tone:'+tone+'">'+cover(d)+star+
     '<div class="info"><small>'+escapeHTML(d.category)+'</small><h3>'+escapeHTML(d.title)+'</h3><p>'+escapeHTML(d.dept||d.kind)+'</p>'+
-    '<div class="cardfoot"><span>'+(d.issued?'':'Added ')+date(d)+'</span><span>'+escapeHTML(ext(d).toUpperCase())+' · '+size(d.size)+'</span></div></div></article>').join('') ||
-    (docs.length?'<div id="empty"><h3>No matching documents</h3><button id="reset">Show all documents</button></div>':
+    '<div class="cardfoot"><span>'+(d.issued?'':'Added ')+date(d)+'</span><span>'+escapeHTML(ext(d).toUpperCase())+' · '+size(d.size)+'</span></div></div></article>'
+  }).join('') ||
+    (emptyCategory?'<div id="empty"><h3>This category is empty</h3><button id="first">Upload to this category</button></div>':
+    docs.length?'<div id="empty"><h3>No matching documents</h3><button id="reset">Show all documents</button></div>':
     '<div id="empty">'+icon('book')+'<h3>Your collection is empty</h3><p>Add a circular, order or reference file to get started.</p><button id="first">Upload a document</button></div>')
 }
 
@@ -147,11 +270,21 @@ $('cards').onclick=async e=>{
   }catch(error){$('notice').textContent=error.message;button.disabled=false}
 }
 $('cards').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('article'))e.target.click()}
+function view(mode){
+  $('cards').classList.toggle('list',mode==='list')
+  for(const id of ['grid','list']){
+    $(id).classList.toggle('active',id===mode)
+    $(id).setAttribute('aria-pressed',String(id===mode))
+  }
+}
+view('list')
+try{if(localStorage.getItem('library-view')==='grid')view('grid')}catch{}
 for(const b of [$('grid'),$('list')]){
   b.innerHTML=icon(b.id)
   b.onclick=()=>{
-    $('cards').classList.toggle('list',b.id==='list')
-    for(const id of ['grid','list']) $(id).classList.toggle('active',id===b.id)
+    view(b.id)
+    try{localStorage.setItem('library-view',b.id)}catch{}
+    render()
   }
 }
 $('query').oninput=$('order').onchange=render
