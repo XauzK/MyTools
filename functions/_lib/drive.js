@@ -7,6 +7,9 @@ const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),
 const nonce=()=>encode(crypto.getRandomValues(new Uint8Array(32)))
 const fail=message=>{throw Object.assign(new Error(message),{status:502})}
 const cookie='__Host-office-drive'
+const office='cmoeacct@gmail.com'
+const cookieValue=request=>request.headers.get('Cookie')?.split(/; */).find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
+const setProof=(value='',seconds=0)=>cookie+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+seconds
 const folderType='application/vnd.google-apps.folder'
 
 export const driveSchema=[
@@ -30,7 +33,7 @@ export function officeDrive(env,db){
   const client_id=env.GOOGLE_CLIENT_ID?.trim()
   const client_secret=env.GOOGLE_CLIENT_SECRET?.trim()
   const email=env.GOOGLE_DRIVE_EMAIL?.trim().toLowerCase()
-  const configured=Boolean(client_id && client_secret && email)
+  const configured=Boolean(client_id && client_secret && email===office)
   const config=async()=> (await db(['SELECT sealed,root FROM library_drive_config WHERE id=1']))[0]
   const key=async()=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',encoder.encode('office-drive-v1/'+client_secret)),'AES-GCM',false,['encrypt','decrypt'])
   async function seal(value){
@@ -49,30 +52,47 @@ export function officeDrive(env,db){
       method:'POST',body:new URLSearchParams({client_id,client_secret,...fields})
     })).json()
   }
-  async function start(origin){
+  async function start(origin,login=false){
     if(!configured || origin!==new URL(redirect).origin)fail('Google Drive setup is incomplete.')
     const state=nonce(),verifier=nonce()
     const challenge=encode(await crypto.subtle.digest('SHA-256',encoder.encode(verifier)))
     const url='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
-      client_id,redirect_uri:redirect,scope,response_type:'code',access_type:'offline',prompt:'consent',
-      login_hint:email,state,code_challenge:challenge,code_challenge_method:'S256'
+      client_id,redirect_uri:redirect,response_type:'code',
+      ...(login?{scope:'openid email',prompt:'select_account'}:{scope,access_type:'offline',prompt:'consent',login_hint:email}),
+      state,code_challenge:challenge,code_challenge_method:'S256'
     })
-    const proof=await seal({state,verifier,expires:Date.now()+600000})
-    return Response.json({url},{headers:{'Cache-Control':'no-store','Set-Cookie':cookie+'='+proof+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600'}})
+    const proof=await seal({state,verifier,login,expires:Date.now()+600000})
+    return Response.json({url},{headers:{'Cache-Control':'no-store','Set-Cookie':setProof(proof,600)}})
+  }
+  async function verified(request){
+    try{
+      const proof=cookieValue(request)
+      if(!configured || !proof)return false
+      const saved=await open(proof)
+      return saved.verified===office && saved.expires>Date.now()
+    }catch{return false}
   }
   async function callback(request){
     const url=new URL(request.url)
-    const finish=status=>new Response(null,{status:303,headers:{
+    const finish=(status,proof)=>new Response(null,{status:303,headers:{
       Location:'/library?drive='+status,'Cache-Control':'no-store','Referrer-Policy':'no-referrer',
-      'Set-Cookie':cookie+'=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
+      'Set-Cookie':proof?setProof(proof,300):setProof()
     }})
     try{
-      const proof=request.headers.get('Cookie')?.split(/; */).find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
+      const proof=cookieValue(request)
       if(!configured || !proof || url.origin+url.pathname!==redirect)return finish('failed')
-      const {state,verifier,expires}=await open(proof)
+      const {state,verifier,expires,login}=await open(proof)
       const code=url.searchParams.get('code')
       if(!code || !state || state!==url.searchParams.get('state') || expires<Date.now())return finish('failed')
       const tokens=await exchange({code,code_verifier:verifier,grant_type:'authorization_code',redirect_uri:redirect})
+      if(login){
+        const profile=await (await google('https://openidconnect.googleapis.com/v1/userinfo',{
+          headers:{Authorization:'Bearer '+tokens.access_token}
+        })).json()
+        if(profile.email_verified!==true || profile.email?.toLowerCase()!==office)return finish('account')
+        return finish('verified',await seal({verified:office,expires:Date.now()+300000}))
+      }
+      if(login!==false)return finish('failed')
       if(!tokens.refresh_token || !tokens.scope?.split(' ').includes(scope))return finish('failed')
       const options={headers:{Authorization:'Bearer '+tokens.access_token}}
       const about=await (await google(base+'/about?fields=user(emailAddress)',options)).json()
@@ -147,5 +167,5 @@ export function officeDrive(env,db){
     const row=await config()
     return row?'connected':configured?'ready':'off'
   }
-  return {start,callback,put,read,status}
+  return {start,callback,put,read,status,verified,clearProof:setProof()}
 }

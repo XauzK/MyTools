@@ -117,12 +117,12 @@ async function auth(request, env, db, login) {
     }
     await db(...schema, ...driveSchema, ["DELETE FROM library_attempts WHERE client='library'"])
     const session = (now + 3600000) + '.' + crypto.randomUUID()
-    return json({token: session + '.' + await sign('library-pin/'+session+'/'+pin)})
+    return json({token: session + '.' + await sign('library-office-v2/'+session+'/'+pin)})
   }
   const bearer = request.headers.get('Authorization') || ''
   const match = /^Bearer (\d{13}\.[a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(bearer)
   if (!match || Number(match[1].split('.')[0]) <= now ||
-      !await crypto.subtle.verify('HMAC', key, Uint8Array.from(match[2].match(/../g), h=>parseInt(h,16)), encode.encode('library-pin/'+match[1]+'/'+pin))) {
+      !await crypto.subtle.verify('HMAC', key, Uint8Array.from(match[2].match(/../g), h=>parseInt(h,16)), encode.encode('library-office-v2/'+match[1]+'/'+pin))) {
     fail(401, 'Unlock your library to continue.')
   }
 }
@@ -219,9 +219,14 @@ export async function onRequest({request,env}) {
     if (request.headers.get('Origin')!==url.origin) fail(403,'Open the library from this site.')
     if (Number(request.headers.get('Content-Length')) > (action==='upload'?11*MB:16384)) fail(413,'Request too large.')
     const db = database(env)
-    const login = await auth(request,env,db,action==='login')
-    if (login) return login
     const drive=officeDrive(env,db)
+    if(action==='officeLogin')return await drive.start(url.origin,true)
+    if(action==='login' && !await drive.verified(request))fail(403,'Verify your office Google account first.')
+    const login = await auth(request,env,db,action==='login')
+    if (login) {
+      login.headers.set('Set-Cookie',drive.clearProof)
+      return login
+    }
     if (action==='driveConnect') return await drive.start(url.origin)
     if (action==='upload') return await upload(request,db,drive)
     if (action==='category') return await manageCategory(request,db)
