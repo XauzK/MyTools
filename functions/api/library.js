@@ -27,12 +27,14 @@ function database(env) {
     const requests = statements.map(([sql, ...args]) => ({ type: 'execute', stmt: { sql, args: args.map(argument) } }))
     requests.push({ type: 'close' })
     const response = await fetch(endpoint + '/v2/pipeline', {
-      method: 'POST', redirect: 'error',
+      method: 'POST', redirect: 'manual',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ requests })
-    })
+    }).catch(() => fail(502, 'Could not reach the library database. Please retry.'))
+    if (response.status >= 300 && response.status < 400) fail(502, 'Unexpected database redirect. Check LIBRARY_TURSO_URL.')
     if (!response.ok) fail(502, 'Library database unavailable. Check the library credentials and usage limits.')
-    const { results } = await response.json()
+    const { results } = await response.json().catch(() => ({}))
+    if (!Array.isArray(results)) fail(502, 'Unexpected response from the library database.')
     let rows
     for (let i = 0; i < statements.length; i++) {
       const result = results[i]?.response?.result
@@ -40,7 +42,7 @@ function database(env) {
         if (/UNIQUE constraint/.test(results[i]?.error?.message)) fail(409, 'This file is already in your library.')
         fail(502, 'The database could not complete this operation.')
       }
-      rows = result.rows.map(row => Object.fromEntries(row.map((v, j) => [
+      rows = (result.rows ?? []).map(row => Object.fromEntries(row.map((v, j) => [
         result.cols[j].name, v.type === 'integer' ? Number(v.value) : v.type === 'blob' ? v.base64 : v.value
       ])))
     }
