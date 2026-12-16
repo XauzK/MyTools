@@ -56,15 +56,59 @@ footer{margin:24px 0 48px;line-height:1.8}
 @media(max-width:850px){.layout{grid-template-columns:1fr}section,details,.panel{padding:16px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr}.actions{gap:6px}nav button{padding:8px}header{margin:18px 0}.hero svg{opacity:.22}.row{flex-wrap:wrap}.hero{padding:16px}}
 @media print{nav,button,.hero svg,#matrix,.scroll{display:none!important}body{--ink:black;--sub:#333;--paper:white;--bg:white;color-scheme:light;font-size:12px}main{width:100%}.layout{display:block}#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#inputs h2,#inputs .notice,#inputs .note{grid-column:1/-1}label{margin-top:2px}section,.panel,.hero{padding:10px;break-inside:avoid}.hero,.hero *{color:black!important;background:white}.amount{font-size:24px}.stack{gap:7px}footer{margin:10px 0}header{margin:0 0 12px}}
+#roll{margin-bottom:20px}
+#roll summary{color:var(--green)}
+#roll .row{flex-wrap:wrap;margin-top:12px}
+#roll input,#roll select{width:auto;max-width:100%;margin:0}
+#roll label{margin:0}
+#roll input[type=file]{width:100%;margin:12px 0}
+#roll td:nth-child(-n+2),#roll th:nth-child(-n+2){text-align:left}
+#roll td:nth-child(2){white-space:normal;min-width:175px;overflow-wrap:anywhere}
+#roll td select{font-size:13px;padding:6px}
+#roll td small{display:block}
+#roll .scroll{max-height:520px}
+#rollStatus{margin-top:10px;font-weight:600}
+#roll .note{margin-top:8px}
+#roll .ready{color:var(--green);font-weight:700}
+@media print{
+#roll{display:none}
+body.roster main>*:not(#roll):not(footer),body.roster #roll .controls,body.roster #upload,body.roster #roll summary{display:none!important}
+body.roster #roll,body.roster #roll .scroll{display:block!important;max-height:none;overflow:visible;padding:0;border:0}
+body.roster #roll table{font-size:10px;white-space:normal}
+body.roster #roll td,body.roster #roll th{padding:4px;position:static;min-width:0}
+body.roster #roll tr{break-inside:avoid}
+body.roster #roll select{appearance:none;font-size:10px;padding:0;border:0}
+}
 </style>
 </head>
 <body>
 <nav><a href="index.html"><mark>X</mark> Xoffice</a><div class="actions"><button id="theme">Dark mode</button><button class="primary" id="print">Print / PDF</button></div></nav>
 <main>
 <header><div><div class="kicker">Mizoram · 7th Pay</div><h1>Pay fixation</h1></div><div class="actions"><button id="example">Load example</button><button id="reset">Reset</button></div></header>
+<details id="roll">
+<summary>Annual increments · Import Excel payroll</summary>
+<div id="upload">
+<p class="note">Choose an .xlsx pay roll with serial number, employee name, designation and basic pay. All matching sheets are read on this device. No file is sent or saved.</p>
+<input id="payFile" type="file" accept=".xlsx" aria-label="Choose payroll workbook">
+</div>
+<p id="rollStatus" role="status"></p>
+<div id="roster" hidden>
+<div class="row controls">
+<input id="lookup" type="search" placeholder="Search name or designation" aria-label="Search payroll">
+<select id="unit" aria-label="Worksheet"></select>
+<select id="state" aria-label="Review status"><option value="">All rows</option><option value="open">Needs review</option><option value="ready">Dates assigned</option><option value="level">Check level</option><option value="blocked">Outside matrix / at limit</option></select>
+<label>Increment year <input id="year" type="number" min="2016" max="9992" value="2027" style="width:95px"></label>
+</div>
+<p class="note">Each row shows a single annual step. Check the level against the service record and assign January or July only when due. A shared estimate appears if all matching levels give the same increase. Only rows with a level and date count toward totals. Check repeated names separately.</p>
+<p id="rollTotals" class="notice" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Sheet / row</th><th>Employee</th><th>Basic</th><th>Level</th><th>Due</th><th>Increase</th><th>New basic</th><th class="controls">Details</th></tr></thead><tbody id="people"></tbody></table></div>
+<div class="row controls"><button id="clearRoll">Clear payroll</button><button id="printRoll">Print filtered list</button></div>
+</div>
+</details>
 <div class="layout">
 <section id="inputs">
 <h2>Pay details</h2>
+<p id="employee" class="note" style="grid-column:1/-1;overflow-wrap:anywhere" hidden></p>
 <label>Fixation type<select id="mode"><option value="promotion">Promotion</option><option value="macp">MACP upgradation</option><option value="annual">Annual increment</option></select></label>
 <div class="pair"><label>Current level<select id="old"></select></label><label id="newLabel">New level<select id="target"></select></label></div>
 <label>Current basic pay<select id="basic"></select></label>
@@ -94,4 +138,6 @@ footer{margin:24px 0 48px;line-height:1.8}
 <script src="pay-matrix.js"></script>
 <script src="pay-fixation.js"></script>
 <script src="pay-ui.js"></script>
+<script src="asset-lib/exceljs.min.js"></script>
+<script src="pay-roll.js"></script>
 </body></html>
