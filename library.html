@@ -111,6 +111,9 @@ dialog.viewer{width:min(94%,900px)}
 .danger,[role=alert]{color:#ffaaa2}
 [role=alert]:not(:empty){margin:12px 0}
 button:disabled{opacity:.55;cursor:wait}
+#upload:disabled,#syncDrive:disabled,#driveSettings:disabled{cursor:not-allowed}
+#syncReport{color:var(--lime);font:12px/1.6 var(--mono)}
+#syncReport:empty{display:none}
 .sheet,.card,.info,section,aside,.layout>*{min-width:0;overflow-wrap:anywhere}
 .sheet{overflow:hidden}
 #empty{grid-column:1/-1;border:1px dashed #ffffff30;border-radius:15px;padding:65px 15px;text-align:center;background:#111216}
@@ -181,5 +184,5 @@ aside button{flex:none}
   <div role="alert" id="problem"></div>
 </dialog>
 <script defer src="asset-lib/exceljs.min.js"></script>
-<script defer src="asset-lib/library.js?v=drive-settings"></script>
+<script defer src="asset-lib/library.js?v=drive-sync"></script>
 </body></html>

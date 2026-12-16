@@ -1,7 +1,6 @@
 import {driveSchema,officeDrive} from '../_lib/drive.js'
 
 const MB = 1024 * 1024
-const LIMIT = 3500000000
 const CHUNK = MB / 2
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
 const json = (data, status = 200) => Response.json(data, { status, headers })
@@ -140,47 +139,49 @@ function metadata(data) {
   return values
 }
 
+const supported=(name,size)=>Number.isSafeInteger(size) && size>0 && size<=10*MB && /\.(pdf|docx?|xlsx?|png|jpe?g|webp)$/i.test(name)
+const register='INSERT INTO library_import (id,title,category,dept,ref,issued,tags,kind,notes,filename,size,digest,created,remote,folder) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+
+async function syncDrive(request,db,drive){
+  const {cursor}=await request.json()
+  const {files,folder,category,more,skipped}=await drive.scan(cursor)
+  const inserts=[]
+  for(const f of files){
+    const name=f.name?.trim()
+    if(!name || !supported(name,Number(f.size)) || !/^[0-9a-f]{64}$/i.test(f.sha256Checksum))continue
+    const title=(name.replace(/\.[^.]+$/,'').trim()||name).slice(0,180)
+    const kind=name.split('.').pop().toUpperCase()
+    inserts.push([register,crypto.randomUUID(),title,category,'','','','',kind,'',name,Number(f.size),f.sha256Checksum.toLowerCase(),Date.parse(f.createdTime)||Date.now(),f.id,folder])
+  }
+  let added=0
+  if(inserts.length){
+    const ids=inserts.map(row=>row[1])
+    const [count]=await db(...inserts,['SELECT count(*) AS n FROM library_docs WHERE id IN ('+ids.map(()=>'?').join(',')+')',...ids])
+    added=count.n
+  }
+  return json({added,existing:inserts.length-added,skipped:skipped+files.length-inserts.length,more})
+}
+
 async function upload(request, db, drive) {
+  if(await drive.status()!=='connected')fail(409,'Connect Google Drive in Settings before uploading.')
   const form = await request.formData()
   const fields = metadata(Object.fromEntries(form))
   const file = form.get('file')
-  if (!file?.size || file.size > 10*MB || !/\.(pdf|docx?|xlsx?|png|jpe?g|webp)$/i.test(file.name)) fail(400,'Choose a PDF, Word, Excel or image file up to 10 MB.')
+  if (!file?.size || !supported(file.name,file.size)) fail(400,'Choose a PDF, Word, Excel or image file up to 10 MB.')
   const bytes = new Uint8Array(await file.arrayBuffer())
   const digest = await hash(bytes)
   const id = crypto.randomUUID()
   const now = Date.now()
-  const [duplicate] = await db(
-    ['DELETE FROM library_chunks WHERE created < ? AND NOT EXISTS (SELECT 1 FROM library_docs WHERE id=doc)',now-86400000],
-    ['SELECT title FROM library_docs WHERE digest=?',digest]
-  )
+  const [duplicate] = await db(['SELECT title FROM library_docs WHERE digest=?',digest])
   if (duplicate) fail(409,'Already saved as “'+duplicate.title+'”.')
-  if(await drive.status()==='connected'){
-    const {remote,folder}=await drive.put({id,category:fields[1],filename:file.name,digest},bytes)
-    try{
-      await db(['INSERT INTO library_drive_files VALUES (?,?,?)',id,remote,folder])
-      await db([`INSERT INTO library_docs
-        (id,title,category,dept,ref,issued,tags,kind,notes,filename,size,digest,created)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,id,...fields,file.name,file.size,digest,now])
-    }catch{
-      fail(502,'File uploaded to Drive, but its library entry could not be confirmed. Refresh and check Drive before retrying.')
-    }
-    return json({id},201)
+  const {remote,folder}=await drive.put({id,category:fields[1],filename:file.name,digest},bytes)
+  try{
+    const rows=await db([register,id,...fields,file.name,file.size,digest,now,remote,folder],['SELECT id FROM library_docs WHERE id=?',id])
+    if(!rows.length)fail(409,'Duplicate file.')
+  }catch{
+    fail(502,'File uploaded to Drive, but its library entry could not be confirmed. Refresh and check Drive before retrying.')
   }
-  try {
-    for (let offset=0; offset<bytes.length; offset+=CHUNK) {
-      await db(['INSERT INTO library_chunks VALUES (?,?,?,?)', id, offset/CHUNK, bytes.subarray(offset,offset+CHUNK), now])
-    }
-    const rows = await db([`INSERT INTO library_docs
-      (id,title,category,dept,ref,issued,tags,kind,notes,filename,size,digest,created)
-      SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(SUM(size),0) FROM library_docs)+?<=?
-      AND (SELECT SUM(length(data)) FROM library_chunks WHERE doc=?)=? RETURNING id`,
-      id,...fields,file.name,file.size,digest,now,file.size,LIMIT,id,file.size])
-    if (!rows.length) fail(409,'Upload incomplete or library storage limit reached.')
-    return json({id},201)
-  } catch (error) {
-    await db(['DELETE FROM library_chunks WHERE doc=? AND NOT EXISTS (SELECT 1 FROM library_docs WHERE id=?)',id,id]).catch(()=>{})
-    throw error
-  }
+  return json({id},201)
 }
 
 async function download(db,id,drive,copy=false) {
@@ -222,7 +223,8 @@ export async function onRequest({request,env}) {
     const login = await auth(request,env,db,action==='login')
     if (login) return login
     const drive=officeDrive(env,db)
-    if (action==='driveAccount') return json({email:await drive.account()})
+    if (action==='driveAccount') return json(await drive.account())
+    if (action==='syncDrive') return await syncDrive(request,db,drive)
     if (action==='driveConnect') return await drive.start(url.origin)
     if (action==='upload') return await upload(request,db,drive)
     if (action==='category') return await manageCategory(request,db)
@@ -233,7 +235,7 @@ export async function onRequest({request,env}) {
         FROM library_docs d LEFT JOIN library_categories c ON c.name=d.category
         LEFT JOIN library_drive_files f ON f.doc=d.id
         WHERE d.rowid>? ORDER BY d.rowid LIMIT 150`, after])
-      return json({docs,categories,limit:LIMIT,drive:after?undefined:await drive.status()})
+      return json({docs,categories,drive:after?undefined:await drive.status()})
     }
     if (!/^[a-f0-9-]{36}$/.test(id||'')) fail(400,'Invalid document.')
     if (action==='file' || action==='copyDrive') return await download(db,id,drive,action==='copyDrive')

@@ -10,16 +10,18 @@ const ext = d => d.filename.split('.').pop().toLowerCase()
 const modal = $('modal')
 const exportButton = $('exportExcel')
 let driveStatus='off'
+let syncEnabled=false
 const driveResult=new URLSearchParams(location.search).get('drive')
 if(driveResult){
   const message=document.createElement('p')
   message.textContent=driveResult==='connected'?'Google Drive connected. Unlock again to continue.':
-    driveResult==='account'?'Choose the configured office Google account.': 'Drive connection incomplete. Unlock and reconnect to try again.'
+    driveResult==='account'?'Choose the configured office Google account.':
+    driveResult==='permission'?'Allow both Drive permissions to enable sync. Your previous connection is unchanged.':'Drive connection incomplete. Unlock and reconnect to try again.'
   $('gate').prepend(message)
   history.replaceState(null,'',location.pathname)
 }
 let visibleDocs=[], exporting=false
-let token='', docs=[], filter=0, expires, objectURL='', viewer=0, limit=0, pdfTask
+let token='', docs=[], filter=0, expires, objectURL='', viewer=0, pdfTask
 
 function closePreview(){
   viewer++
@@ -37,6 +39,8 @@ function lock(message=''){
   clearTimeout(expires)
   docs=[]
   driveStatus='off'
+  syncEnabled=false
+  $('upload').disabled=true
   $('driveBar').hidden=true
   $('driveLabel').textContent=''
   $('driveInfo').textContent=''
@@ -78,12 +82,11 @@ async function refresh(){
   do{
     const result=await api('list',{},'',after)
     if(!after) cats=result.categories || []
-    if(!after && driveStatus!==(result.drive || 'off')){
+    if(!after && (driveStatus!==(result.drive || 'off') || driveStatus==='off')){
       driveStatus=result.drive || 'off'
       showDriveStatus()
     }
     next.push(...result.docs)
-    limit=result.limit
     after=result.docs.length===150 ? result.docs.at(-1).cursor : 0
   }while(after)
   docs=next
@@ -92,31 +95,69 @@ async function refresh(){
 
 async function showDriveStatus(){
   const session=token
+  syncEnabled=false
   const display=(state,label,info)=>{
     if(!session || session!==token)return
     $('driveBar').dataset.state=state
+    $('upload').disabled=state!=='connected'
+    $('driveSettings').disabled=state==='checking' || driveStatus==='off'
     $('driveLabel').textContent=label
     $('driveInfo').textContent=info
   }
-  if(driveStatus!=='connected')return display('ready','Google Drive','Connect in Settings')
+  if(driveStatus==='off')return display('error','Uploads paused','Google Drive is not configured.')
+  if(driveStatus!=='connected')return display('ready','Uploads paused','Connect Google Drive in Settings.')
   display('checking','Google Drive','Checking connection…')
   try{
-    const {email}=await api('driveAccount')
+    const {email,sync}=await api('driveAccount')
     if(!email)throw new Error()
+    syncEnabled=!!sync
     display('connected','Google Drive connected',email)
   }catch{
-    display('error','Google Drive needs attention','Open Settings to check the connection.')
+    display('error','Uploads paused','Open Settings to check the Drive connection.')
   }
 }
 
 $('driveSettings').onclick=()=>{
   const linked=driveStatus==='connected'
   const label=linked?'Reconnect Drive':'Connect Google Drive'
-  openDialog('Settings','<h3>Google Drive</h3><p id="storageDescription"></p><button id="driveConnect">'+label+'</button>')
+  openDialog('Settings','<h3>Google Drive</h3><p id="storageDescription"></p><div class="actions"><button class="primary" id="syncDrive">Sync from Drive</button><button id="driveConnect">'+label+'</button></div><p role="status" id="syncReport"></p>')
   $('storageDescription').textContent=$('driveBar').dataset.state==='error'?
     'Could not verify Drive access. Check the office folder and reconnect if needed.':
-    linked?'New files go to Xoffice Library on Google Drive. Open an older file to copy it.':'Connect the office account to enable Drive uploads.'
+    syncEnabled?'Import new files from Xoffice Library and its private subfolders. Folder names become categories. Existing entries stay unchanged. Files you removed from the register can reappear if still in Drive.':
+    'Connect the office account and allow both Drive permissions to enable sync. Google grants read access across Drive. This app scans only Xoffice Library and its private subfolders.'
+  $('syncDrive').disabled=!syncEnabled
+  $('syncDrive').onclick=syncDrive
   $('driveConnect').onclick=connectDrive
+}
+
+async function syncDrive(){
+  const session=token,report=$('syncReport'),queue=[null]
+  let added=0,existing=0,skipped=0,error=''
+  $('syncDrive').disabled=true
+  $('driveConnect').disabled=true
+  $('close').disabled=true
+  modal.oncancel=e=>e.preventDefault()
+  try{
+    while(queue.length && session===token){
+      report.textContent='Scanning Drive… '+added+' added. Keep this tab open.'
+      const page=await api('syncDrive',{cursor:queue.shift()})
+      added+=page.added
+      existing+=page.existing
+      skipped+=page.skipped
+      queue.push(...page.more)
+    }
+  }catch(e){error='Sync stopped. '+e.message}
+  finally{
+    $('close').disabled=false
+    modal.oncancel=null
+  }
+  if(session!==token)return
+  try{await refresh()}catch(e){error+=' Refresh failed. Unlock again to see changes.'}
+  if(session!==token || !report.isConnected)return
+  report.textContent=added+' added · '+existing+' already registered · '+skipped+' skipped'+(skipped?' (shared, unsupported, missing checksum or over 10 MB)':'')
+  $('problem').textContent=error
+  $('driveConnect').disabled=false
+  $('syncDrive').disabled=false
 }
 
 async function connectDrive(event){
@@ -285,9 +326,9 @@ function render(){
   exportButton.disabled=exporting || !items.length
   exportButton.title='Export the current list ('+items.length+' documents)'
   const linked=docs.filter(d=>d.driveId).length
-  $('driveBar').hidden=driveStatus==='off'
+  $('driveBar').hidden=false
   $('usage').textContent=driveStatus==='connected'?linked+' in Drive · '+(docs.length-linked)+' in Turso only':
-    size(docs.reduce((total,d)=>total+d.size,0))+' of '+(limit/1e9)+' GB file budget'
+    docs.length+' documents · uploads paused'
   $('heading').innerHTML=escapeHTML(groups[filter])+'<span id="count">'+items.length+'</span>'
   const list=$('cards').classList.contains('list')
   const head=list&&items.length?'<div class="fileRow fileHead"><span>Document / File</span><span>Category</span><span>Memo / Department</span><span>Date</span><span>File type</span></div>':''
