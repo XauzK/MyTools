@@ -11,17 +11,11 @@ const modal = $('modal')
 const exportButton = $('exportExcel')
 let driveStatus='off'
 const driveResult=new URLSearchParams(location.search).get('drive')
-let verified=driveResult==='verified'
-function loginStep(){
-  $('pinLabel').hidden=!verified
-  $('pin').disabled=!verified
-  $('loginHint').textContent=verified?'Office account verified. Enter your PIN within five minutes.':'Sign in with the office Google account, then enter your library PIN.'
-  $('gate').querySelector('button').textContent=verified?'Unlock library →':'Sign in with Google →'
-}
-loginStep()
 if(driveResult){
-  if(!verified)$('loginError').textContent=driveResult==='connected'?'Google Drive connected. Sign in to continue.':
-    driveResult==='account'?'Only the office Google account can open this library.':'Google authorization incomplete. Please try again.'
+  const message=document.createElement('p')
+  message.textContent=driveResult==='connected'?'Google Drive connected. Unlock again to continue.':
+    driveResult==='account'?'Choose the configured office Google account.': 'Drive connection incomplete. Unlock and reconnect to try again.'
+  $('gate').prepend(message)
   history.replaceState(null,'',location.pathname)
 }
 let visibleDocs=[], exporting=false
@@ -39,8 +33,6 @@ function closePreview(){
 }
 
 function lock(message=''){
-  verified=false
-  loginStep()
   token=''
   clearTimeout(expires)
   docs=[]
@@ -112,28 +104,18 @@ $('gate').onsubmit=async event=>{
   button.textContent='Opening library…'
   $('loginError').textContent=''
   try{
-    if(!verified){
-      const {url}=await api('officeLogin')
-      if(new URL(url).origin!=='https://accounts.google.com')throw new Error('Unexpected sign-in destination.')
-      location.assign(url)
-      return
-    }
     const result=await api('login',{pin:$('pin').value})
-    verified=false
     token=result.token
     expires=setTimeout(()=>lock('Your one-hour session ended.'),3600000)
     await refresh()
     $('gate').hidden=true
     $('library').hidden=false
     $('query').focus()
-  }catch(error){
-    if(verified && error.message.startsWith('Incorrect library PIN'))$('loginError').textContent=error.message
-    else lock(error.message)
-  }
+  }catch(error){lock(error.message)}
   finally{
     $('pin').value=''
     button.disabled=false
-    loginStep()
+    button.textContent='Unlock library →'
   }
 }
 if(location.protocol==='file:'){
