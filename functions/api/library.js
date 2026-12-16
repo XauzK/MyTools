@@ -56,7 +56,7 @@ const schema = [
 ]
 
 async function auth(request, env, db, login) {
-  const password = env.LIBRARY_PASSWORD
+  const password = env.LIBRARY_PASSWORD ?? env.Library_PassWord
   if (!password || password.length < 16) fail(503, 'Set LIBRARY_PASSWORD as a production secret with at least 16 characters, then redeploy.')
   const key = await crypto.subtle.importKey('raw', encode.encode(env.LIBRARY_TURSO_TOKEN), {name:'HMAC', hash:'SHA-256'}, false, ['sign','verify'])
   const sign = async value => hex(await crypto.subtle.sign('HMAC', key, encode.encode(value)))
