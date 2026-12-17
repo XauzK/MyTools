@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tax Invoice Generator</title>
+<title>Tax Invoice / Bill of Supply</title>
 <style>
   :root{
     --navy:#1E3A5F; --navy-dark:#142943; --gold:#B7791F;
@@ -22,6 +22,7 @@
   button.action{cursor:pointer;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;
                 font-family:inherit;transition:filter .15s;}
   button.action:hover{filter:brightness(1.12);}
+  button.action:disabled{opacity:.5;cursor:not-allowed;}
   button.primary{background:var(--cyan);color:#04262b;}
   button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border);}
 
@@ -166,8 +167,8 @@
   .totals td.k{color:var(--muted);}
   .totals td.v{text-align:right;font-variant-numeric:tabular-nums;}
   .totals tr + tr td{border-top:1px solid var(--line);}
-  .totals tr.grand{background:var(--navy);}
-  .totals tr.grand td{color:#fff;font-weight:700;font-size:13px;padding:9px 10px;}
+  .totals tr.grand td{background:white;color:#000;font-weight:700;font-size:14px;padding:10px 8px;border-top:2px solid #000;}
+  .totals tr.grand td.v{font-size:18px;letter-spacing:-.3px;white-space:nowrap;}
   .declaration{font-size:9.5px;color:var(--muted);font-style:italic;margin-bottom:22px;line-height:1.5;}
   .foot{display:flex;justify-content:space-between;align-items:flex-end;}
   .amount-words{font-size:11px;max-width:60%;}
@@ -177,32 +178,121 @@
   .signature .line{border-top:1px solid var(--ink);padding-top:5px;font-weight:600;}
   .pagefoot{margin-top:18px;padding-top:8px;border-top:1px solid var(--line);font-size:8.5px;color:var(--muted);text-align:center;}
 
-  @media (max-width: 980px){
-    .layout{flex-direction:column;height:auto;}
-    .form-panel, .preview-panel{width:100%;}
-    .preview-panel{border-left:none;border-top:1px solid var(--border);}
-  }
 
   @media print{
-    body *{visibility:hidden;}
-    .sheet, .sheet *{visibility:visible;}
-    .sheet{position:absolute;top:0;left:0;box-shadow:none;margin:0;width:auto;min-height:0;padding:8mm 10mm;}
+    body.draft .sheet{display:none;}
+    body.draft::before{content:"Draft only. Resolve the message under Items & Pricing before printing.";}
+    .topbar,.form-panel,.modal-overlay{display:none!important;}
+    body,.layout,.preview-panel{display:block;width:auto;height:auto;overflow:visible;background:white;padding:0;border:none;}
+    .sheet{box-shadow:none;margin:0;width:auto;min-height:0;padding:8mm 10mm;overflow:visible;}
+    tr,.foot,.totals{break-inside:avoid;}
   }
+  .sheet{--navy:#173f46;--gold:#10947b;--tint:#f1f7f6;overflow-wrap:anywhere}
+  .sheet .masthead{gap:14px}
+  .sheet .doc-title{letter-spacing:1.3px}
+  .sheet .party,.sheet .bank-box,.sheet .brand{min-width:0}
+  .sheet .watermark{font-size:42px;letter-spacing:3px}
+  @media print{
+    @page{size:A4;margin:10mm}
+    .sheet{padding:0;--muted:#343434;--line:#999;--navy:#111;--ink:#111}
+    .watermark{display:none}
+    table.items thead th{color:black;background:white;border-block:1.5px solid black}
+    .totals{border:1px solid black}
+    .amount-words,.amount-words b{color:black;font-size:12px}
+  }
+</style>
+<style media="screen">
+:root{--app-bg:#f5f7f7;--panel:#fff;--panel2:#f8fafb;--border:#d6dfe2;--text:#152e38;--text-dim:#526973;--cyan:#087765;--red:#b63432;accent-color:var(--cyan)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #e7af55;outline-offset:2px}
+.topbar{background:#102e35;color:white;padding:0 26px;height:68px;border:none;gap:16px}
+.identity,.home,.topbar-actions,.action,.preview-tools,.preview-tools div,.total{display:flex;align-items:center;gap:10px}
+.home{color:#fff;font:700 22px Georgia;text-decoration:none;letter-spacing:-.7px}
+.home span{background:#9fe7cb;color:#123c3a;border-radius:9px;padding:4px 9px;font:700 22px Georgia}
+.topbar h1{border-left:1px solid #456066;padding-left:20px;margin-left:10px;font-weight:500;font-size:15px;color:#edf7f6}
+.topbar .ghost{background:transparent;color:white;border-color:#547176}
+.topbar .primary{background:#a6ebce;color:#103830}
+.action svg,.card svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button.action:disabled{opacity:.68}
+button.primary,.add-item,.seg button.on{background:var(--cyan);color:white}
+.layout{height:calc(100dvh - 68px)}
+.form-panel{width:clamp(420px,37vw,560px);padding:20px;flex-shrink:0}
+.card,.settings-card{padding:17px 19px;margin-bottom:13px;border:1px solid #dce4e5;box-shadow:0 2px 4px #15323605}
+.settings-card{background:#e0f3ec;border-color:#bfded3}
+.settings-card .sc-seal{background:white;border:0;border-radius:10px;color:#12665b}
+.settings-card .ghost{color:#12665b;background:white;border-color:#bedbd1;padding:8px 11px}
+.card h3{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:-.3px;margin:0 0 14px}
+.card h3 svg{color:var(--cyan);width:19px;height:19px}
+.field{margin-bottom:11px}
+.field label{font-weight:500;color:#415761}
+.field input,.field select{background:white;padding:9px 10px}
+.field input:focus,.field select:focus{box-shadow:0 0 0 3px #d7f3e9}
+.row2{gap:12px}
+.region{display:grid;grid-template-columns:1.45fr 1fr .65fr;gap:10px}
+.region .field{min-width:0;margin-bottom:0}
+.shipping .checkline{margin:0}
+.shipping:has(:checked)>:not(.checkline){display:none}
+.shipping .checkline label{font-weight:600;color:#116555}
+input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle}
+#mixedBuyer,.modal-body .hint{font-size:13px;line-height:1.5;color:var(--text-dim);margin:8px 0}
+.card #documentStatus{margin:0 0 10px;color:var(--cyan);font-weight:600}
+.draft #documentStatus{color:#855719}
+.items-summary{padding:12px 0;background:none;border-top:1px solid var(--border);border-radius:0;flex-wrap:wrap;gap:6px}
+.total{justify-content:space-between;font-size:14px;font-weight:600}
+.total b{font-size:22px;color:#086858;font-variant-numeric:tabular-nums}
+.preview-panel{display:block;width:auto;flex:1;min-width:0;padding:0;background-color:#e2e9eb;background-image:radial-gradient(#cbd5d8 .8px, transparent .8px);background-size:14px 14px}
+.preview-tools{justify-content:space-between;padding:13px 24px;color:#405a64;font-size:13px;font-weight:600;position:sticky;top:0;z-index:3;background:#e2e9ebee;backdrop-filter:blur(6px)}
+.preview-tools button{border:1px solid #c3d1d4;background:#fff;color:#23434a;border-radius:7px;padding:6px 10px;font-weight:600}
+#badge{font-size:11px;background:#c2ebd9;color:#185e4a;border-radius:5px;padding:4px 8px}
+.draft #badge{background:#fff1d6;color:#805219}
+.canvas{padding:6px 24px 36px;overflow:auto}
+.canvas .sheet{margin:auto;box-shadow:0 5px 22px #15334419,0 1px 3px #15334422}
+.mobile-tabs{display:none}
+@media screen and (max-width:900px){
+.topbar{height:auto;padding:12px 16px;flex-wrap:wrap;gap:10px}
+.topbar h1{font-size:14px;padding-left:12px;margin-left:2px}
+.home{font-size:18px}
+.topbar-actions{flex:1;justify-content:flex-end}
+.topbar-actions button{justify-content:center;white-space:nowrap;font-size:12px;padding:10px;flex:1}
+.mobile-tabs{display:flex;background:white;position:sticky;top:0;z-index:4}
+.mobile-tabs button{flex:1;padding:12px;font-weight:600;background:white;border:none;border-bottom:2px solid var(--border);color:var(--text-dim)}
+.mobile-tabs button[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan)}
+.layout{height:auto;display:block}
+.form-panel,.preview-panel{width:100%;padding:12px}
+.preview-panel{padding:0;min-height:90vh}
+body:not(.previewing) .preview-panel,.previewing .form-panel{display:none}
+.canvas{padding:6px 10px 30px}
+.preview-tools{padding:12px}
+.card,.settings-card{padding:15px}
+.modal-overlay{padding:10px}
+.modal-actions{padding:12px;gap:6px}
+.modal-actions button.action{padding:10px;font-size:12px}
+.modal-body{padding:14px}
+.field input,.field select,.modal .field input{font-size:16px}
+.region{grid-template-columns:1fr .55fr}
+.region .field:first-child{grid-column:1/-1}
+}
+</style>
+<style media="print">
+.preview-tools,.mobile-tabs{display:none}.canvas{overflow:visible;padding:0}.canvas .sheet{zoom:1!important;box-shadow:none}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div>
-    <h1>🧾 Tax Invoice Generator</h1>
-    <div class="sub">Fill in the details on the left — the invoice updates live on the right.</div>
+  <div class="identity">
+    <a class="home" href="index.html" aria-label="Xoffice home"><span>X</span>Xoffice</a>
+    <h1>Tax Invoice / Bill of Supply</h1>
   </div>
   <div class="topbar-actions">
-    <button class="action ghost" onclick="downloadHtml()">⬇ Download Invoice HTML</button>
-    <button class="action primary" onclick="printInvoice()">🖨️ Print / Save as PDF</button>
+    <button class="action ghost" onclick="downloadHtml()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save HTML</button>
+    <button class="action primary" onclick="printInvoice()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg> Print / Save PDF</button>
   </div>
 </div>
-
+<div class="mobile-tabs">
+  <button aria-pressed="true" onclick="showPreview(false)">Edit details</button>
+  <button aria-pressed="false" onclick="showPreview(true)">Preview</button>
+</div>
 <div class="layout">
   <aside class="form-panel"><div class="form-inner">
 
@@ -215,60 +305,69 @@
           <div class="sc-meta" id="scMeta">Set invoice no., GSTIN &amp; bank details</div>
         </div>
       </div>
-      <button type="button" class="action ghost" onclick="openSettingsModal()">⚙️ Business &amp; Invoice Details</button>
+      <button type="button" class="action ghost" onclick="openSettingsModal()">Edit details</button>
     </div>
 
     <div class="card">
-      <h3>👤 Bill To (Recipient)</h3>
-      <p class="hint">Who the invoice is addressed to.</p>
+      <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2z"/></svg>Bill to</h3>
+
       <div class="row2">
-        <div class="field"><label>Customer Name *</label><input id="billName" oninput="update()"></div>
-        <div class="field"><label>Phone Number</label><input id="billPhone" oninput="update()"></div>
+        <div class="field"><label for="billName">Customer Name *</label><input id="billName" oninput="document.getElementById('unregistered').checked=false;update()"></div>
+        <div class="field"><label for="billPhone">Phone Number</label><input id="billPhone" oninput="update()"></div>
       </div>
-      <div class="field"><label>Address</label><input id="billAddr" oninput="update()"></div>
-      <div class="row2">
-        <div class="field"><label>GSTIN (if registered)</label><input id="billGstin" oninput="update()"></div>
-        <div class="field"><label>State</label><input id="billState" placeholder="e.g. Mizoram" oninput="update()"></div>
+      <div class="field"><label for="billAddr">Address</label><input id="billAddr" oninput="update()"></div>
+      <div class="region">
+        <div class="field"><label for="billGstin">GSTIN (if registered)</label><input id="billGstin" oninput="update()"></div>
+        <div class="field"><label for="billState">State</label><input id="billState" placeholder="e.g. Mizoram" oninput="update()"></div>
+        <div class="field"><label for="billStateCode">Code</label><input id="billStateCode" placeholder="e.g. 15" oninput="update()"></div>
       </div>
-      <div class="field" style="width:50%;margin-bottom:0;"><label>State Code</label><input id="billStateCode" placeholder="e.g. 15" oninput="update()"></div>
     </div>
 
-    <div class="card">
+    <div class="card shipping">
       <div class="checkline">
-        <h3 style="margin:0;">🚚 Ship To</h3>
-        <label><input type="checkbox" id="shipSame" onchange="toggleShipSame()"> Same as billing</label>
+        <h3 style="margin:0;"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17V5h12v12H8m7-9h4l3 5v4h-2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Ship to</h3>
+        <label><input type="checkbox" id="shipSame" checked onchange="update()"> Same as billing</label>
       </div>
       <p class="hint">Where the goods are delivered.</p>
       <div class="row2">
-        <div class="field"><label>Shipping Name</label><input id="shipName" oninput="update()"></div>
-        <div class="field"><label>Phone Number</label><input id="shipPhone" oninput="update()"></div>
+        <div class="field"><label for="shipName">Shipping Name</label><input id="shipName" oninput="update()"></div>
+        <div class="field"><label for="shipPhone">Phone Number</label><input id="shipPhone" oninput="update()"></div>
       </div>
-      <div class="field"><label>Address</label><input id="shipAddr" oninput="update()"></div>
-      <div class="row2">
-        <div class="field"><label>GSTIN (if registered)</label><input id="shipGstin" oninput="update()"></div>
-        <div class="field"><label>State</label><input id="shipState" placeholder="e.g. Mizoram" oninput="update()"></div>
+      <div class="field"><label for="shipAddr">Address</label><input id="shipAddr" oninput="update()"></div>
+      <div class="region">
+        <div class="field"><label for="shipGstin">GSTIN (if registered)</label><input id="shipGstin" oninput="update()"></div>
+        <div class="field"><label for="shipState">State</label><input id="shipState" placeholder="e.g. Mizoram" oninput="update()"></div>
+        <div class="field"><label for="shipStateCode">Code</label><input id="shipStateCode" placeholder="e.g. 15" oninput="update()"></div>
       </div>
-      <div class="field" style="width:50%;margin-bottom:0;"><label>State Code</label><input id="shipStateCode" placeholder="e.g. 15" oninput="update()"></div>
     </div>
 
     <div class="card items-card">
-      <h3>📦 Items &amp; Pricing</h3>
-      <p class="hint">Add each line item one at a time — click an item to edit it.</p>
+      <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5"/></svg>Items &amp; pricing</h3>
+
+      <div id="mixedBuyer" hidden><label><input type="checkbox" id="unregistered" onchange="update()"> I confirm the buyer is unregistered under GST.</label></div>
+      <p class="hint" id="documentStatus" role="status"></p>
       <div id="itemsList"></div>
       <button type="button" class="add-item" onclick="openItemModal()">+ Add Item</button>
       <div class="items-summary">
         <span id="sumCount">0 items</span>
         <span>Taxable&nbsp; <b id="sumTaxable">₹0.00</b> &nbsp;&nbsp; GST&nbsp; <b id="sumGst">₹0.00</b></span>
       </div>
+      <div class="total">Amount due <b id="grandTotal"></b></div>
     </div>
 
     <footer class="form-footer">Everything runs locally in your browser — nothing is uploaded anywhere.</footer>
   </div></aside>
 
   <main class="preview-panel">
+    <div class="preview-tools">
+      <div>Live preview <span id="badge"></span></div>
+      <div>A4 <button onclick="toggleZoom()" id="zoomBtn">100%</button></div>
+    </div>
+    <div class="canvas">
     <div class="sheet" id="sheet">
-      <div class="watermark">TAX INVOICE</div>
+      <div class="watermark"></div>
       <div class="content" id="sheetContent"></div>
+    </div>
     </div>
   </main>
 </div>
@@ -282,7 +381,7 @@
     <div class="modal-body">
 
       <div class="modal-section">
-        <h4>🏢 Shop / Seller Details</h4>
+        <h4>Shop / Seller Details</h4>
         <div class="logo-row">
           <img id="logoPreview" class="logo-preview" style="display:none;">
           <div>
@@ -290,30 +389,25 @@
             <div><button type="button" onclick="clearLogo()">Remove logo</button></div>
           </div>
         </div>
-        <div class="field"><label>Shop Name *</label><input id="shopName" oninput="update()"></div>
+        <div class="field"><label for="shopName">Shop Name *</label><input id="shopName" oninput="update()"></div>
         <div class="row2">
-          <div class="field"><label>Shop GSTIN</label><input id="shopGst" oninput="update()"></div>
-          <div class="field"><label>Phone</label><input id="shopPhone" oninput="update()"></div>
+          <div class="field"><label for="shopGst">Shop GSTIN</label><input id="shopGst" oninput="update()"></div>
+          <div class="field"><label for="shopPhone">Phone</label><input id="shopPhone" oninput="update()"></div>
         </div>
-        <div class="field" style="margin-bottom:0;"><label>Address</label><input id="shopAddr" oninput="update()"></div>
+        <div class="field" style="margin-bottom:0;"><label for="shopAddr">Address</label><input id="shopAddr" oninput="update()"></div>
       </div>
 
       <div class="modal-section">
-        <h4>🧾 Invoice Details</h4>
+        <h4>Invoice Details</h4>
         <div class="row2">
-          <div class="field"><label>Invoice No.</label><input id="invNo" oninput="update()"></div>
+          <div class="field"><label for="invNo">Invoice No.</label><input id="invNo" oninput="update()"></div>
           <div class="field"><label>Invoice Date</label><input type="date" id="invDate" oninput="update()"></div>
         </div>
         <div class="field">
-          <label>Document Type</label>
-          <select id="documentType" onchange="update()">
-            <option value="tax">Tax Invoice</option>
-            <option value="bill">Bill of Supply</option>
-          </select>
-          <p class="hint" style="margin:6px 0 0;">Choose Bill of Supply for exempt, nil-rated or other supplies where GST is not charged.</p>
+          <p class="hint">The item GST rates set the document title automatically. For reverse charge, enter the applicable positive GST rate and select Yes below. The buyer pays the tax.</p>
         </div>
         <div class="row2">
-          <div class="field"><label>Place of Supply</label><input id="placeSupply" placeholder="e.g. Mizoram" oninput="update()"></div>
+          <div class="field"><label for="placeSupply">Place of Supply</label><input id="placeSupply" placeholder="e.g. Mizoram" oninput="update()"></div>
           <div class="field">
             <label>Copy Type</label>
             <select id="copyType" onchange="update()">
@@ -340,11 +434,11 @@
       </div>
 
       <div class="modal-section">
-        <h4>🏦 Bank &amp; Payment</h4>
-        <div class="field"><label>Bank Name</label><input id="bankName" oninput="update()"></div>
+        <h4>Bank &amp; Payment</h4>
+        <div class="field"><label for="bankName">Bank Name</label><input id="bankName" oninput="update()"></div>
         <div class="row2">
-          <div class="field"><label>A/C Number</label><input id="bankAc" oninput="update()"></div>
-          <div class="field"><label>IFSC Code</label><input id="bankIfsc" oninput="update()"></div>
+          <div class="field"><label for="bankAc">A/C Number</label><input id="bankAc" oninput="update()"></div>
+          <div class="field"><label for="bankIfsc">IFSC Code</label><input id="bankIfsc" oninput="update()"></div>
         </div>
         <div class="row2" style="margin-bottom:0;">
           <div class="field" style="margin-bottom:0;">
@@ -353,7 +447,7 @@
               <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option><option>Cheque</option>
             </select>
           </div>
-          <div class="field" style="margin-bottom:0;"><label>Payment Terms</label><input id="payTerms" placeholder="e.g. Due on receipt" oninput="update()"></div>
+          <div class="field" style="margin-bottom:0;"><label for="payTerms">Payment Terms</label><input id="payTerms" placeholder="e.g. Due on receipt" oninput="update()"></div>
         </div>
       </div>
 
@@ -368,19 +462,20 @@
   <div class="modal small">
     <div class="modal-head">
       <h3 id="itemModalTitle">Add Item</h3>
-      <p class="hint">Enter the product details. Rate is the total (tax-inclusive) unit rate.</p>
+      <p class="hint">Enter the price per unit.</p>
     </div>
     <div class="modal-body">
-      <div class="field"><label>Product Name *</label><input id="mName" placeholder="e.g. Khadi Cotton Fabric" autofocus></div>
+      <div class="field"><label for="mName">Product Name *</label><input id="mName" placeholder="e.g. Khadi Cotton Fabric" autofocus></div>
       <div class="row2">
-        <div class="field"><label>HSN/SAC</label><input id="mHsn" placeholder="e.g. 5208"></div>
-        <div class="field"><label>Unit</label><input id="mUnit" placeholder="e.g. PCS" value="PCS"></div>
+        <div class="field"><label for="mHsn">HSN/SAC</label><input id="mHsn" placeholder="e.g. 5208"></div>
+        <div class="field"><label for="mUnit">Unit</label><input id="mUnit" placeholder="e.g. PCS" value="PCS"></div>
       </div>
       <div class="row2">
-        <div class="field"><label>Quantity *</label><input id="mQty" placeholder="e.g. 2" inputmode="decimal"></div>
-        <div class="field"><label>Rate ₹ *</label><input id="mRate" placeholder="e.g. 450" inputmode="decimal"></div>
+        <div class="field"><label for="mQty">Quantity *</label><input id="mQty" placeholder="e.g. 2" inputmode="decimal"></div>
+        <div class="field"><label for="mRate">Rate ₹ *</label><input id="mRate" placeholder="e.g. 450" inputmode="decimal"></div>
       </div>
-      <div class="field" style="margin-bottom:0;width:50%;"><label>GST %</label><input id="mGst" placeholder="0" value="0" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:0;width:50%;"><label for="mGst">GST % *</label><input id="mGst" type="number" min="0" max="100" step="any" required placeholder="e.g. 18" inputmode="decimal"></div>
+      <p class="hint">Enter 0 only for exempt or nil-rated items. Enter prices including GST, except for reverse charge. This tool does not cover exports or composition dealers.</p>
     </div>
     <div class="modal-actions">
       <button type="button" class="action danger" id="mDeleteBtn" onclick="deleteCurrentItem()" style="display:none;">Remove item</button>
@@ -448,18 +543,6 @@ function segValue(id, values){
   return values[idx === -1 ? 0 : idx];
 }
 
-function toggleShipSame(){
-  const same = document.getElementById('shipSame').checked;
-  const pairs = [['shipName','billName'],['shipPhone','billPhone'],['shipAddr','billAddr'],
-                 ['shipGstin','billGstin'],['shipState','billState'],['shipStateCode','billStateCode']];
-  pairs.forEach(([dst,src]) => {
-    const dstEl = document.getElementById(dst);
-    dstEl.disabled = same;
-    if (same) dstEl.value = document.getElementById(src).value;
-  });
-  update();
-}
-
 function openSettingsModal(){
   document.getElementById('settingsModalOverlay').classList.add('open');
 }
@@ -489,9 +572,9 @@ function openItemModal(id){
     document.getElementById('mName').value = '';
     document.getElementById('mHsn').value = '';
     document.getElementById('mUnit').value = 'PCS';
-    document.getElementById('mQty').value = '';
+    document.getElementById('mQty').value = '1';
     document.getElementById('mRate').value = '';
-    document.getElementById('mGst').value = '0';
+    document.getElementById('mGst').value = '';
   }
   overlay.classList.add('open');
   setTimeout(() => document.getElementById('mName').focus(), 50);
@@ -509,6 +592,8 @@ function saveItemModal(){
     if (qty <= 0) document.getElementById('mQty').focus(); else document.getElementById('mRate').focus();
     return;
   }
+  const gstInput = document.getElementById('mGst');
+  if (!gstInput.reportValidity()) return;
   const data = {
     name,
     hsn: document.getElementById('mHsn').value.trim(),
@@ -535,13 +620,14 @@ function deleteCurrentItem(){
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
     closeSettingsModal();
+    closeItemModal();
   }
 });
 
 function renderItemsList(){
   const list = document.getElementById('itemsList');
   if (!items.length){
-    list.innerHTML = `<div class="empty-items">No items yet — click "Add Item" below to add your first line.</div>`;
+    list.innerHTML = '';
     return;
   }
   list.innerHTML = items.map(it => {
@@ -614,17 +700,37 @@ function updateSettingsSummary(shopName){
 }
 
 function update(){
-  const g = id => document.getElementById(id).value.trim();
+  const same = document.getElementById('shipSame').checked;
+  const g = id => document.getElementById(same ? id.replace(/^ship/, 'bill') : id).value.trim();
 
   const shopName = g('shopName') || 'Your Company Name';
   updateSettingsSummary(shopName);
 
-  const documentType = document.getElementById('documentType').value;
-  const isBillOfSupply = documentType === 'bill';
+  const reverseCharge = segValue('segReverse', ['No','Yes']);
+  const reverse = reverseCharge === 'Yes';
+  const taxableItems = items.some(it => it.gst > 0);
+  const exemptItems = items.some(it => it.gst === 0);
+  const mixed = taxableItems && exemptItems;
+  const isBillOfSupply = exemptItems && !taxableItems;
+  const confirmBuyer = document.getElementById('unregistered');
+  const needsConfirmation = mixed && !g('billGstin') && !reverse;
+  document.getElementById('mixedBuyer').hidden = !needsConfirmation;
+  if (!needsConfirmation) confirmBuyer.checked = false;
+  const warning = !items.length ? 'Add an item to determine the document type.'
+    : reverse && exemptItems ? 'Separate exempt items from reverse charge supplies or turn off reverse charge.'
+    : mixed && g('billGstin') ? 'For a registered buyer, create separate documents for taxable and exempt items.'
+    : mixed && !confirmBuyer.checked ? 'Confirm the buyer is unregistered or issue separate documents.'
+    : '';
+  const documentTitle = warning ? 'Draft' : mixed ? 'Invoice-cum-Bill of Supply'
+    : isBillOfSupply ? 'Bill of Supply' : 'Tax Invoice';
+  document.querySelector('.watermark').textContent = documentTitle.toUpperCase();
+  document.getElementById('documentStatus').textContent = warning || documentTitle;
+  document.querySelectorAll('button[onclick="printInvoice()"], button[onclick="downloadHtml()"]').forEach(button => button.disabled = !!warning);
+  document.body.classList.toggle('draft', !!warning);
   let itemsHtml = '';
-  let totalQty=0, totalRateSum=0, totalTaxable=0, totalGst=0;
+  let totalQty=0, totalRateSum=0, totalTaxable=0, totalGst=0, totalExempt=0;
   items.forEach((it, idx) => {
-    const {taxable, gstAmt, tr} = splitTax(it.qty, it.rate, it.gst);
+    const {taxable, gstAmt, tr} = splitTax(it.qty, it.rate, reverse ? 0 : it.gst);
     totalQty += it.qty;
     totalRateSum += tr;
     if (isBillOfSupply) {
@@ -639,7 +745,8 @@ function update(){
         <td class="r">${fmt2(tr)}</td>
       </tr>`;
     } else {
-      totalTaxable += taxable;
+      if (it.gst > 0) totalTaxable += taxable;
+      else totalExempt += tr;
       totalGst += gstAmt;
       itemsHtml += `<tr>
         <td>${idx+1}</td>
@@ -649,7 +756,7 @@ function update(){
         <td>${esc(it.unit) || '—'}</td>
         <td class="r">${fmt2(it.rate)}</td>
         <td class="r">${fmt2(tr)}</td>
-        <td class="r">${fmt2(taxable)}</td>
+        <td class="r">${it.gst > 0 ? fmt2(taxable) : '—'}</td>
         <td>${it.gst > 0 ? fmtG(it.gst)+'%' : 'NIL'}</td>
         <td class="r">${fmt2(gstAmt)}</td>
       </tr>`;
@@ -674,8 +781,10 @@ function update(){
     itemsHtml = `<tr><td colspan="${isBillOfSupply ? 7 : 10}" style="color:var(--muted);padding:16px;">No items added yet</td></tr>`;
   }
 
-  const rawGrandTotal = isBillOfSupply ? totalRateSum : totalTaxable + totalGst;
+  const rawGrandTotal = totalRateSum;
   const roundedGrandTotal = Math.round(rawGrandTotal);
+  document.getElementById('grandTotal').textContent = '₹' + fmt2(roundedGrandTotal);
+  document.getElementById('badge').textContent = documentTitle;
   const roundOff = roundedGrandTotal - rawGrandTotal;
   const amtWords = numberToWords(roundedGrandTotal);
 
@@ -685,10 +794,7 @@ function update(){
     : `<tr><td class="k">Total CGST</td><td class="v">₹${fmt2(totalGst/2)}</td></tr>
        <tr><td class="k">Total SGST</td><td class="v">₹${fmt2(totalGst/2)}</td></tr>`);
 
-  const documentTitle = isBillOfSupply ? 'Bill of Supply' : 'Tax Invoice';
-  const documentSub = isBillOfSupply
-    ? 'As per Rule 49 of the CGST Rules, 2017'
-    : 'As per Rule 46 of the CGST Rules, 2017';
+  const documentSub = warning ? 'Not for issue' : reverse ? 'Tax payable by recipient under reverse charge' : '';
   const tableHeadHtml = isBillOfSupply
     ? `<th style="width:5%">Sl.</th><th style="width:27%">Product</th><th style="width:12%">HSN</th>
        <th style="width:8%">Qty</th><th style="width:10%">Unit</th><th style="width:16%">Rate</th><th style="width:22%">Total Value</th>`
@@ -697,15 +803,15 @@ function update(){
        <th style="width:12%">Taxable</th><th style="width:5%">GST%</th><th style="width:12%">GST Amt</th>`;
 
   const copyType = document.getElementById('copyType').value;
-  const reverseCharge = segValue('segReverse', ['No','Yes']);
+
   const paymentMode = document.getElementById('payMode').value;
   const paymentTerms = g('payTerms');
   const invDate = fmtInvoiceDate(g('invDate'));
   const brandMark = buildBrandMark(shopName);
 
   const billStateLine = g('billState') ? esc(g('billState')) + (g('billStateCode') ? ` (Code ${esc(g('billStateCode'))})` : '') : '—';
-  const shipStateVal = g('shipState') || g('billState');
-  const shipStateCodeVal = g('shipStateCode') || g('billStateCode');
+  const shipStateVal = g('shipState');
+  const shipStateCodeVal = g('shipStateCode');
   const shipStateLine = shipStateVal ? esc(shipStateVal) + (shipStateCodeVal ? ` (Code ${esc(shipStateCodeVal)})` : '') : '—';
 
   const html = `
@@ -715,7 +821,7 @@ function update(){
         ${brandMark}
         <div>
           <h1>${esc(shopName)}</h1>
-          <p class="sub">${documentTitle}</p>
+
         </div>
       </div>
       <div class="masthead-right">
@@ -731,8 +837,8 @@ function update(){
         GSTIN: ${esc(g('shopGst')) || '—'} &nbsp;|&nbsp; Phone: ${esc(g('shopPhone')) || '—'}
       </div>
       <table>
-        <tr><td class="k">Invoice No.</td><td><b>${esc(g('invNo'))}</b></td></tr>
-        <tr><td class="k">Invoice Date</td><td>${esc(invDate)}</td></tr>
+        <tr><td class="k">${isBillOfSupply ? 'Bill' : 'Invoice'} No.</td><td><b>${esc(g('invNo'))}</b></td></tr>
+        <tr><td class="k">${isBillOfSupply ? 'Bill' : 'Invoice'} Date</td><td>${esc(invDate)}</td></tr>
         <tr><td class="k">Place of Supply</td><td>${esc(g('placeSupply')) || '—'}</td></tr>
         ${isBillOfSupply ? '' : `<tr><td class="k">Reverse Charge</td><td>${esc(reverseCharge)}</td></tr>`}
       </table>
@@ -752,11 +858,11 @@ function update(){
       <div class="party">
         <h4>Ship To</h4>
         <table>
-          <tr><td class="k">Name</td><td>${esc(g('shipName')) || esc(g('billName'))}</td></tr>
-          <tr><td class="k">Address</td><td>${esc(g('shipAddr')) || esc(g('billAddr')) || '—'}</td></tr>
+          <tr><td class="k">Name</td><td>${esc(g('shipName'))}</td></tr>
+          <tr><td class="k">Address</td><td>${esc(g('shipAddr')) || '—'}</td></tr>
           <tr><td class="k">State</td><td>${shipStateLine}</td></tr>
-          <tr><td class="k">GSTIN</td><td>${esc(g('shipGstin')) || esc(g('billGstin')) || '—'}</td></tr>
-          <tr><td class="k">Phone</td><td>${esc(g('shipPhone')) || esc(g('billPhone')) || '—'}</td></tr>
+          <tr><td class="k">GSTIN</td><td>${esc(g('shipGstin')) || '—'}</td></tr>
+          <tr><td class="k">Phone</td><td>${esc(g('shipPhone')) || '—'}</td></tr>
         </table>
       </div>
     </div>
@@ -777,9 +883,10 @@ function update(){
       <div class="totals">
         <table>
           <tr><td class="k">${isBillOfSupply ? 'Total Value' : 'Taxable Value'}</td><td class="v">₹${fmt2(totalTaxable)}</td></tr>
+          ${mixed ? `<tr><td class="k">Exempt Value</td><td class="v">₹${fmt2(totalExempt)}</td></tr>` : ''}
           ${taxRowsHtml}
           <tr><td class="k">Round Off</td><td class="v">${roundOff >= 0 ? '+' : ''}${roundOff.toFixed(2)}</td></tr>
-          <tr class="grand"><td>Grand Total</td><td class="v">₹${fmt2(roundedGrandTotal)}</td></tr>
+          <tr class="grand"><td>Amount due</td><td class="v">₹${fmt2(roundedGrandTotal)}</td></tr>
         </table>
       </div>
     </div>
@@ -809,7 +916,7 @@ function update(){
   saveSettings();
 }
 
-const PERSIST_IDS = ['shopName','shopAddr','shopPhone','shopGst','placeSupply','bankName','bankAc','bankIfsc','payMode','documentType'];
+const PERSIST_IDS = ['shopName','shopAddr','shopPhone','shopGst','placeSupply','bankName','bankAc','bankIfsc','payMode'];
 function saveSettings(){
   const data = {};
   PERSIST_IDS.forEach(id => data[id] = document.getElementById(id).value);
@@ -832,14 +939,17 @@ function printInvoice(){
   window.print();
 }
 function downloadHtml(){
-  const sheetHtml = document.getElementById('sheet').outerHTML;
+  if (document.body.classList.contains('draft')) return;
+  const copy = document.getElementById('sheet').cloneNode(true);
+  copy.style.removeProperty('zoom');
+  const sheetHtml = copy.outerHTML;
   const styles = document.querySelector('style').outerHTML;
   const invNo = document.getElementById('invNo').value || 'invoice';
-  const docTitle = document.getElementById('documentType').value === 'bill' ? 'Bill of Supply' : 'Tax Invoice';
+  const docTitle = document.querySelector('.doc-title').textContent;
   const full = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>${docTitle} — ${esc(invNo)}</title>${styles}
-<style>body{background:#E9ECF2;padding:24px;} .sheet{margin:0 auto;} .print-btn{position:fixed;bottom:28px;right:28px;background:var(--navy);color:#fff;border:none;border-radius:30px;padding:13px 24px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(20,41,67,.35);font-family:'Segoe UI',Arial,sans-serif;} @media print{.print-btn{display:none;}}</style>
-</head><body>${sheetHtml}<button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button></body></html>`;
+<style>body{background:#E9ECF2;padding:24px;} .sheet{margin:0 auto;} .print-btn{position:fixed;bottom:28px;right:28px;background:var(--navy);color:#fff;border:none;border-radius:30px;padding:13px 24px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(20,41,67,.35);font-family:'Segoe UI',Arial,sans-serif;} @media print{body{padding:0;background:white}.print-btn{display:none;}}</style>
+</head><body>${sheetHtml}<button class="print-btn" onclick="window.print()">Print / Save as PDF</button></body></html>`;
   const blob = new Blob([full], {type:'text/html'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -849,10 +959,29 @@ function downloadHtml(){
   URL.revokeObjectURL(url);
 }
 
+let actualSize = false;
+const canvas = document.querySelector('.canvas');
+function fitSheet(){
+  const pad = parseFloat(getComputedStyle(canvas).paddingLeft);
+  const width = canvas.clientWidth - pad * 2;
+  if (width > 0) document.getElementById('sheet').style.zoom = actualSize ? 1 : Math.min(1, width / (210 * 96 / 25.4));
+}
+function toggleZoom(){
+  actualSize = !actualSize;
+  document.getElementById('zoomBtn').textContent = actualSize ? 'Fit width' : '100%';
+  fitSheet();
+}
+function showPreview(on){
+  document.body.classList.toggle('previewing', on);
+  document.querySelectorAll('.mobile-tabs button').forEach((btn,i)=>btn.setAttribute('aria-pressed',on === Boolean(i)));
+  window.scrollTo(0,0);
+  fitSheet();
+}
+new ResizeObserver(fitSheet).observe(canvas);
 function init(){
   document.getElementById('invNo').value = 'INV/' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '/' + String(Date.now()).slice(-4);
   document.getElementById('invDate').value = new Date().toISOString().slice(0,10);
-  document.getElementById('shopName').value = 'Your Company Name';
+
   loadSettings();
   renderItemsList();
   update();
